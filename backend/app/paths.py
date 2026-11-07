@@ -2,12 +2,15 @@
 import hashlib
 import json
 from uuid import UUID
+from typing import Literal
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.courses import Limit, Offset
+from app.errors import ApiError
 from app.guidance_models import LearningPath
 from app.learning_models import Document, DocumentVersion, QuizAttempt, QuizItem, QuizVersion, TopicMaterial
 from app.models import Course, CourseRun, Enrollment, Topic, TopicPrerequisite
@@ -24,7 +27,7 @@ def lock_enrollment(db, run, enrollment):
     return course
 
 
-def ensure_path(db, run, enrollment):
+def ensure_topic_path(db, run, enrollment):
     course = db.get(Course, run.course_id)
     topics = db.scalars(select(Topic).where(Topic.course_id == course.id).order_by(Topic.order_index, Topic.id)).all()
     states, attempts = {}, []
@@ -109,13 +112,42 @@ def path_output(row):
     return {**row.snapshot, 'id': row.id, 'revision': row.revision, 'generated_at': row.generated_at}
 
 
+def ensure_path(db, run, enrollment):
+    from app.adaptive_paths import ensure_adaptive_path
+    from app.mastery import ensure_mastery
+    topic_path = ensure_topic_path(db, run, enrollment)
+    return ensure_adaptive_path(db, run, enrollment, topic_path, ensure_mastery(db, run, enrollment))
+
+
 @router.get('/course-runs/{run_id}/learning-path')
-def learning_path(run_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
+def learning_path(run_id: UUID, rules_version: Literal['current', 'path_rules_v1'] = 'current',
+                  context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
     from app.quizzes import student_enrollment
     run, enrollment = student_enrollment(db, run_id, context)
     lock_enrollment(db, run, enrollment)
     # Recheck after taking the lock if an enrollment was revoked concurrently.
     run, enrollment = student_enrollment(db, run_id, context)
-    result = ensure_path(db, run, enrollment)
+    result = ensure_topic_path(db, run, enrollment) if rules_version == 'path_rules_v1' else ensure_path(db, run, enrollment)
     db.commit()
     return result
+
+
+@router.get('/course-runs/{run_id}/learning-path/history')
+def path_history(run_id: UUID, limit: Limit = 20, offset: Offset = 0,
+                 context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
+    from app.quizzes import student_enrollment
+    _, enrollment = student_enrollment(db, run_id, context)
+    query = select(LearningPath).where(LearningPath.enrollment_id == enrollment.id)
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    return dict(items=[path_output(row) for row in db.scalars(query.order_by(
+        LearningPath.revision.desc()).limit(limit).offset(offset))], total=total, limit=limit, offset=offset)
+
+
+@router.get('/course-runs/{run_id}/learning-path/{path_id}')
+def historical_path(run_id: UUID, path_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
+    from app.quizzes import student_enrollment
+    _, enrollment = student_enrollment(db, run_id, context)
+    row = db.get(LearningPath, path_id)
+    if not row or row.enrollment_id != enrollment.id:
+        raise ApiError(404, 'PATH_NOT_FOUND', 'Không tìm thấy lộ trình.')
+    return path_output(row)

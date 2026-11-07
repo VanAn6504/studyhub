@@ -100,6 +100,68 @@ def test_mastery_concurrent_submit_and_path_failure_roll_back_together(client, s
         assert db.scalar(select(func.count()).select_from(MasterySnapshot)) == 1
 
 
+def test_path_v2_prerequisites_missing_quiz_mapping_changes_and_v1_history(client, seeded, database):
+    teacher, run, topics, doc, quiz, questions, first = mapped_content(client, seeded)
+    second = create_skill(client, teacher, topics[1], 'SK2')
+    pages = dict(document_version_id=doc['versions'][0]['id'], page_start=2, page_end=3)
+    assert client.put(f"{P}/skills/{second['id']}/mapping", headers=teacher,
+                      json=mapping(materials=[pages], prerequisites=[first['id']])).status_code == 200
+    student = login(client, seeded, 'student')
+    url = f"{P}/course-runs/{run['id']}/learning-path"
+    initial = client.get(url).json()
+    assert initial['rules_version'] == 'path_rules_v2'
+    assert [step['code'] for step in initial['skill_steps']] == ['SK1', 'SK2']
+    assert initial['skill_steps'][1]['quiz_version_id'] is None
+    assert initial['skill_steps'][1]['materials'][0]['page_start'] == 2
+    assert client.get(url).json()['id'] == initial['id']
+    legacy = client.get(url + '?rules_version=path_rules_v1').json()
+    assert legacy['rules_version'] == 'path_rules_v1'
+    assert legacy['id'] == initial['topic_path_id']
+    passed = complete(client, student, run, topics[0], quiz)
+    after = client.get(url).json()
+    assert [step['code'] for step in after['skill_steps']] == ['SK2']
+    assert after['revision'] == passed['path_revision']
+    assert client.get(url + '/' + initial['id']).json() == initial
+    assert client.get(url + '/history').json()['total'] >= 4
+    teacher = login(client, seeded, 'teacher')
+    assert client.put(f"{P}/skills/{second['id']}/mapping", headers=teacher,
+                      json=mapping(materials=[{**pages, 'page_start': 1}])).status_code == 200
+    login(client, seeded, 'student')
+    changed = client.get(url).json()
+    assert changed['id'] != after['id']
+    assert changed['skill_steps'][0]['materials'][0]['page_start'] == 1
+    assert client.get(url + '/' + str(uuid4())).status_code == 404
+    teacher = login(client, seeded, 'teacher')
+    assert client.get(url).status_code == 403
+    assert client.get(f"{P}/course-runs/{run['id']}/mastery/history").status_code == 403
+
+
+def test_path_v2_concurrent_reads_share_one_snapshot_and_revoked_enrollment_is_blocked(client, seeded, database):
+    from concurrent.futures import ThreadPoolExecutor
+    from app.models import Enrollment
+    _, run, _, _, _, _, _ = mapped_content(client, seeded)
+    login(client, seeded, 'student')
+    url = f"{P}/course-runs/{run['id']}/learning-path"
+    from fastapi.testclient import TestClient
+    from app.main import app
+    cookies = dict(client.cookies)
+    def read(_):
+        with TestClient(app) as other:
+            other.cookies.update(cookies)
+            response = other.get(url)
+            assert response.status_code == 200, response.text
+            return response.json()['id']
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ids = list(pool.map(read, range(2)))
+    assert ids[0] == ids[1]
+    with Session(database) as db:
+        db.scalar(select(Enrollment).where(Enrollment.course_run_id == UUID(run['id']))).status = 'inactive'
+        db.commit()
+    assert client.get(url).status_code == 404
+    assert client.get(url + '/' + ids[0]).status_code == 404
+    assert client.get(f"{P}/course-runs/{run['id']}/mastery").status_code == 404
+
+
 @pytest.fixture(autouse=True)
 def private_files(tmp_path, monkeypatch):
     monkeypatch.setattr(get_settings(), 'pdf_storage_path', tmp_path / 'pdf')
