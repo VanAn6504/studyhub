@@ -23,14 +23,21 @@ def normalize(value):
 
 
 def tokens(value):
-    return [t for t in re.findall(r'[a-z0-9_]+', normalize(value)) if len(t) > 1 and t not in STOP and not t.isdigit()]
+    # Preserve explicit Latin symbols (T/E/P, K, x/y) while avoiding one-letter
+    # tokens created only by accent folding Vietnamese words such as "ở".
+    symbols = {t.lower() for t in re.findall(r'\b[A-Za-z]\b', value)}
+    return [t for t in re.findall(r'[a-z0-9_]+', normalize(value))
+            if (len(t) > 1 or t in symbols) and t not in STOP and not t.isdigit()]
 
 
-def retrieve(question, sources):
-    """Returns at most four reviewed page chunks. Never queries question/quiz tables."""
+def retrieve(question, sources, *, limit=4):
+    """BM25 over authorized chunks; full ranking is available for hybrid fusion.
+
+    The standalone retriever still returns at most four. No quiz tables queried.
+    """
     normalized = normalize(question)
     original = set(tokens(question))
-    expanded = normalized
+    expanded = question
     for phrase, words in EXPANSIONS.items():
         if phrase in normalized:
             expanded += ' ' + words
@@ -57,7 +64,7 @@ def retrieve(question, sources):
                     (3 if t in anchors else 1) for t in overlap)
         results.append((score, source))
     results.sort(key=lambda row: (-row[0], row[1]['pdf_page'], row[1]['chunk_index'], row[1]['id']))
-    selected = [source for _, source in results[:4]]
+    selected = [source for _, source in results[:limit]]
     if anchors and not anchors.issubset(set(t for s in selected for t in tokens(s['text']))):
         return []
     return selected
@@ -109,7 +116,10 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
     if not by_id:return []
     semantic=sorted(by_id.values(),key=lambda row:(-row[0],row[1]['id']))
     candidates=[source for _,source in semantic]
-    lexical=retrieve(question,candidates)
+    # Truncating BM25 to four before fusion gives rank five no lexical vote at
+    # all, even when it is also a strong semantic match. Fuse complete bounded
+    # rankings, then apply the existing four-chunk context budget only once.
+    lexical=retrieve(question,candidates,limit=None)
     semantic_rank={s['id']:i for i,s in enumerate(candidates)}
     lexical_rank={s['id']:i for i,s in enumerate(lexical)}
     def score(source):
