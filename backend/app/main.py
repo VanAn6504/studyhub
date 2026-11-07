@@ -11,6 +11,7 @@ from app.db import get_engine
 from app.errors import ApiError, error_response, register_error_handlers
 from app.security import UNSAFE_METHODS
 from app.upload_limit import RequestBodyLimit
+from app import skills
 
 VERSION = "0.5.0"
 
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     application.include_router(courses.router, prefix="/api/v1")
     application.include_router(resources.router, prefix="/api/v1")
     application.include_router(quizzes.router, prefix="/api/v1")
+    application.include_router(skills.router, prefix="/api/v1")
     application.include_router(activity.router, prefix="/api/v1")
     application.include_router(paths.router, prefix="/api/v1")
     application.include_router(predictions.router, prefix="/api/v1")

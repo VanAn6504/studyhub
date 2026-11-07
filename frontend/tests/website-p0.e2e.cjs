@@ -64,6 +64,44 @@ async function enrollSettings(runId,mode,capacity=1) {
   return api(teacher,'PATCH',`/teaching/runs/${runId}/admissions`,{enrollment_mode:mode,listed:true,opens_at:null,closes_at:null,capacity,expected_revision:settings.admissions_revision})
 }
 
+test('adaptive skill mapping authoring persists versioned questions and PDF pages', { timeout: 120000 }, async () => {
+  await login(teacher, env.BOOTSTRAP_TEACHER_EMAIL, env.BOOTSTRAP_TEACHER_PASSWORD)
+  const cls = (await api(teacher, 'GET', '/course-runs?limit=100')).items[0]
+  const topics = (await api(teacher, 'GET', `/courses/${cls.course_id}/topics`)).items
+  const selected = topics[0]
+  const me = await api(teacher, 'GET', '/auth/me')
+  const response = await teacher.context.request.post(origin + `/api/v1/courses/${cls.course_id}/documents`, {
+    headers: { Origin: origin, 'X-CSRF-Token': me.csrf_token },
+    multipart: { code: 'SKILLPDF', title: 'PDF kỹ năng', file: { name: 'skills.pdf', mimeType: 'application/pdf', buffer: fixturePdf() } },
+  })
+  assert.equal(response.status(), 201)
+  const document = await response.json()
+  await api(teacher, 'PATCH', `/documents/${document.id}`, { status: 'published' })
+  const version = document.versions[0].id
+  for (let index = 0; index < 3; index++) await api(teacher, 'POST', `/topics/${selected.id}/questions`, {
+    code: 'SKQ' + index, stem: 'Câu hỏi kỹ năng ' + index,
+    options: { A: 'Đúng', B: 'Sai', C: 'Khác', D: 'Bỏ qua' }, correct_option: 'A',
+    explanation: 'Theo PDF', sources: [{ document_version_id: version, pdf_page: 1 }],
+  }, 201)
+  const page = teacher.page
+  await page.goto(origin + `/teaching/workspace/${cls.course_id}?view=quiz-editor&topic=${selected.id}`)
+  await page.getByText('Kỹ năng của chủ đề', { exact: true }).click()
+  await page.getByLabel('Mã kỹ năng', { exact: true }).fill('SKILL_TEST')
+  await page.getByLabel('Tên kỹ năng', { exact: true }).fill('Hiểu cách bố trí giao diện')
+  await page.getByText('Câu hỏi dùng làm bằng chứng', { exact: true }).click()
+  for (const checkbox of await page.locator('.skill-editor input[type=checkbox]').all()) await checkbox.check()
+  await page.getByRole('button', { name: 'Thêm khoảng trang', exact: true }).click()
+  await page.getByLabel('PDF cho kỹ năng', { exact: true }).selectOption(version)
+  await page.getByLabel('Đến trang', { exact: true }).fill('2')
+  await page.getByRole('button', { name: 'Lưu kỹ năng', exact: true }).click()
+  await page.getByText('Đã lưu kỹ năng và nguồn học.', { exact: true }).waitFor()
+  const skills = (await api(teacher, 'GET', `/courses/${cls.course_id}/skills`)).items
+  assert.equal(skills.length, 1)
+  assert.equal(skills[0].question_version_ids.length, 3)
+  assert.deepEqual(skills[0].materials, [{ document_version_id: version, page_start: 1, page_end: 2 }])
+  await shot(page, 'adaptive-skill-authoring.png')
+})
+
 test('guest search -> registration/login preserves class intent -> approval -> PDF/quiz -> overview', {timeout:180000}, async () => {
   const p=teacher.page
   await login(teacher,env.BOOTSTRAP_TEACHER_EMAIL,env.BOOTSTRAP_TEACHER_PASSWORD)

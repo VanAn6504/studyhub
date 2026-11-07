@@ -873,6 +873,7 @@ export default function LearningWorkspace({
               </button>,
             )}
             <TeacherQuizEditor
+              courseId={courseId}
               key={topic.id}
               topic={topic}
               documents={documents}

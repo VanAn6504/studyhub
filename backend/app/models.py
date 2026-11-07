@@ -117,3 +117,4 @@ from app import learning_models  # noqa: E402,F401
 from app import guidance_models  # noqa: E402,F401
 from app import rag_models  # noqa: E402,F401
 from app import website_models  # noqa: E402,F401
+from app import skill_models  # noqa: E402,F401

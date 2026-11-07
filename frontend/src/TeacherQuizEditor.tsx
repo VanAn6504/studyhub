@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { listAll, request } from './api'
 import type { QuizMetadata, Session, Topic } from './api'
 import type { LearningDocument, QuestionContent, QuestionVersion } from './learningTypes'
+import SkillEditor from './SkillEditor'
 
 const blank = () => ({
   code: '',
@@ -18,6 +19,7 @@ const blank = () => ({
 })
 
 export default function TeacherQuizEditor({
+  courseId,
   topic,
   documents,
   session,
@@ -27,6 +29,7 @@ export default function TeacherQuizEditor({
   onDirtyChange,
   onBusyChange,
 }: {
+  courseId: string
   topic: Topic
   documents: LearningDocument[]
   session: Session
@@ -48,15 +51,17 @@ export default function TeacherQuizEditor({
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
   const [reload, setReload] = useState(0)
+  const [skillDirty, setSkillDirty] = useState(false)
+  const [skillBusy, setSkillBusy] = useState(false)
   const csrfToken = session.csrf_token
   useEffect(() => {
-    onBusyChange?.(busy)
-  }, [busy, onBusyChange])
+    onBusyChange?.(busy || skillBusy)
+  }, [busy, skillBusy, onBusyChange])
   useEffect(() => {
     onDirtyChange?.(
-      Object.entries(blank()).some(([key, value]) => form[key as keyof typeof form] !== value),
+      skillDirty || Object.entries(blank()).some(([key, value]) => form[key as keyof typeof form] !== value),
     )
-  }, [form, onDirtyChange])
+  }, [form, skillDirty, onDirtyChange])
   useEffect(
     () => () => {
       onDirtyChange?.(false)
@@ -262,6 +267,9 @@ export default function TeacherQuizEditor({
   return (
     <section className="teacher-quiz-editor">
       <h3>Biên soạn quiz · {topic.code}</h3>
+      <SkillEditor key={topic.id} courseId={courseId} topic={topic} questions={questions}
+        documents={documents} session={session} onChanged={onChanged}
+        onDirtyChange={setSkillDirty} onBusyChange={setSkillBusy} />
       {loading && <p role="status">Đang tải ngân hàng câu hỏi…</p>}
       <details open={editingId ? true : undefined}>
         <summary>{editingId ? 'Tạo phiên bản câu hỏi mới' : 'Thêm câu hỏi'}</summary>
