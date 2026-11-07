@@ -39,7 +39,15 @@ class PageReviewInput(Input):
 class MessageInput(Input):
     request_key: UUID
     topic_id: UUID | None = None
+    document_version_id: UUID | None = None
+    pdf_page: Annotated[int, Field(strict=True, ge=1, le=2000)] | None = None
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+    @model_validator(mode='after')
+    def reading_context_pair(self):
+        if (self.document_version_id is None) != (self.pdf_page is None):
+            raise ValueError('Cần cả phiên bản PDF và trang đang đọc.')
+        return self
 
 
 class RagRange(Input):
@@ -65,7 +73,7 @@ class Evidence(Input):
 
 
 class GeneratedAnswer(Input):
-    status: Literal['answered', 'insufficient_sources']
+    status: Literal['answered', 'insufficient_sources', 'needs_clarification']
     answer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
     evidence: Annotated[list[Evidence], Field(max_length=4)]
 

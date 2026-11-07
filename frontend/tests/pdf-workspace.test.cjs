@@ -250,8 +250,8 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
     }
     else if (path.endsWith('/chat-sessions'))
       payload = list([{ id: 'chat-fixture', created_at: '2026-10-06T10:00:00Z' }])
-    else if (path.endsWith('/messages'))
-      payload = list([
+    else if (path.endsWith('/messages')) {
+      const turns = reader.chatTurns || [
         {
           id: 'turn-fixture',
           question: 'Column?',
@@ -267,7 +267,20 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
             },
           ],
         },
-      ])
+      ]
+      if (method === 'POST') {
+        const data = request.postDataJSON()
+        ;(reader.chatPosts ||= []).push(data)
+        if (reader.chatFailOnce) {
+          reader.chatFailOnce = false
+          await route.fulfill({status:503,json:{error:{code:'CHAT_UNAVAILABLE',message:'Provider fixture chưa sẵn sàng.'}}})
+          return
+        }
+        payload = {...turns[0],id:`turn-${turns.length}`,request_key:data.request_key,question:data.message,
+          topic_id:data.topic_id,document_version_id:data.document_version_id,pdf_page:data.pdf_page}
+        reader.chatTurns = [...turns,payload]
+      } else payload = list(turns)
+    }
     else if (path.endsWith('/content')) {
       if (reader.denied) await route.fulfill({status:404,json:{error:{code:'NOT_FOUND',message:'PDF không còn quyền đọc.'}}})
       else await route.fulfill({ contentType: 'application/pdf', body: reader.pdf || fixturePdf() })
@@ -774,7 +787,7 @@ test(
         f.page,
         f.page
           .locator('.chat-panel')
-          .getByRole('button', { name: 'PDF · bản 1 · trang 2', exact: true }),
+          .getByRole('button', { name: 'PDF regression fixture · trang 2', exact: true }),
         2,
       )
       await singlePanels(f.page, 1)
@@ -967,7 +980,7 @@ test('mobile reader/chat/citation and drawer preserve the reading session and dr
   await p.waitForTimeout(750)
   const opens=f.events.filter(e=>e.type==='document_open').length
   await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
-  const question=p.getByLabel('Câu hỏi từ PDF · tối đa 2000 ký tự',{exact:true})
+  const question=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
   await question.fill('Giữ nguyên câu hỏi đang nhập')
   await p.locator('.chat-citations').getByRole('button').click()
   await p.locator('.pdf-page[data-page="2"][data-ready="true"]').waitFor()
@@ -990,6 +1003,70 @@ test('mobile reader/chat/citation and drawer preserve the reading session and dr
   assert.equal(await p.locator('.site-header').isVisible(),false,'Focus mode removes background controls from keyboard navigation')
   await p.keyboard.press('Tab');assert.ok(await p.locator('.pdf-viewer').evaluate(el=>el.contains(document.activeElement)))
   await p.getByRole('button',{name:'Thoát tập trung',exact:true}).click()
+  assert.deepEqual(f.errors,[])
+ }finally{await f.context.close()}
+})
+
+test('tutor desktop focus, compact citations, internal scroll and PDF context retry', {timeout:60000}, async()=>{
+ const reader={chatFailOnce:true},f=await workspace('student',false,reader),p=f.page
+ try{
+  await p.setViewportSize({width:1440,height:900})
+  await openPdf(p,p.getByRole('button',{name:'Đọc tài liệu',exact:true}),2)
+  const before=await p.evaluate(()=>scrollY)
+  await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
+  const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+  await input.waitFor();await p.waitForFunction(()=>document.activeElement?.tagName==='TEXTAREA')
+  const rect=await input.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=900)
+  assert.equal(await p.evaluate(()=>scrollY),before,'Opening chat does not scroll the document')
+  assert.equal(await p.locator('.chat-citations blockquote').count(),0)
+  assert.match(await p.locator('.chat-citations button').innerText(),/PDF regression fixture · trang 2/)
+  assert.equal(await p.locator('.chat-help').evaluate(el=>el.open),false)
+  await input.fill('Giải thích bài này')
+  await p.getByRole('button',{name:'Gửi câu hỏi',exact:true}).click()
+  await p.getByRole('alert').filter({hasText:'Provider fixture'}).waitFor()
+  assert.equal(await input.inputValue(),'Giải thích bài này')
+  const original=reader.chatPosts[0]
+  assert.equal(original.document_version_id,'version-fixture');assert.equal(original.pdf_page,2)
+  await p.getByRole('button',{name:'Đóng trợ giảng',exact:true}).click()
+  await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
+  assert.equal(await input.inputValue(),'Giải thích bài này')
+  await p.getByRole('button',{name:'Thử gửi lại câu hỏi',exact:true}).click()
+  await p.waitForFunction(()=>document.querySelector('textarea')?.value==='')
+  assert.equal(reader.chatPosts[1].request_key,original.request_key,'Same context retries keep request key')
+  const history=p.getByLabel('Tin nhắn trợ giảng',{exact:true})
+  reader.chatTurns.push(...Array.from({length:20},(_,i)=>({...reader.chatTurns[0],id:`history-${i}`,
+    question:`Câu hỏi fixture ${i}`,answer:'Giải thích từ nguồn kiểm thử. '.repeat(8)})))
+  await p.getByRole('button',{name:'Tải lại chat',exact:true}).click()
+  await p.waitForFunction(()=>document.querySelectorAll('.chat-turn').length>=20)
+  await history.evaluate(el=>{el.scrollTop=0})
+  await history.hover();await p.mouse.wheel(0,1500);await p.waitForTimeout(150)
+  assert.ok(await history.evaluate(el=>el.scrollTop>0),'Messages scroll inside the panel')
+  assert.equal(await p.evaluate(()=>scrollY),before)
+  await p.keyboard.press('Tab')
+  await screenshot(p,'tutor-desktop.png')
+  assert.equal(f.errors.length,1,'Only the deliberately failed provider request is logged')
+  assert.match(f.errors[0],/503/)
+ }finally{await f.context.close()}
+})
+
+test('tutor mobile keeps composer visible and draft while closing, without forcing focus', {timeout:60000}, async()=>{
+ const f=await workspace(),p=f.page
+ try{
+  for(const width of [360,390,768]){
+   await p.setViewportSize({width,height:844})
+   await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
+   const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+   await input.waitFor()
+   assert.equal(await input.evaluate(el=>el===document.activeElement),false,'Mobile does not force the software keyboard')
+   const rect=await input.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=844,`Composer visible at ${width}`)
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   await input.fill('Bản nháp vẫn còn')
+   await screenshot(p,`tutor-${width}.png`)
+   await p.getByRole('button',{name:'Đóng trợ giảng',exact:true}).click()
+   await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
+   assert.equal(await input.inputValue(),'Bản nháp vẫn còn')
+   await p.getByRole('button',{name:'Đóng trợ giảng',exact:true}).click()
+  }
   assert.deepEqual(f.errors,[])
  }finally{await f.context.close()}
 })

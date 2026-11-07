@@ -108,6 +108,8 @@ def provider(monkeypatch, corpus):
                 result['pdf_page'] = 999
             elif state['mode'] == 'insufficient':
                 result = {'status': 'insufficient_sources', 'answer': 'Không đủ.', 'evidence': []}
+            elif state['mode'] == 'clarification':
+                result = {'status': 'needs_clarification', 'answer': 'Bạn muốn giải thích bước nào của bài tập?', 'evidence': []}
             payload = json.dumps({'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': json.dumps(result)}]}}]}).encode()
             if state['mode'] == 'malformed':
                 payload = b'not json'

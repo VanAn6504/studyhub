@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
@@ -39,5 +40,5 @@ def test_adaptive_migration_preserves_existing_records_and_guards_downgrade(clie
     with pytest.raises(RuntimeError, match='Back up'):
         command.downgrade(config, '0012_class_progress')
     with database.connect() as conn:
-        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == '0013_adaptive_skills'
+        assert conn.scalar(text('SELECT version_num FROM alembic_version')) == ScriptDirectory.from_config(config).get_current_head()
         assert conn.scalar(text('SELECT count(*) FROM skills')) == 1

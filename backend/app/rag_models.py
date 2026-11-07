@@ -79,13 +79,14 @@ class ChatTurn(Base):
     __tablename__ = 'chat_turns'
     __table_args__ = (
         UniqueConstraint('chat_session_id', 'request_key'),
-        CheckConstraint("status IN ('pending','answered','insufficient_sources','provider_error')"),
+        CheckConstraint("status IN ('pending','answered','insufficient_sources','provider_error','needs_clarification')", name='ck_chat_tutor_status'),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
     chat_session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('chat_sessions.id'), nullable=False, index=True)
     request_key: Mapped[uuid.UUID] = mapped_column(UUID, nullable=False)
     question: Mapped[str] = mapped_column(Text, nullable=False)
     topic_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey('topics.id',ondelete='SET NULL'))
+    tutor_context: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default='{}')
     answer: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, nullable=False)
     citations: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)

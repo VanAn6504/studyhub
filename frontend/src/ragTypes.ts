@@ -67,13 +67,16 @@ export type Citation = {
   excerpt: string
 }
 export type ChatSession = { id: string; created_at: string }
+export type TutorReading = { document_version_id: string; pdf_page: number }
 export type ChatTurn = {
   topic_id?: string | null
+  document_version_id?: string | null
+  pdf_page?: number | null
   id: string
   request_key: string
   question: string
   answer: string | null
-  status: 'pending' | 'answered' | 'insufficient_sources' | 'provider_error' | 'source_unavailable'
+  status: 'pending' | 'answered' | 'insufficient_sources' | 'provider_error' | 'source_unavailable' | 'needs_clarification'
   citations: Citation[]
   model_code: string | null
 }

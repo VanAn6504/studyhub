@@ -66,6 +66,7 @@ export default function LearningWorkspace({
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [chatVisited, setChatVisited] = useState(false)
+  const [chatReading, setChatReading] = useState<{ document_version_id: string; pdf_page: number } | null>(null)
   const [fromCitation, setFromCitation] = useState(false)
   const narrow = useNarrowReader()
   const readingSessions = useRef(new Map<string, ReadingSession>())
@@ -153,14 +154,12 @@ export default function LearningWorkspace({
   }
   function closeChat() {
     setChatOpen(false)
-    document.querySelector<HTMLButtonElement>('[data-chat-opener]')?.focus()
+    document.querySelector<HTMLButtonElement>('[data-chat-opener]')?.focus({ preventScroll: true })
   }
   useEffect(() => {
-    if (chatOpen)
-      document
-        .querySelector<HTMLTextAreaElement>('.workspace-chat-container textarea')
-        ?.focus({ preventScroll: true })
-  }, [chatOpen])
+    setChatReading(route.view === 'pdf' && route.versionId
+      ? { document_version_id: route.versionId, pdf_page: route.page || 1 } : null)
+  }, [route.view, route.versionId, route.page])
   useEffect(() => {
     if (route.view === 'progress') setGuidanceVisited(true)
   }, [route.view])
@@ -979,6 +978,8 @@ export default function LearningWorkspace({
                   initialPage={route.page || 1}
                   onEvent={canWrite ? record : undefined}
                   onPosition={(page) => {
+                    setChatReading(old => old?.document_version_id === selectedVersion.id && old.pdf_page === page
+                      ? old : { document_version_id: selectedVersion.id, pdf_page: page })
                     if (page !== (route.page || 1))
                       replacePosition(
                         routeHash({ ...route, page, actor: teacher ? 'teacher' : 'student' }),
@@ -1408,6 +1409,9 @@ export default function LearningWorkspace({
             onExpired={onExpired}
             topicId={chatTopic?.id}
             topicTitle={chatTopic?.title}
+            active={chatOpen}
+            reading={route.view === 'pdf' && selectedVersion && chatReading?.document_version_id === selectedVersion.id ? chatReading : undefined}
+            readingTitle={route.view === 'pdf' && selectedVersion ? selectedVersion.document.title : undefined}
             onRead={(citation) => readPdf(citation.document_version_id, citation.pdf_page, true)}
           />
         </aside>

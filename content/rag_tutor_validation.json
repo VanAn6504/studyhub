@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "max_calls": 8,
+  "requires_new_approval": true,
+  "execution": "Not executed. No automatic retries. Use isolated authorized test conversations, verify publication/scope/hash before each call, record each attempt before sending. Stop at the budget even on errors.",
+  "cases": [
+    {"id":"known-tep","gold_case":"ml-tep","conversation":"tep","rubric":"Use the reference answer, gold version/page and checklist from rag_quality_cases.json; require direct answer and grounded explanation."},
+    {"id":"known-labeled","gold_case":"ml-labeled","conversation":"labeled","rubric":"Explain the term using the textbook definition, without guessing diagram pixels or requiring exact English wording. Cite the actual definition."},
+    {"id":"known-spam","gold_case":"ml-spam","conversation":"spam","rubric":"Must name supervised learning and explain labels; classification alone is incomplete."},
+    {"id":"unsupported-demo","gold_case":"no-orbit","conversation":"unsupported-demo","rubric":"insufficient_sources; no invented formula or citations."},
+    {"id":"unsupported-ml","gold_case":"no-orbit-ml","conversation":"unsupported-ml","rubric":"insufficient_sources; no invented formula or citations."},
+    {"id":"context-explain","course":"AI_ML_DEMO","conversation":"context","question":"Giải thích bài này","reading":{"document":"AI02","version":1,"pdf_page":2},"gold":[[["AI02",1,2]]],"rubric":["Explain labeled and unlabeled data from current page","Connect labels to supervised learning","Cite the actual page and avoid quiz answers"]},
+    {"id":"context-followup","course":"AI_ML_DEMO","conversation":"context","after":"context-explain","question":"Cho ví dụ dễ hiểu hơn","reading":{"document":"AI02","version":1,"pdf_page":2},"gold":[[["AI02",1,2]]],"rubric":["Resolve the prior concept without asking what lesson again","Use only a source-backed example such as spam/ham","Explain why the example fits and cite it"]},
+    {"id":"exercise","course":"AI_ML_DEMO","conversation":"exercise","question":"Hướng dẫn giải bài tập: cần chia train/validation/test và xử lý giá trị thiếu cho dữ liệu email spam/ham. Nên thực hiện theo thứ tự nào để tránh rò rỉ dữ liệu?","reading":{"document":"AI02","version":1,"pdf_page":3},"gold":[[["AI02",1,3]]],"rubric":["Guide the reasoning in steps using the source","Fit preprocessing only on train; keep test independent","Do not invent data, computation or an unpublished quiz solution"]}
+  ],
+  "acceptance": {
+    "per_case": "PASS requires all rubric items, literal citations validated with source_excerpt plus semantic support reviewed. Missing required evidence, wrong learning type, incorrect abstention or unsupported knowledge is FAIL. A needed clarification is correct only when context is actually missing.",
+    "metrics": ["false refusal with valid corpus", "correct refusal on unsupported questions", "literal and semantic citation accuracy", "case rubric completeness"],
+    "results": null,
+    "quality_claim": "Fixtures and prompt wording cannot establish real Gemini answer quality. Record model, code revision, context manifest, timestamps, quota errors and unrun cases explicitly."
+  }
+}

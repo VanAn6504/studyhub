@@ -76,10 +76,10 @@ test('student library + cross-topic textbook citation, hidden library source and
  await api(teacher,'PATCH',`/documents/${book.id}`,{show_in_learning:false})
  await p.goto(origin+`/learn/${run.id}?course=${course.id}&topic=${topics[0].id}&view=topic`,{waitUntil:'networkidle'})
  await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
- await p.getByLabel('Câu hỏi từ PDF · tối đa 2000 ký tự',{exact:true}).fill('Why is feature normalization needed before nearest neighbors distance comparisons?')
+ await p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true}).fill('Why is feature normalization needed before nearest neighbors distance comparisons?')
  await p.getByRole('button',{name:'Gửi câu hỏi',exact:true}).click()
  const citations=p.locator('.chat-citations')
- await citations.getByText('Giáo trình KNN',{exact:true}).waitFor()
+ await citations.getByRole('button',{name:/Giáo trình KNN · trang/}).waitFor()
  const sessions=await api(student,'GET',`/course-runs/${run.id}/chat-sessions`),turn=(await api(student,'GET',`/chat-sessions/${sessions.items[0].id}/messages`)).items[0]
  assert.equal(turn.status,'answered');assert.equal(turn.citations[0].document_version_id,version)
  const page=turn.citations[0].pdf_page;assert.ok(page>=2&&page<=12)

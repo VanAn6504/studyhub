@@ -28,6 +28,7 @@ from app.security import AuthContext, get_auth, require_teacher, utcnow
 from app.rag_scope import page_selected
 from app.rag_worker import file_hash
 from app.skill_models import Skill, SkillMaterial
+from app import rag_tutor
 
 router = APIRouter(tags=['rag'])
 INSUFFICIENT = 'Chưa có nguồn đủ chứng cứ cho câu hỏi này. Hãy đọc PDF hoặc nhờ giảng viên kiểm tra trang liên quan.'
@@ -282,7 +283,9 @@ def visible_turn(db, turn, course_id, valid=None):
             valid = {s['id']: s for s in current_sources(db, course_id,[UUID(c['chunk_id']) for c in citations])}
         if any(c['chunk_id'] not in valid or valid[c['chunk_id']]['source_hash'] != c['source_hash'] for c in citations):
             answer, status, citations = 'Nguồn đã bị thu hồi. Câu trả lời này tạm ẩn; hãy hỏi lại sau khi nguồn được rà soát.', 'source_unavailable', []
-    return {'id': turn.id, 'request_key': turn.request_key, 'question': turn.question, 'topic_id':turn.topic_id, 'answer': answer,
+    reading = (turn.tutor_context or {}).get('request', {})
+    return {'id': turn.id, 'request_key': turn.request_key, 'question': turn.question, 'topic_id':turn.topic_id,
+            'document_version_id': reading.get('document_version_id'), 'pdf_page': reading.get('pdf_page'), 'answer': answer,
             'status': status, 'citations': citations, 'model_code': turn.model_code, 'created_at': turn.created_at}
 
 
@@ -309,9 +312,10 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
     lease = now - timedelta(seconds=settings.chat_timeout_seconds + 30)
     turn = db.scalar(select(ChatTurn).where(ChatTurn.chat_session_id == session.id, ChatTurn.request_key == body.request_key))
     if turn:
-        if turn.question != body.message or turn.topic_id!=body.topic_id:
+        if (turn.question != body.message or turn.topic_id!=body.topic_id
+                or (turn.tutor_context or {}).get('request', {}) != rag_tutor.requested_context(body)):
             raise ApiError(409, 'CHAT_REQUEST_CONFLICT', 'ID gửi lại đã dùng cho câu hỏi khác.')
-        if turn.status in {'answered', 'insufficient_sources'}:
+        if turn.status in {'answered', 'insufficient_sources', 'needs_clarification'}:
             return visible_turn(db, turn, run.course_id)
         if turn.status == 'pending' and turn.started_at > lease:
             raise ApiError(409, 'CHAT_PENDING', 'Câu hỏi này đang được xử lý. Tải lại lịch sử sau ít giây.')
@@ -324,12 +328,13 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
         .where(ChatSession.enrollment_id == enrollment.id, ChatTurn.started_at > now - timedelta(minutes=1)))
     if recent >= 8:
         raise ApiError(429, 'CHAT_RATE_LIMIT', 'Tối đa 8 câu hỏi trong một phút. Vui lòng đợi rồi thử lại.')
-    chat_provider.ensure_provider(settings)
-    normalized = normalize(body.message)
-    if ('dap an' in normalized or 'answer key' in normalized) and any(term in normalized for term in ('quiz', 'kiem tra', 'chua nop', 'bai thi')):
+    plan = rag_tutor.resolve(db, run.course_id, session.id, body, current_sources, turn)
+    if plan.clarification or rag_tutor.quiz_answer_request(body.message):
         sources = []
     else:
-        sources = retrieve_hybrid(settings, body.message, current_sources(db, run.course_id),body.topic_id)
+        chat_provider.ensure_provider(settings)
+        sources = rag_tutor.select_sources(settings, body.message, lambda: current_sources(db, run.course_id), plan)
+        plan.source_hashes.update({s['id']: s['source_hash'] for s in sources})
     generation_id = uuid4()
     if not turn:
         turn = ChatTurn(chat_session_id=session.id, request_key=body.request_key, question=body.message,
@@ -339,12 +344,18 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
     else:
         turn.status, turn.generation_id, turn.started_at = 'pending', generation_id, now
         turn.answer, turn.citations, turn.model_code = None, [], None
+    turn.tutor_context = plan.snapshot
+    if plan.clarification:
+        turn.answer, turn.status, turn.model_code = plan.clarification, 'needs_clarification', None
+        db.commit()
+        response.status_code = 201
+        return visible_turn(db, turn, run.course_id)
     db.commit()
     turn_id = turn.id
     # No DB locks/transaction are held while waiting for the model.
     db.close()
     try:
-        generated = chat_provider.generate(settings, body.message, sources) if sources else None
+        generated = chat_provider.generate(settings, body.message, sources, context=plan.prompt) if sources else None
         citations = []
         if generated and generated.status == 'answered':
             by_id = {s['id']: s for s in sources}
@@ -356,8 +367,11 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
                 citations.append({key: source[key] for key in (
                     'document_version_id', 'document_code', 'title', 'version', 'pdf_page', 'source_hash')} |
                     {'chunk_id': source['id'], 'excerpt': excerpt})
-        answer = generated.answer if generated and generated.status == 'answered' else INSUFFICIENT
-        status = 'answered' if citations else 'insufficient_sources'
+        if generated and generated.status == 'needs_clarification':
+            answer, status = generated.answer, 'needs_clarification'
+        else:
+            answer = generated.answer if generated and generated.status == 'answered' else INSUFFICIENT
+            status = 'answered' if citations else 'insufficient_sources'
     except ApiError:
         # Recheck enrollment before recording a failed request; failed retries keep the same turn.
         own_session(db, session_id, context, writing=True)
@@ -370,11 +384,18 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
     turn = db.get(ChatTurn, turn_id, populate_existing=True)
     if turn.generation_id != generation_id:
         raise ApiError(409, 'CHAT_PENDING', 'Có lượt thử lại mới hơn. Hãy tải lại lịch sử.')
-    valid = {s['id']: s for s in current_sources(db, run.course_id,[UUID(c['chunk_id']) for c in citations])}
-    if any(c['chunk_id'] not in valid or c['source_hash'] != valid[c['chunk_id']]['source_hash'] for c in citations):
+    required_hashes = {**plan.source_hashes, **{c['chunk_id']: c['source_hash'] for c in citations}}
+    valid = {s['id']: s for s in current_sources(db, run.course_id, [UUID(value) for value in required_hashes])}
+    reading_valid = True
+    if plan.reading:
+        try:
+            rag_tutor.checked_reading(db, run.course_id, plan.reading)
+        except ApiError:
+            reading_valid = False
+    if not reading_valid or any(key not in valid or digest != valid[key]['source_hash'] for key, digest in required_hashes.items()):
         citations, answer, status = [], INSUFFICIENT, 'insufficient_sources'
     turn.answer, turn.status, turn.citations = answer, status, citations
-    turn.model_code = f'gemini:{settings.gemini_model}'
+    turn.model_code = f'gemini:{settings.gemini_model}' if generated else None
     db.commit()
     response.status_code = 201
     return visible_turn(db, turn, run.course_id)

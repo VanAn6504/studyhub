@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, listAll, request } from './api'
 import type { CourseRun } from './api'
-import type { ChatSession, ChatTurn, Citation } from './ragTypes'
+import type { ChatSession, ChatTurn, Citation, TutorReading } from './ragTypes'
 
 export default function ChatPanel({
   run,
@@ -10,6 +10,9 @@ export default function ChatPanel({
   onRead,
   topicId,
   topicTitle,
+  reading,
+  readingTitle,
+  active = true,
 }: {
   run: CourseRun
   csrfToken: string
@@ -17,6 +20,9 @@ export default function ChatPanel({
   onRead: (citation: Citation) => void
   topicId?: string
   topicTitle?: string
+  reading?: TutorReading
+  readingTitle?: string
+  active?: boolean
 }) {
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [sessionId, setSessionId] = useState('')
@@ -29,7 +35,11 @@ export default function ChatPanel({
   const [busy, setBusy] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const alive = useRef(true)
-  const retry = useRef<{ message: string; key: string; topicId?: string | null } | null>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const historyBox = useRef<HTMLDivElement>(null)
+  const historySession = useRef('')
+  const [submitted, setSubmitted] = useState('')
+  const retry = useRef<{ message: string; key: string; topicId: string | null; reading: TutorReading | null } | null>(null)
   const canWrite = run.status === 'active' && run.data_origin === 'real'
   useEffect(() => {
     alive.current = true
@@ -65,8 +75,11 @@ export default function ChatPanel({
   }, [run.id, refresh])
   useEffect(() => {
     let stopped = false
-    setTurns([])
-    if (!sessionId) {
+    if (historySession.current !== sessionId) {
+      historySession.current = sessionId
+      setTurns([])
+    }
+    if (!sessionId || !active) {
       setLoadingHistory(false)
       return
     }
@@ -84,7 +97,14 @@ export default function ChatPanel({
     return () => {
       stopped = true
     }
-  }, [sessionId, refresh])
+  }, [sessionId, refresh, active])
+  useEffect(() => {
+    if (active && !loading && window.matchMedia('(min-width: 1001px)').matches)
+      input.current?.focus({ preventScroll: true })
+  }, [active, loading])
+  useEffect(() => {
+    if (active && historyBox.current) historyBox.current.scrollTop = historyBox.current.scrollHeight
+  }, [active, turns, submitted])
   async function newSession() {
     const session = await request<ChatSession>(`/course-runs/${run.id}/chat-sessions`, {
       method: 'POST',
@@ -102,22 +122,27 @@ export default function ChatPanel({
     message = question.trim(),
     key?: string,
     contextTopicId: string | null = topicId || null,
+    contextReading: TutorReading | null = reading || null,
   ) {
     if (!message || busy || !canWrite) return
     setBusy(true)
     setError('')
+    setSubmitted(message)
     const requestKey =
       key ||
-      (retry.current?.message === message && retry.current.topicId === contextTopicId
+      (retry.current?.message === message && retry.current.topicId === contextTopicId &&
+        retry.current.reading?.document_version_id === contextReading?.document_version_id &&
+        retry.current.reading?.pdf_page === contextReading?.pdf_page
         ? retry.current.key
         : crypto.randomUUID())
     try {
       const id = sessionId || (await newSession())
-      retry.current = { message, key: requestKey, topicId: contextTopicId }
+      retry.current = { message, key: requestKey, topicId: contextTopicId, reading: contextReading }
       await request<ChatTurn>(`/chat-sessions/${id}/messages`, {
         method: 'POST',
         csrfToken,
-        body: { message, request_key: requestKey, topic_id: contextTopicId || null },
+        body: { message, request_key: requestKey, topic_id: contextTopicId || null,
+          document_version_id: contextReading?.document_version_id || null, pdf_page: contextReading?.pdf_page || null },
       })
       if (alive.current) {
         setQuestion('')
@@ -130,27 +155,21 @@ export default function ChatPanel({
         fail(value)
       }
     } finally {
-      if (alive.current) setBusy(false)
+      if (alive.current) { setBusy(false); setSubmitted('') }
     }
   }
   return (
     <section className="chat-panel" aria-labelledby="chat-title">
-      <span className="eyebrow">HỎI TỪ TÀI LIỆU</span>
-      <h3 id="chat-title">Trợ giảng AI</h3>
-      <p className="notice">
-        Tìm phối hợp bài giảng, giáo trình và tài liệu bổ sung được phép của học phần.{' '}
-        {topicTitle ? `Ưu tiên ngữ cảnh: ${topicTitle}. ` : ''}Trợ giảng vẫn tìm ở phần khác khi có
-        nội dung phù hợp; nguồn đang chuẩn bị hoặc chưa được cho phép sẽ không được dùng.
-      </p>
-      <p className="muted">
-        Chatbot dùng tài liệu được giảng viên cho phép, gồm nguồn xử lý tự động và trang đã kiểm
-        tra. Trang có cảnh báo chưa được cho phép sẽ bị loại. Mỗi câu hỏi được xử lý độc lập; nêu rõ
-        thuật ngữ và mở trang trích dẫn để kiểm tra câu trả lời.
-      </p>
-      <p className="muted">
-        Gemini nhận câu hỏi và tối đa 4 đoạn nguồn để trả lời; embedding được tạo trên máy. Đừng
-        nhập mật khẩu hoặc thông tin cá nhân vào câu hỏi.
-      </p>
+      <div className="chat-intro">
+        <h3 id="chat-title">Trợ giảng AI</h3>
+        <p>Hỏi trợ giảng về bài học, tài liệu hoặc cách giải bài tập. Câu trả lời có thể kèm nguồn để bạn kiểm tra.</p>
+        {(topicTitle || reading) && <p className="muted chat-context">Ngữ cảnh: {reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}</p>}
+        <details className="chat-help">
+          <summary>Cách trợ giảng sử dụng ngữ cảnh</summary>
+          <p>Trợ giảng dùng chủ đề, trang PDF đang đọc và tối đa hai lượt hỏi đáp gần nhất còn nguồn hợp lệ trong hội thoại này. Thiếu thông tin sẽ hỏi lại; không đủ nguồn sẽ báo rõ.</p>
+          <p>Gemini nhận câu hỏi, ngữ cảnh cần thiết và tối đa bốn đoạn tài liệu được giảng viên cho phép. Lịch sử không thay thế nguồn; embedding được xử lý trên máy. Không nhập mật khẩu hoặc thông tin cá nhân. Trợ giảng hướng dẫn học, không cung cấp đáp án quiz chưa nộp. Bấm trích dẫn để kiểm tra đúng phiên bản PDF.</p>
+        </details>
+      </div>
       {!canWrite && (
         <p className="notice">
           Lớp học {run.data_origin === 'synthetic' ? 'mô phỏng' : 'đã đóng/chưa mở'}: chỉ xem lịch
@@ -209,10 +228,8 @@ export default function ChatPanel({
           {error}
         </p>
       )}
-      {!loading && !turns.length && (
-        <p className="muted">Chưa có câu hỏi. Ví dụ: Row và Column khác nhau thế nào?</p>
-      )}
-      <div className="chat-history" aria-live="polite">
+      <div ref={historyBox} className="chat-history" aria-label="Tin nhắn trợ giảng" tabIndex={0} aria-live="polite">
+        {!loading && !turns.length && <p className="muted">Chưa có câu hỏi. Bạn có thể mở bài học rồi hỏi “Giải thích bài này”.</p>}
         {turns.map((turn) => (
           <article className="chat-turn" key={turn.id}>
             <p>
@@ -226,36 +243,27 @@ export default function ChatPanel({
                   ? 'Mô hình chưa trả lời được. Có thể thử lại câu hỏi này.'
                   : turn.answer}
             </p>
-            {turn.status === 'insufficient_sources' && (
-              <span className="rag-badge">Chưa đủ nguồn</span>
-            )}
-            {turn.status === 'source_unavailable' && (
-              <span className="rag-badge">Nguồn đã thu hồi</span>
-            )}
             <div className="chat-citations">
-              {turn.citations.map((citation, index) => (
-                <div key={`${citation.chunk_id}:${index}`}>
-                  <p>
-                    <strong>{citation.title}</strong>
-                  </p>
-                  <button className="text-button" onClick={() => onRead(citation)}>
-                    {citation.document_code} · bản {citation.version} · trang {citation.pdf_page}
-                  </button>
-                  <blockquote>{citation.excerpt}</blockquote>
-                </div>
+              {turn.citations.filter((c, i, all) => all.findIndex(other => other.document_version_id === c.document_version_id && other.pdf_page === c.pdf_page) === i).map((citation) => (
+                <button key={`${citation.document_version_id}:${citation.pdf_page}`} className="chat-source text-button"
+                  title={`Mở PDF bản ${citation.version}`} onClick={() => onRead(citation)}>
+                  {citation.title || citation.document_code} · trang {citation.pdf_page}
+                </button>
               ))}
             </div>
             {(turn.status === 'provider_error' || turn.status === 'pending') && canWrite && (
               <button
                 className="text-button"
                 disabled={busy}
-                onClick={() => void send(turn.question, turn.request_key, turn.topic_id || null)}
+                onClick={() => void send(turn.question, turn.request_key, turn.topic_id || null,
+                  turn.document_version_id && turn.pdf_page ? { document_version_id: turn.document_version_id, pdf_page: turn.pdf_page } : null)}
               >
                 Thử lại câu hỏi này
               </button>
             )}
           </article>
         ))}
+        {busy && submitted && <article className="chat-turn"><p><strong>Bạn:</strong> {submitted}</p><p role="status">Trợ giảng đang tìm nguồn và trả lời…</p></article>}
       </div>
       <form
         onSubmit={(e) => {
@@ -265,9 +273,10 @@ export default function ChatPanel({
       >
         <fieldset disabled={busy || !canWrite || loading}>
           <label>
-            Câu hỏi từ PDF · tối đa 2000 ký tự
+            Câu hỏi cho trợ giảng · tối đa 2000 ký tự
             <textarea
-              aria-label="Câu hỏi từ PDF · tối đa 2000 ký tự"
+              ref={input}
+              aria-label="Câu hỏi cho trợ giảng · tối đa 2000 ký tự"
               rows={3}
               required
               maxLength={2000}

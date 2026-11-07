@@ -116,7 +116,7 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   assert.equal(new URL(student.url()).searchParams.get('page'), '1')
   await student.getByRole('button', { name: 'Về lộ trình', exact: true }).click()
   await progress.getByRole('button', { name: 'Hỏi trợ giảng về SKILL_TEST', exact: true }).click()
-  await student.locator('.chat-panel').getByText('Ưu tiên ngữ cảnh', { exact: false }).waitFor()
+  await student.locator('.chat-panel').getByText('Ngữ cảnh', { exact: false }).waitFor()
   assert.equal(new URL(student.url()).searchParams.get('topic'), selected.id)
   assert.equal((await api(learner, 'GET', `/course-runs/${cls.id}/mastery`)).skill_states[0].evidence_count, 0)
   await student.getByRole('button', { name: 'Đóng trợ giảng', exact: true }).click()
