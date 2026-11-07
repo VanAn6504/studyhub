@@ -7,6 +7,97 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.learning_models import Question, QuestionVersion
 from test_learning import P, login, make_quiz, setup_content
+from test_guidance import complete
+from test_learning import begin
+
+
+def mapped_content(client, seeded):
+    teacher, run, topics, doc = setup_content(client, seeded)
+    quiz = make_quiz(client, teacher, topics[0], doc['versions'][0]['id'])
+    questions = client.get(f"{P}/topics/{topics[0]['id']}/question-versions").json()['items']
+    skill = create_skill(client, teacher, topics[0])
+    pages = dict(document_version_id=doc['versions'][0]['id'], page_start=1, page_end=2)
+    body = mapping([question['id'] for question in questions], [pages])
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher, json=body).status_code == 200
+    return teacher, run, topics, doc, quiz, questions, skill
+
+
+def test_mastery_graded_evidence_history_retake_versions_and_no_page_view(client, seeded, database):
+    from test_learning import event, send_events
+    teacher, run, topics, doc, quiz, questions, skill = mapped_content(client, seeded)
+    student = login(client, seeded, 'student')
+    url = f"{P}/course-runs/{run['id']}/mastery"
+    first = client.get(url).json()
+    assert first['algorithm_version'] == 'mastery_rules_v1'
+    assert first['skill_states'][0]['state'] == 'insufficient_evidence'
+    assert first['skill_states'][0]['score_percent'] is None
+    send_events(client, student, run, [event(doc['versions'][0]['id'])])
+    assert client.get(url).json()['id'] == first['id']
+    low = complete(client, student, run, topics[0], quiz, correct=1)
+    weak = client.get(url).json()
+    assert weak['skill_states'][0]['state'] == 'needs_review'
+    assert weak['skill_states'][0]['evidence_count'] == 3
+    assert weak['skill_states'][0]['correct_count'] == 1
+    assert client.post(f"{P}/attempts/{low['id']}/submit", headers=student,
+                       json={'expected_revision': 0}).status_code == 200
+    assert client.get(url).json()['id'] == weak['id']
+    passed = complete(client, student, run, topics[0], quiz)
+    strong = client.get(url).json()
+    assert strong['skill_states'][0]['state'] == 'mastered'
+    assert strong['skill_states'][0]['evidence_count'] == 3
+    assert {item['attempt_id'] for item in strong['skill_states'][0]['evidence']} == {passed['id']}
+    assert [row['skill_states'][0]['correct_count'] for row in client.get(url + '/history').json()['items']] == [3, 1, 0]
+    teacher = login(client, seeded, 'teacher')
+    old = questions[0]
+    content = {key: old[key] for key in ('stem', 'options', 'correct_option', 'explanation', 'sources')}
+    updated = client.post(f"{P}/questions/{old['question_id']}/versions", headers=teacher, json=content).json()
+    next_quiz = client.post(f"{P}/topics/{topics[0]['id']}/quiz-versions", headers=teacher, json={
+        'question_version_ids': [updated['id'], *[q['id'] for q in questions[1:]]]}).json()
+    assert client.post(f"{P}/quiz-versions/{next_quiz['id']}/publish", headers=teacher).status_code == 200
+    body = mapping([updated['id'], *[question['id'] for question in questions]])
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher, json=body).status_code == 200
+    student = login(client, seeded, 'student')
+    complete(client, student, run, topics[0], next_quiz)
+    result = client.get(url).json()['skill_states'][0]
+    assert result['evidence_count'] == result['mapped_question_count'] == 3
+    assert result['coverage_percent'] == 100
+    assert updated['id'] in {row['question_version_id'] for row in result['evidence']}
+    teacher = login(client, seeded, 'teacher')
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher,
+                      json=mapping([q['id'] for q in questions[1:]])).status_code == 200
+    login(client, seeded, 'student')
+    current = client.get(url).json()['skill_states'][0]
+    assert current['state'] == 'insufficient_evidence' and current['evidence_count'] == 2
+    assert client.get(url + '/history?limit=1').json()['total'] >= 4
+    client.cookies.clear()
+    assert client.get(url).status_code == 401
+
+
+def test_mastery_concurrent_submit_and_path_failure_roll_back_together(client, seeded, database, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from sqlalchemy import func
+    from app import paths
+    from app.learning_models import QuizAttempt
+    from app.skill_models import MasterySnapshot
+    _, run, topics, _, quiz, _, _ = mapped_content(client, seeded)
+    student = login(client, seeded, 'student')
+    attempt = begin(client, student, run, topics[0], quiz).json()
+    url = f"{P}/attempts/{attempt['id']}/submit"
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(executor.map(lambda _: client.post(url, headers=student, json={'expected_revision': 0}), range(2)))
+    assert all(response.status_code == 200 for response in responses)
+    assert responses[0].json() == responses[1].json()
+    pending = begin(client, student, run, topics[0], quiz).json()
+    original = paths.ensure_path
+    def fail(*args):
+        original(*args)
+        raise RuntimeError('Adaptive rollback test')
+    monkeypatch.setattr(paths, 'ensure_path', fail)
+    with pytest.raises(RuntimeError, match='Adaptive rollback'):
+        client.post(f"{P}/attempts/{pending['id']}/submit", headers=student, json={'expected_revision': 0})
+    with Session(database) as db:
+        assert db.get(QuizAttempt, UUID(pending['id'])).status == 'in_progress'
+        assert db.scalar(select(func.count()).select_from(MasterySnapshot)) == 1
 
 
 @pytest.fixture(autouse=True)

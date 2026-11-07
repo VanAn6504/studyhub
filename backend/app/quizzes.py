@@ -272,6 +272,7 @@ def save_answers(attempt_id: UUID, body: AnswersInput, context: AuthContext = De
 @router.post('/attempts/{attempt_id}/submit')
 def submit_attempt(attempt_id: UUID, body: SubmitInput, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
     from app.paths import ensure_path
+    from app.mastery import ensure_mastery
     attempt, run, enrollment = own_attempt(db, attempt_id, context, writing=True)
     if attempt.status == 'completed':
         return attempt_output(db, attempt)
@@ -282,6 +283,7 @@ def submit_attempt(attempt_id: UUID, body: SubmitInput, context: AuthContext = D
     attempt.status = 'completed'
     attempt.completed_at = attempt.graded_at = utcnow()
     db.flush()
+    ensure_mastery(db, run, enrollment)
     attempt.path_revision = ensure_path(db, run, enrollment)['revision']
     db.commit()
     return attempt_output(db, attempt)
