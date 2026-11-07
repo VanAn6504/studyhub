@@ -88,6 +88,9 @@ export type TopicState = {
   quiz_version_id: string | null
 }
 export type LearningPath = {
+  rules_version?: string
+  skill_states?: SkillState[]
+  skill_steps?: SkillStep[]
   revision: number
   generated_at: string
   data_origin: string
@@ -105,6 +108,23 @@ export type LearningPath = {
       page_end: number
     }[]
   })[]
+}
+export type SkillState = {
+  skill_id: string
+  topic_id: string
+  code: string
+  title: string
+  state: 'mastered' | 'needs_review' | 'insufficient_evidence'
+  evidence_count: number
+  correct_count: number
+  min_questions: number
+  mapped_question_count: number
+}
+export type SkillStep = SkillState & {
+  topic_code: string
+  reason: string
+  quiz_version_id: string | null
+  materials: LearningPath['steps'][number]['materials']
 }
 export type QuizDeadline = {
   quiz_version_id: string

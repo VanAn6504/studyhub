@@ -27,6 +27,7 @@ from app.resources import not_found
 from app.security import AuthContext, get_auth, require_teacher, utcnow
 from app.rag_scope import page_selected
 from app.rag_worker import file_hash
+from app.skill_models import Skill, SkillMaterial
 
 router = APIRouter(tags=['rag'])
 INSUFFICIENT = 'Chưa có nguồn đủ chứng cứ cho câu hỏi này. Hãy đọc PDF hoặc nhờ giảng viên kiểm tra trang liên quan.'
@@ -252,6 +253,9 @@ def list_sessions(run_id: UUID, limit: Limit = 20, offset: Offset = 0,
 def current_sources(db, course_id,chunk_ids=None):
     mappings=list(db.execute(select(TopicMaterial.topic_id,TopicMaterial.document_version_id,TopicMaterial.page_start,TopicMaterial.page_end)
         .join(Topic,Topic.id==TopicMaterial.topic_id).where(Topic.course_id==course_id)))
+    mappings.extend(db.execute(select(Skill.topic_id, SkillMaterial.document_version_id,
+        SkillMaterial.page_start, SkillMaterial.page_end).join(
+        SkillMaterial, SkillMaterial.skill_id == Skill.id).where(Skill.course_id == course_id)))
     query=(select(DocumentChunk, DocumentVersion, Document,RagPreparation).join(DocumentVersion,
         DocumentVersion.id == DocumentChunk.document_version_id).join(Document, Document.id == DocumentVersion.document_id)
         .outerjoin(RagPreparation, RagPreparation.document_version_id == DocumentVersion.id)

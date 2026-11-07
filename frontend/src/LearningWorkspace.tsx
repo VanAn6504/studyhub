@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ApiError, errorMessage, listAll, request } from './api'
-import type { CourseRun, Material, Session, Topic } from './api'
+import type { CourseRun, Material, QuizMetadata, Session, Topic } from './api'
 import type {
   ActivityEvent,
   Attempt,
@@ -106,7 +106,7 @@ export default function LearningWorkspace({
   function go(view: WorkspaceRoute['view'], fields: Partial<WorkspaceRoute> = {}) {
     onNavigate({ ...route, view, ...fields })
   }
-  function readPdf(versionId: string, page?: number, citation = false) {
+  function readPdf(versionId: string, page?: number, citation = false, contextTopicId?: string) {
     if (route.view !== 'pdf') viewerReturn.current = route.view
     if (route.view !== 'pdf' || route.versionId !== versionId)
       readingSessions.current.set(versionId, {
@@ -120,12 +120,17 @@ export default function LearningWorkspace({
       versionId,
       page: page ?? savedPosition(positionScope, versionId)?.page ?? 1,
       returnView: viewerReturn.current as WorkspaceView,
-      topicId: ['materials', 'document'].includes(viewerReturn.current) ? undefined : route.topicId,
+      topicId: contextTopicId ?? (['materials', 'document'].includes(viewerReturn.current) ? undefined : route.topicId),
     })
   }
   function readMaterial(
     material: Pick<Material, 'document_version_id' | 'page_start'> & { page_end?: number },
+    contextTopicId?: string,
   ) {
+    if (contextTopicId) {
+      readPdf(material.document_version_id, material.page_start, false, contextTopicId)
+      return
+    }
     const saved = savedPosition(positionScope, material.document_version_id)?.page
     readPdf(
       material.document_version_id,
@@ -133,6 +138,18 @@ export default function LearningWorkspace({
         ? saved
         : material.page_start,
     )
+  }
+  async function openPathQuiz(id: string, expectedVersion?: string) {
+    if (expectedVersion && run) {
+      try {
+        const current = await request<QuizMetadata | null>(`/course-runs/${run.id}/topics/${id}/quiz`)
+        if (current?.published_version_id !== expectedVersion) {
+          setError('Quiz đã thay đổi. Hãy cập nhật đánh giá để chọn phiên bản hiện tại.')
+          return
+        }
+      } catch (value) { fail(value); return }
+    }
+    go('quiz', { topicId: id })
   }
   function closeChat() {
     setChatOpen(false)
@@ -991,8 +1008,13 @@ export default function LearningWorkspace({
                 document_version_id: firstPublished.id, title: firstPublished.document.title, page_start: 1,
               }}
               onExpired={onExpired}
-              onTopic={(id) => go('quiz', { topicId: id })}
+              onTopic={(id, expectedVersion) => { void openPathQuiz(id, expectedVersion) }}
               onRead={readMaterial}
+              onAsk={(id) => {
+                void onNavigate({ ...route, view: 'topic', topicId: id }).then(changed => {
+                  if (changed) { setChatVisited(true); setChatOpen(true) }
+                })
+              }}
               onLibrary={() => go('materials')}
               onSwitchRun={(target) => go('progress', {
                 courseId: target.course_id, runId: target.id, topicId: '', versionId: '',

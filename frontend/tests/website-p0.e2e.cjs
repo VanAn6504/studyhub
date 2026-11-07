@@ -100,6 +100,20 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   assert.equal(skills[0].question_version_ids.length, 3)
   assert.deepEqual(skills[0].materials, [{ document_version_id: version, page_start: 1, page_end: 2 }])
   await shot(page, 'adaptive-skill-authoring.png')
+  const student = learner.page
+  await login(learner, env.DEMO_STUDENT_EMAIL, env.DEMO_STUDENT_PASSWORD,
+    `/learn/${cls.id}?course=${cls.course_id}&view=progress`)
+  const progress = student.getByRole('region', { name: 'Tiến bộ kỹ năng', exact: true })
+  await progress.getByText('Chưa đủ bằng chứng', { exact: true }).waitFor()
+  await progress.getByRole('button', { name: 'Ôn SKILLPDF · trang 1–2', exact: true }).click()
+  await student.locator('.pdf-text').waitFor()
+  assert.equal(new URL(student.url()).searchParams.get('document'), version)
+  assert.equal(new URL(student.url()).searchParams.get('page'), '1')
+  await student.getByRole('button', { name: 'Về lộ trình', exact: true }).click()
+  await progress.getByRole('button', { name: 'Hỏi trợ giảng về SKILL_TEST', exact: true }).click()
+  await student.locator('.chat-panel').getByText('Ưu tiên ngữ cảnh', { exact: false }).waitFor()
+  assert.equal(new URL(student.url()).searchParams.get('topic'), selected.id)
+  assert.equal((await api(learner, 'GET', `/course-runs/${cls.id}/mastery`)).skill_states[0].evidence_count, 0)
 })
 
 test('guest search -> registration/login preserves class intent -> approval -> PDF/quiz -> overview', {timeout:180000}, async () => {

@@ -9,6 +9,7 @@ from app.learning_models import Question, QuestionVersion
 from test_learning import P, login, make_quiz, setup_content
 from test_guidance import complete
 from test_learning import begin
+from test_rag import corpus, provider, student_session
 
 
 def mapped_content(client, seeded):
@@ -160,6 +161,41 @@ def test_path_v2_concurrent_reads_share_one_snapshot_and_revoked_enrollment_is_b
     assert client.get(url).status_code == 404
     assert client.get(url + '/' + ids[0]).status_code == 404
     assert client.get(f"{P}/course-runs/{run['id']}/mastery").status_code == 404
+
+
+def test_skill_pdf_rag_keeps_citations_version_and_revocation_acl(client, seeded, corpus, provider, database):
+    from app.rag import current_sources
+    teacher, run, topics, doc, _ = corpus
+    version = doc['versions'][0]['id']
+    skill = create_skill(client, teacher, topics[0])
+    pages = dict(document_version_id=version, page_start=3, page_end=3)
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher,
+                      json=mapping(materials=[pages])).status_code == 200
+    with Session(database) as db:
+        sources = list(current_sources(db, UUID(run['course_id'])))
+        tagged = [row for row in sources if topics[0]['id'] in row['topic_ids']]
+        assert {row['pdf_page'] for row in tagged} == {3}
+        assert all(row['document_version_id'] == version for row in tagged)
+        assert all(row['pdf_page'] not in (1, 2, 6) for row in sources)
+    student, session = student_session(client, seeded, run)
+    path_url = f"{P}/course-runs/{run['id']}/learning-path"
+    path = client.get(path_url).json()
+    assert path['skill_steps'][0]['materials'][0]['page_start'] == 3
+    assert client.get(f"{P}/course-runs/{run['id']}/document-versions/{version}/content").status_code == 200
+    response = client.post(f"{P}/chat-sessions/{session}/messages", headers=student, json={
+        'message': 'Row và Column khác nhau thế nào?', 'request_key': str(uuid4()), 'topic_id': topics[0]['id']})
+    assert response.status_code == 201, response.text
+    assert response.json()['citations'][0]['document_version_id'] == version
+    assert response.json()['citations'][0]['pdf_page'] == 3
+    assert 'correct_option' not in str(provider['calls'])
+    teacher = login(client, seeded, 'teacher')
+    assert client.patch(f"{P}/documents/{doc['id']}", headers=teacher, json={'status': 'archived'}).status_code == 200
+    login(client, seeded, 'student')
+    assert client.get(path_url).json()['skill_steps'][0]['materials'] == []
+    assert client.get(f"{P}/course-runs/{run['id']}/document-versions/{version}/content").status_code == 404
+    response = client.post(f"{P}/chat-sessions/{session}/messages", headers=login(client, seeded, 'student'), json={
+        'message': 'Row và Column khác nhau thế nào?', 'request_key': str(uuid4()), 'topic_id': topics[0]['id']})
+    assert response.json()['status'] == 'insufficient_sources'
 
 
 @pytest.fixture(autouse=True)

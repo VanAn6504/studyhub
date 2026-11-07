@@ -3,11 +3,13 @@ import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Topic } from './api'
 import type { LearningActivity, LearningPath, PredictionResult } from './learningTypes'
 import ForecastSummary from './ForecastSummary'
+import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
 export const stateLabels: Record<string, string> = {
   weak: 'Cần ôn tập', mastered: 'Đã đạt', not_assessed: 'Chưa đánh giá', not_available: 'Chưa có quiz',
 }
 const reasons: Record<string, string> = {
+  ...skillReasons,
   low_quiz_score: 'Điểm quiz chưa đạt ngưỡng.', no_current_assessment: 'Bạn chưa làm quiz hiện tại.',
   content_changed: 'Có quiz mới; cần đánh giá lại.', unassessed_prerequisite: 'Học chủ đề tiên quyết trước.',
 }
@@ -16,10 +18,11 @@ const deadlineLabels = {
   submitted_on_time: 'Đã nộp đúng hạn', submitted_late: 'Đã nộp muộn',
 }
 
-export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh, topics, firstMaterial, onTopic, onRead, onLibrary, onSwitchRun, onExpired }: {
+export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh, topics, firstMaterial, onTopic, onRead, onAsk, onLibrary, onSwitchRun, onExpired }: {
   run: CourseRun; csrfToken: string; refresh: number; activityRefresh: number; topics: Topic[];
-  onTopic: (id: string) => void;
-  onRead: (material: { document_version_id: string; title: string; page_start: number }) => void;
+  onTopic: (id: string, quizVersionId?: string) => void;
+  onRead: (material: { document_version_id: string; title: string; page_start: number }, topicId?: string) => void;
+  onAsk: (topicId: string) => void;
   firstMaterial?: { document_version_id: string; title: string; page_start: number };
   onLibrary: () => void;
   onSwitchRun: (target: NonNullable<LearningActivity['linked_run']>) => void;
@@ -188,6 +191,8 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
       </>}
     </>}
     {!loading && !pathError && path && <p className="muted">{assessed ? 'Kết quả dùng bài làm mới nhất của phiên bản quiz hiện hành.' : 'Chưa có kết quả để đánh giá theo quiz hiện hành.'}</p>}
+    {!loading && !pathError && path && <AdaptiveSkills path={path} readOnly={synthetic}
+      onRead={onRead} onQuiz={onTopic} onAsk={onAsk} />}
     <details open={synthetic || undefined}><summary>Bước học tiếp theo theo từng chủ đề</summary>
     <p className="muted">Ưu tiên chủ đề cần ôn và kiến thức tiên quyết. Chủ đề chưa làm quiz được ghi là chưa đánh giá.</p>
     {loading && <p role="status">Đang cập nhật lộ trình…</p>}
@@ -204,7 +209,7 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
         {step.materials.map(material => <button className="text-button" key={`${material.document_version_id}:${material.page_start}`} onClick={() => onRead(material)}>
           Đọc {material.document_code} · trang {material.page_start}–{material.page_end}
         </button>)}
-        {!synthetic && <button className="button button-secondary" onClick={() => onTopic(step.topic_id)}>Mở quiz {step.topic_code}</button>}
+        {!synthetic && step.quiz_version_id && <button className="button button-secondary" onClick={() => onTopic(step.topic_id, step.quiz_version_id!)}>Mở quiz {step.topic_code}</button>}
       </li>)}</ol> : <p className="notice">{!path.topic_states.length ? 'Học phần chưa có chủ đề.' : path.unavailable_topics.length ? 'Các quiz đã có đều đạt hoặc chưa có quiz để đánh giá thêm; hãy đọc tài liệu và chờ giảng viên công bố.' : 'Bạn đã đạt tất cả quiz hiện tại.'}</p>}
       {!!path.unavailable_topics.length && <p className="muted">Chưa có quiz: {path.unavailable_topics.map(item => item.topic_code).join(', ')}.</p>}
     </>}
