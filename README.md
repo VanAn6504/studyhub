@@ -351,6 +351,30 @@ Runner UI hỗ trợ chọn phạm vi: `scripts/test_website.py --suite workspac
 
 Nội dung để seed nằm tại `content/mobile_multiplatform/course_manifest.json` và `quiz_draft.json`. PDF nguồn local nằm ngoài repository ở thư mục học phần đã cung cấp; chưa đưa tài liệu gốc hoặc bí mật lên Git. Quiz đang draft, cần rà soát trước khi công bố.
 
+## Adaptive Learning v2 — mã nguồn và vận hành
+
+Migration `0013_adaptive_skills` thêm kỹ năng, quan hệ tiên quyết, mapping câu hỏi/PDF theo phiên bản và lịch sử mastery. Học phần cũ giữ dữ liệu và lộ trình v1 cho đến khi được cấu hình kỹ năng. Nhiệm vụ phát triển chỉ nâng cấp database `_test`. Trước khi áp dụng bản này vào database đang dùng, cần người vận hành phê duyệt và sao lưu PostgreSQL + PDF tương ứng. Downgrade chặn khi đã có dữ liệu kỹ năng/mastery.
+
+Giảng viên vào **Chủ đề → Biên soạn quiz → Kỹ năng của chủ đề** để tạo/sửa kỹ năng, chọn kỹ năng cần học trước, gắn QuestionVersion và khoảng trang DocumentVersion. Mapping câu hỏi cùng chủ đề; tài liệu cùng học phần; trang bắt đầu từ 1. Phiên bản câu hỏi/PDF mới cần mapping riêng. API kiểm tra quyền chủ học phần, CSRF, chu trình và giới hạn trang. Kỹ năng được tạo trước bước lưu mapping, nên khi mapping lỗi có thể sửa và lưu lại cùng kỹ năng.
+
+Sinh viên xem **Lộ trình & tiến độ → Tiến bộ kỹ năng**. `mastery_rules_v1` dùng ít nhất 3 câu hỏi logic khác nhau đã chấm, tỷ lệ đúng từ 80% để ghi nhận đạt. Chọn lần làm mới nhất trong các QuestionVersion đang mapping. Làm lại cập nhật bằng chứng mới nhất và giữ số câu độc lập; xem PDF chỉ phục vụ hoạt động/đọc tiếp. Snapshot lưu nguồn attempt, quiz item, QuestionVersion, số câu đúng, độ phủ và version thuật toán. Tiêu chí đạt chủ đề vẫn theo quiz hiện hành. Các ngưỡng mastery này là quy tắc thử nghiệm của sản phẩm.
+
+Học phần có kỹ năng dùng `path_rules_v2`, tham chiếu snapshot topic v1 và mastery. Ưu tiên kỹ năng tiên quyết, cần ôn và thiếu bằng chứng, sau đó chủ đề chưa đánh giá. PDF mở đúng version/trang, quyền được kiểm tra lại qua API tài liệu. Trợ giảng ưu tiên ngữ cảnh chủ đề và chỉ truy xuất corpus được phép sẵn có. Mapping kỹ năng không bật nguồn RAG. Hai baseline dự báo ngày 42/engagement tiếp tục độc lập với mastery.
+
+Các endpoint mới đều ở `/api/v1`:
+
+- Teacher: GET `/courses/{course_id}/skills`; POST `/topics/{topic_id}/skills`; PATCH `/skills/{skill_id}` với `{code,title}`; PUT `/skills/{skill_id}/mapping` với `{prerequisite_ids,question_version_ids,materials:[{document_version_id,page_start,page_end}]}`.
+- Student: GET `/course-runs/{run_id}/mastery` và `/mastery/history?limit=20&offset=0`; GET `/course-runs/{run_id}/learning-path`, `/learning-path/history` và `/learning-path/{path_id}`. Thêm `?rules_version=path_rules_v1` để đối chiếu lộ trình chủ đề v1. Quyền enrollment hiện tại áp dụng cho cả lịch sử.
+
+Kiểm thử có thể chạy riêng từ root:
+
+```powershell
+backend/.venv/Scripts/python.exe scripts/test_backend.py tests/test_adaptive.py tests/test_adaptive_migration.py
+backend/.venv/Scripts/python.exe scripts/test_website.py --suite website --test-name-pattern "adaptive skill mapping"
+```
+
+Cần đủ câu hỏi đã gắn mapping để đánh giá kỹ năng. Quy tắc mastery và sự phù hợp của lộ trình cần được đánh giá với sinh viên thực tế. Điểm dự báo OULAD/engagement giữ nhãn thử nghiệm và giới hạn chuyển miền đã công bố.
+
 ## Hướng triển khai
 
 FastAPI + SQLAlchemy + Alembic; React + TypeScript + Vite + PDF.js; PostgreSQL; Docker Compose và volume private dành cho PDF. Đã có RAG theo trang PDF, duyệt corpus, citation và xử lý thiếu nguồn/provider; cần cấu hình Gemini key và nghiệm thu câu trả lời trước demo.
