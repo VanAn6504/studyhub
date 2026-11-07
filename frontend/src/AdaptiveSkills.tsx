@@ -14,11 +14,13 @@ export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk }
   onQuiz: (topicId: string, quizVersionId?: string) => void
   onAsk: (topicId: string) => void
 }) {
-  if (!path.skill_states?.length) return null
-  return <section aria-labelledby="skill-progress-title">
+  const skills = path.skill_states ?? []
+  return <section className="skill-progress" aria-labelledby="skill-progress-title">
     <h3 id="skill-progress-title">Tiến bộ kỹ năng</h3>
+    {!skills.length ? <p>Giảng viên chưa cấu hình kỹ năng cho học phần. Bạn có thể tiếp tục học và làm quiz theo chủ đề.</p> : <>
     <p>Đánh giá dựa trên câu trả lời quiz đã chấm. Cần ít nhất 3 câu hỏi khác nhau và đúng từ 80% để ghi nhận đạt kỹ năng.</p>
-    <ul className="path-steps">{path.skill_states.map(skill => {
+    <p role="status">{skills.filter(skill => skill.state === 'mastered').length}/{skills.length} kỹ năng đã có đủ bằng chứng đạt.</p>
+    <ul className="path-steps">{skills.map(skill => {
       const step = path.skill_steps?.find(step => step.skill_id === skill.skill_id)
       return <li key={skill.skill_id}>
         <h4>{skill.code} · {skill.title}</h4>
@@ -40,6 +42,6 @@ export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk }
           {!readOnly && <button className="text-button" onClick={() => onAsk(step.topic_id)}>Hỏi trợ giảng về {skill.code}</button>}
         </>}
       </li>
-    })}</ul>
+    })}</ul></>}
   </section>
 }

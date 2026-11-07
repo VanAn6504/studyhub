@@ -142,8 +142,8 @@ export default function LearningWorkspace({
   async function openPathQuiz(id: string, expectedVersion?: string) {
     if (expectedVersion && run) {
       try {
-        const current = await request<QuizMetadata | null>(`/course-runs/${run.id}/topics/${id}/quiz`)
-        if (current?.published_version_id !== expectedVersion) {
+        const current = await request<{ quiz: QuizMetadata | null }>(`/course-runs/${run.id}/topics/${id}/quiz`)
+        if (current.quiz?.published_version_id !== expectedVersion) {
           setError('Quiz đã thay đổi. Hãy cập nhật đánh giá để chọn phiên bản hiện tại.')
           return
         }

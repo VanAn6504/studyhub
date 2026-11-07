@@ -100,6 +100,11 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   assert.equal(skills[0].question_version_ids.length, 3)
   assert.deepEqual(skills[0].materials, [{ document_version_id: version, page_start: 1, page_end: 2 }])
   await shot(page, 'adaptive-skill-authoring.png')
+  await page.getByRole('checkbox', { name: 'Chọn tất cả câu', exact: true }).check()
+  await page.getByRole('button', { name: 'Tạo quiz nháp (3 câu)', exact: true }).click()
+  await page.getByLabel('Tôi đã kiểm tra câu hỏi, đáp án và trang nguồn.', { exact: true }).check()
+  await page.getByRole('button', { name: 'Công bố quiz cho sinh viên', exact: true }).click()
+  await page.getByText('Đã công bố quiz cho sinh viên.', { exact: true }).waitFor()
   const student = learner.page
   await login(learner, env.DEMO_STUDENT_EMAIL, env.DEMO_STUDENT_PASSWORD,
     `/learn/${cls.id}?course=${cls.course_id}&view=progress`)
@@ -114,6 +119,30 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   await student.locator('.chat-panel').getByText('Ưu tiên ngữ cảnh', { exact: false }).waitFor()
   assert.equal(new URL(student.url()).searchParams.get('topic'), selected.id)
   assert.equal((await api(learner, 'GET', `/course-runs/${cls.id}/mastery`)).skill_states[0].evidence_count, 0)
+  await student.getByRole('button', { name: 'Đóng trợ giảng', exact: true }).click()
+  await student.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
+  await progress.getByRole('button', { name: 'Luyện kỹ năng SKILL_TEST', exact: true }).click()
+  await student.getByRole('button', { name: 'Bắt đầu / tiếp tục quiz', exact: true }).click()
+  await student.locator('.quiz-question').nth(2).waitFor()
+  for (const question of await student.locator('.quiz-question').all()) await question.getByRole('radio').first().check()
+  await student.getByRole('button', { name: 'Nộp và xem kết quả', exact: true }).click()
+  await student.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click()
+  await student.locator('.score-card').getByText('100.0%', { exact: true }).waitFor()
+  await student.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
+  await progress.getByText('Đã có đủ bằng chứng đạt kỹ năng', { exact: true }).waitFor()
+  await progress.getByText('3 câu hỏi khác nhau đã được đánh giá · 3 câu đúng.', { exact: true }).waitFor()
+  const history = await api(learner, 'GET', `/course-runs/${cls.id}/mastery/history`)
+  assert.ok(history.total >= 2)
+  assert.equal(history.items[0].skill_states[0].state, 'mastered')
+  assert.equal(history.items.at(-1).skill_states[0].state, 'insufficient_evidence')
+  for (const width of [360, 390, 768, 1440]) {
+    await student.setViewportSize({ width, height: 900 })
+    assert.ok(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await shot(student, 'adaptive-skill-progress.png')
+  assert.deepEqual(errors, [])
+  await api(teacher, 'POST', '/auth/logout', {}, 204)
+  await api(learner, 'POST', '/auth/logout', {}, 204)
 })
 
 test('guest search -> registration/login preserves class intent -> approval -> PDF/quiz -> overview', {timeout:180000}, async () => {

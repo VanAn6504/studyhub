@@ -123,7 +123,28 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   const readNext = next?.materials[0]
   const seenNext = lastRead && next?.materials.some(material => material.document_version_id === lastRead.document_version_id &&
     material.page_start <= lastRead.page && material.page_end >= lastRead.page)
-  const nextAction = overdue ? {
+  const skillStep = path?.skill_steps?.[0]
+  let skillAction: { title: string; reason: string; action: () => void } | undefined
+  if (skillStep) {
+    const material = skillStep.materials[0]
+    const seen = lastRead && skillStep.materials.some(material => material.document_version_id === lastRead.document_version_id &&
+      material.page_start <= lastRead.page && material.page_end >= lastRead.page)
+    const reason = skillReasons[skillStep.reason]
+    if (material && (!seen || skillStep.state === 'needs_review' || skillStep.reason === 'skill_prerequisite')) {
+      skillAction = { title: `Học kỹ năng ${skillStep.code}`, reason,
+        action: () => onRead(material, skillStep.topic_id) }
+    } else if (skillStep.quiz_version_id) {
+      skillAction = { title: `Luyện kỹ năng ${skillStep.code}`, reason,
+        action: () => onTopic(skillStep.topic_id, skillStep.quiz_version_id!) }
+    } else {
+      skillAction = { title: 'Xem tài liệu học phần',
+        reason: 'Kỹ năng ưu tiên chưa có tài liệu hoặc quiz phù hợp được công bố. Bạn có thể xem các nội dung khác của học phần.',
+        action: onLibrary }
+    }
+  }
+  const nextAction = run.status !== 'active' ? {
+    title: 'Xem lại tài liệu', reason: 'Lớp đang ở chế độ chỉ xem.', action: onLibrary,
+  } : skillAction ?? (overdue ? {
     title: `Làm quiz ${overdue.topic_code}`, reason: `Hạn nộp ${dateTime(overdue.due_at)} đã qua. Bạn vẫn có thể nộp bài.`,
     action: () => onTopic(overdue.topic_id),
   } : activity && activity.page_views === 0 && assessed === 0 && (firstMaterial || readNext) ? {
@@ -131,16 +152,16 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     action: () => onRead((readNext || firstMaterial)!),
   } : next && next.reason === 'low_quiz_score' && readNext ? {
     title: `Ôn ${next.topic_code}`, reason: reasons[next.reason], action: () => onRead(readNext),
-  } : next ? {
+  } : next?.quiz_version_id ? {
     title: `Làm quiz ${next.topic_code}`,
     reason: seenNext ? 'Bạn đã xem tài liệu của chủ đề này. Hãy kiểm tra mức độ hiểu bằng quiz.' : reasons[next.reason],
-    action: () => onTopic(next.topic_id),
+    action: () => onTopic(next.topic_id, next.quiz_version_id!),
   } : lastRead ? {
     title: 'Tiếp tục đọc', reason: `${lastRead.title} · trang ${lastRead.page}`,
     action: () => onRead({ ...lastRead, page_start: lastRead.page }),
   } : {
     title: 'Xem tài liệu học phần', reason: 'Xem tài liệu đã công bố để chọn nội dung học tiếp.', action: onLibrary,
-  }
+  })
   return <section className="guidance-panel" aria-labelledby="guidance-title">
     <div className="section-heading">
       <div><span className="eyebrow">LỘ TRÌNH CỦA BẠN</span><h2 id="guidance-title">{synthetic ? 'Tình hình học tập hiện tại' : 'Việc nên làm tiếp'}</h2></div>
@@ -158,6 +179,8 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     </>}
     {synthetic && <p className="notice"><strong>Dữ liệu mô phỏng</strong> · Lớp {run.code} · chỉ xem và thử dự báo.</p>}
     {activityError && <p role="alert" className="notice notice-error">{activityError}</p>}
+    {loading && <p role="status">Đang cập nhật lộ trình…</p>}
+    {pathError && <p role="alert" className="notice notice-error">{pathError}</p>}
     {!activity && !activityError && <p role="status">Đang tải thống kê học tập…</p>}
     {activity && <>
       {(!activity.started || synthetic) && <p>Lớp {activity.started ? 'bắt đầu' : 'chưa bắt đầu. Ngày bắt đầu'} {dateTime(activity.starts_at)} ({activity.timezone}).</p>}
@@ -191,12 +214,10 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
       </>}
     </>}
     {!loading && !pathError && path && <p className="muted">{assessed ? 'Kết quả dùng bài làm mới nhất của phiên bản quiz hiện hành.' : 'Chưa có kết quả để đánh giá theo quiz hiện hành.'}</p>}
-    {!loading && !pathError && path && <AdaptiveSkills path={path} readOnly={synthetic}
+    {!loading && !pathError && path && <AdaptiveSkills path={path} readOnly={synthetic || run.status !== 'active'}
       onRead={onRead} onQuiz={onTopic} onAsk={onAsk} />}
     <details open={synthetic || undefined}><summary>Bước học tiếp theo theo từng chủ đề</summary>
     <p className="muted">Ưu tiên chủ đề cần ôn và kiến thức tiên quyết. Chủ đề chưa làm quiz được ghi là chưa đánh giá.</p>
-    {loading && <p role="status">Đang cập nhật lộ trình…</p>}
-    {pathError && <p role="alert" className="notice notice-error">{pathError}</p>}
     {!loading && !pathError && path && <>
       <p className="muted">Phiên bản lộ trình {path.revision} · {new Date(path.generated_at).toLocaleString('vi-VN')}</p>
       {warnings && <p className="notice">Chủ đề tiên quyết {warnings} chưa có quiz; bạn vẫn có thể học và làm bài tiếp.</p>}
