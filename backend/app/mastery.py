@@ -14,7 +14,7 @@ from app.models import Course
 from app.paths import lock_enrollment
 from app.quizzes import student_enrollment
 from app.security import AuthContext, get_auth, utcnow
-from app.skill_models import MasterySnapshot, Skill, SkillQuestion
+from app.skill_models import MasterySnapshot, Skill, SkillQuestion, SkillPractice
 
 router = APIRouter(tags=['mastery'])
 ALGORITHM = 'mastery_rules_v1'
@@ -56,6 +56,17 @@ def ensure_mastery(db, run, enrollment):
                     attempt_id=str(attempt.id), quiz_version_id=str(attempt.quiz_version_id), quiz_item_id=str(item.id),
                     graded_at=attempt.graded_at.isoformat(),
                     correct=attempt.answers.get(str(item.id)) == version.correct_option)
+    for practice in db.scalars(select(SkillPractice).where(SkillPractice.enrollment_id == enrollment.id,
+            SkillPractice.graded_at.is_not(None)).order_by(SkillPractice.graded_at.desc(), SkillPractice.id.desc())):
+        for key in practice.question_ids:
+            version = db.get(QuestionVersion, UUID(key))
+            for skill_id in by_version.get(version.id, []):
+                old = evidence[skill_id].get(version.question_id)
+                if old and old['graded_at'] >= practice.graded_at.isoformat():
+                    continue
+                evidence[skill_id][version.question_id] = dict(question_id=str(version.question_id),
+                    question_version_id=key, practice_id=str(practice.id), graded_at=practice.graded_at.isoformat(),
+                    correct=practice.answers.get(key) == version.correct_option)
     states = []
     for skill in skills:
         values = sorted(evidence[skill.id].values(), key=lambda item: item['question_id'])
@@ -69,6 +80,7 @@ def ensure_mastery(db, run, enrollment):
             coverage_percent=round(100 * count / len(available[skill.id]), 1) if available[skill.id] else None,
             evidence=values))
     snapshot = dict(skill_states=states, data_origin=run.data_origin, pass_percent=PASS_PERCENT,
+                    evidence_schema_version=2, evidence_policy='latest_graded_logical_question_quiz_or_practice',
                     content_revision=db.get(Course, run.course_id).content_revision)
     digest = hashlib.sha256(json.dumps({'algorithm': ALGORITHM, **snapshot}, sort_keys=True).encode()).hexdigest()
     cached = db.scalar(select(MasterySnapshot).where(MasterySnapshot.enrollment_id == enrollment.id,

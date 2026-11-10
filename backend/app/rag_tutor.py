@@ -15,6 +15,7 @@ from app.models import Course, Topic
 from app.rag_models import ChatTurn
 from app.rag_retrieval import normalize, retrieve_hybrid
 from app.resources import version_access
+from app.skill_models import Skill, SkillMaterial
 
 
 def quiz_answer_request(question):
@@ -42,7 +43,7 @@ def intent(question):
 
 
 def requested_context(body):
-    return ({'document_version_id': str(body.document_version_id), 'pdf_page': body.pdf_page}
+    return ({**({'skill_id': str(body.skill_id)} if body.skill_id else {}), 'document_version_id': str(body.document_version_id), 'pdf_page': body.pdf_page}
             if body.document_version_id else {})
 
 
@@ -76,6 +77,16 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
     saved = turn.tutor_context if turn and turn.tutor_context else None
     reading = checked_reading(db, course_id, requested_context(body))
     topic_id = body.topic_id
+    scope = None
+    if body.skill_id:
+        skill = db.get(Skill, body.skill_id)
+        if not skill or skill.course_id != course_id or topic_id != skill.topic_id or not reading:
+            raise ApiError(422, 'CHAT_SKILL_INVALID', 'Kỹ năng hoặc tài liệu không phù hợp với ngữ cảnh học.')
+        scope = db.scalar(select(SkillMaterial).where(SkillMaterial.skill_id == skill.id,
+            SkillMaterial.document_version_id == body.document_version_id,
+            SkillMaterial.page_start <= body.pdf_page, SkillMaterial.page_end >= body.pdf_page).order_by(SkillMaterial.page_start))
+        if not scope:
+            raise ApiError(422, 'CHAT_SKILL_INVALID', 'Khoảng trang không còn gắn với kỹ năng này.')
     query = select(ChatTurn).where(ChatTurn.chat_session_id == session_id,
                                    ChatTurn.status.in_(['answered', 'needs_clarification']))
     if turn:
@@ -129,6 +140,8 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
     course = db.get(Course, course_id)
     prompt = {'task': task, 'course': course.title if course else None, 'topic': topic.title if topic else None,
               'reading': {k: reading[k] for k in ('title', 'version', 'pdf_page') if k in reading}}
+    if scope:
+        prompt['skill_scope'] = dict(skill_id=str(body.skill_id), document_version_id=str(scope.document_version_id), page_start=scope.page_start, page_end=scope.page_end)
     plan = TutorPlan(snapshot, prompt, topic_id, reading, history, contextual=contextual)
     if contextual:
         if followup and not (any(t.status == 'answered' for t in history) or reading) and (task != 'example' or not topic):
@@ -187,3 +200,11 @@ def select_sources(settings, question, source_factory, plan):
          'answer': t.answer[:1000] if t.answer and all(c['chunk_id'] in selected_ids for c in t.citations) else None}
         for t in reversed(plan.history)]
     return selected
+
+
+def scoped_sources(factory, plan):
+    scope = plan.prompt.get('skill_scope')
+    if not scope:
+        return factory
+    return lambda: (s for s in factory() if s['document_version_id'] == scope['document_version_id']
+                    and scope['page_start'] <= s['pdf_page'] <= scope['page_end'])

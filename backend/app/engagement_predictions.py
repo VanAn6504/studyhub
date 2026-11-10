@@ -14,7 +14,7 @@ from app.guidance_models import ModelVersion, Prediction
 from app.learning_models import DocumentVersion, LearningEvent
 from app.model_runtime import ArtifactUnavailable, load_artifact, predict_explain
 from app.paths import lock_enrollment
-from app.predictions import EmptyInput, prediction_output
+from app.predictions import EmptyInput, prediction_output, pace_output
 from app.quizzes import student_enrollment
 from app.security import AuthContext, get_auth, utcnow
 
@@ -76,13 +76,16 @@ def forecast(db, run, enrollment, compute=False):
 @router.get('/course-runs/{run_id}/engagement-forecast')
 def read_forecast(run_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
     run, enrollment = student_enrollment(db, run_id, context)
-    return forecast(db, run, enrollment)
+    result = forecast(db, run, enrollment)
+    return {**result, **pace_output(result['status'], result.get('risk_score'), result.get('explanation'))}
 
 
+@router.post('/course-runs/{run_id}/predict-pace')
 @router.post('/course-runs/{run_id}/engagement-forecast')
 def refresh_forecast(run_id: UUID, body: EmptyInput = EmptyInput(),
                      context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
     run, enrollment = student_enrollment(db, run_id, context)
     lock_enrollment(db, run, enrollment)
     run, enrollment = student_enrollment(db, run_id, context)
-    return forecast(db, run, enrollment, compute=True)
+    result = forecast(db, run, enrollment, compute=True)
+    return {**result, **pace_output(result['status'], result.get('risk_score'), result.get('explanation'))}

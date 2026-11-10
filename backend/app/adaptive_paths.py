@@ -102,3 +102,31 @@ def ensure_adaptive_path(db, run, enrollment, topic_path, mastery):
     db.add(row)
     db.flush()
     return path_output(row)
+
+
+def pathway_tiers(path):
+    """Presentation policy only: leaves persisted v1/v2 ordering and mastery intact."""
+    states = {x['skill_id']: x for x in path.get('skill_states', [])}
+    steps = {x['skill_id']: x for x in path.get('skill_steps', [])}
+    tiers = {key: [] for key in ('PREREQUISITES', 'WEAK_SKILLS', 'ADVANCED')}
+    needed = set()
+    for step in steps.values():
+        for key in step.get('prerequisite_skill_ids', []):
+            state = states.get(key)
+            if state and (state.get('score_percent') is None or state['score_percent'] < 60):
+                needed.add(key)
+    for key, state in states.items():
+        step = steps.get(key, {})
+        dependencies = step.get('prerequisite_skill_ids', [])
+        score = state.get('score_percent')
+        if key in needed or (score is None and not dependencies):
+            tier = 'PREREQUISITES'
+        elif state['state'] != 'mastered':
+            tier = 'WEAK_SKILLS'
+        else:
+            # No invented enrichment curriculum: mastered skills remain reviewable,
+            # but the enrichment tier stays empty until explicit enrichment exists.
+            continue
+        tiers[tier].append({**state, **step, 'tier': tier})
+    return dict(tiers=[dict(code=k, skills=v) for k, v in tiers.items()],
+                policy='skill_tiers_v1', enrichment_available=False)

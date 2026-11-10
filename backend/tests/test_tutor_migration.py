@@ -41,4 +41,5 @@ def test_tutor_migration_preserves_legacy_chat_and_refuses_lossy_downgrade(clien
     with pytest.raises(RuntimeError, match='Tutor context exists'):
         command.downgrade(config, '0013_adaptive_skills')
     with database.connect() as db:
-        assert db.scalar(text('SELECT version_num FROM alembic_version')) == '0014_tutor_context'
+        from alembic.script import ScriptDirectory
+        assert db.scalar(text('SELECT version_num FROM alembic_version')) == ScriptDirectory.from_config(config).get_current_head()

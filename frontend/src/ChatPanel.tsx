@@ -13,6 +13,7 @@ export default function ChatPanel({
   reading,
   readingTitle,
   active = true,
+  initialPrompt,
 }: {
   run: CourseRun
   csrfToken: string
@@ -23,6 +24,7 @@ export default function ChatPanel({
   reading?: TutorReading
   readingTitle?: string
   active?: boolean
+  initialPrompt?: { key: string; text: string }
 }) {
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [sessionId, setSessionId] = useState('')
@@ -47,6 +49,7 @@ export default function ChatPanel({
       alive.current = false
     }
   }, [])
+  useEffect(() => { if (initialPrompt) setQuestion(initialPrompt.text) }, [initialPrompt?.key])
   function fail(value: unknown) {
     if (!alive.current) return
     setError(errorMessage(value))
@@ -132,7 +135,7 @@ export default function ChatPanel({
       key ||
       (retry.current?.message === message && retry.current.topicId === contextTopicId &&
         retry.current.reading?.document_version_id === contextReading?.document_version_id &&
-        retry.current.reading?.pdf_page === contextReading?.pdf_page
+        retry.current.reading?.pdf_page === contextReading?.pdf_page && retry.current.reading?.skill_id === contextReading?.skill_id
         ? retry.current.key
         : crypto.randomUUID())
     try {
@@ -141,7 +144,7 @@ export default function ChatPanel({
       await request<ChatTurn>(`/chat-sessions/${id}/messages`, {
         method: 'POST',
         csrfToken,
-        body: { message, request_key: requestKey, topic_id: contextTopicId || null,
+        body: { skill_id: contextReading?.skill_id || null, message, request_key: requestKey, topic_id: contextTopicId || null,
           document_version_id: contextReading?.document_version_id || null, pdf_page: contextReading?.pdf_page || null },
       })
       if (alive.current) {
@@ -256,7 +259,7 @@ export default function ChatPanel({
                 className="text-button"
                 disabled={busy}
                 onClick={() => void send(turn.question, turn.request_key, turn.topic_id || null,
-                  turn.document_version_id && turn.pdf_page ? { document_version_id: turn.document_version_id, pdf_page: turn.pdf_page } : null)}
+                  turn.document_version_id && turn.pdf_page ? { skill_id: turn.skill_id || undefined, document_version_id: turn.document_version_id, pdf_page: turn.pdf_page } : null)}
               >
                 Thử lại câu hỏi này
               </button>

@@ -109,7 +109,11 @@ def ensure_topic_path(db, run, enrollment):
 
 
 def path_output(row):
-    return {**row.snapshot, 'id': row.id, 'revision': row.revision, 'generated_at': row.generated_at}
+    result = {**row.snapshot, 'id': row.id, 'revision': row.revision, 'generated_at': row.generated_at}
+    if result.get('rules_version') == 'path_rules_v2':
+        from app.adaptive_paths import pathway_tiers
+        result.update(pathway_tiers(result))
+    return result
 
 
 def ensure_path(db, run, enrollment):
@@ -129,6 +133,9 @@ def learning_path(run_id: UUID, rules_version: Literal['current', 'path_rules_v1
     run, enrollment = student_enrollment(db, run_id, context)
     result = ensure_topic_path(db, run, enrollment) if rules_version == 'path_rules_v1' else ensure_path(db, run, enrollment)
     db.commit()
+    if rules_version == 'current':
+        from app.adaptive_paths import pathway_tiers
+        result = {**result, **pathway_tiers(result)}
     return result
 
 
@@ -151,3 +158,16 @@ def historical_path(run_id: UUID, path_id: UUID, context: AuthContext = Depends(
     if not row or row.enrollment_id != enrollment.id:
         raise ApiError(404, 'PATH_NOT_FOUND', 'Không tìm thấy lộ trình.')
     return path_output(row)
+
+
+@router.get('/course-runs/{run_id}/adaptive-pathway')
+def adaptive_pathway(run_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
+    from app.quizzes import student_enrollment
+    from app.adaptive_paths import pathway_tiers
+    run, enrollment = student_enrollment(db, run_id, context)
+    lock_enrollment(db, run, enrollment)
+    run, enrollment = student_enrollment(db, run_id, context)
+    path = ensure_path(db, run, enrollment)
+    result = {**path, **pathway_tiers(path)}
+    db.commit()
+    return result

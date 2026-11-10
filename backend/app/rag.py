@@ -285,7 +285,7 @@ def visible_turn(db, turn, course_id, valid=None):
             answer, status, citations = 'Nguồn đã bị thu hồi. Câu trả lời này tạm ẩn; hãy hỏi lại sau khi nguồn được rà soát.', 'source_unavailable', []
     reading = (turn.tutor_context or {}).get('request', {})
     return {'id': turn.id, 'request_key': turn.request_key, 'question': turn.question, 'topic_id':turn.topic_id,
-            'document_version_id': reading.get('document_version_id'), 'pdf_page': reading.get('pdf_page'), 'answer': answer,
+            'skill_id': reading.get('skill_id'), 'document_version_id': reading.get('document_version_id'), 'pdf_page': reading.get('pdf_page'), 'answer': answer,
             'status': status, 'citations': citations, 'model_code': turn.model_code, 'created_at': turn.created_at}
 
 
@@ -333,7 +333,7 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
         sources = []
     else:
         chat_provider.ensure_provider(settings)
-        sources = rag_tutor.select_sources(settings, body.message, lambda: current_sources(db, run.course_id), plan)
+        sources = rag_tutor.select_sources(settings, body.message, rag_tutor.scoped_sources(lambda: current_sources(db, run.course_id), plan), plan)
         plan.source_hashes.update({s['id']: s['source_hash'] for s in sources})
     generation_id = uuid4()
     if not turn:
@@ -390,6 +390,13 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
     if plan.reading:
         try:
             rag_tutor.checked_reading(db, run.course_id, plan.reading)
+        except ApiError:
+            reading_valid = False
+    if body.skill_id:
+        # A mapping can change while the external provider is running.
+        try:
+            current_plan = rag_tutor.resolve(db, run.course_id, session.id, body, current_sources, turn)
+            reading_valid = reading_valid and current_plan.prompt.get('skill_scope') == plan.prompt.get('skill_scope')
         except ApiError:
             reading_valid = False
     if not reading_valid or any(key not in valid or digest != valid[key]['source_hash'] for key, digest in required_hashes.items()):

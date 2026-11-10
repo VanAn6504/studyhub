@@ -1,3 +1,4 @@
+import SkillPractice from './SkillPractice'
 import type { LearningPath } from './learningTypes'
 
 export const skillStateLabels = {
@@ -8,11 +9,12 @@ export const skillReasons: Record<string, string> = {
   skill_needs_review: 'Các câu trả lời gần nhất cho thấy kỹ năng này cần được ôn thêm.',
   skill_insufficient: 'Làm thêm những câu hỏi được gắn với kỹ năng để có đủ cơ sở đánh giá.',
 }
-export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk }: {
+export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk, runId, csrfToken, onDone, onExpired }: {
+  runId: string; csrfToken: string; onDone: () => void; onExpired: () => void
   path: LearningPath; readOnly: boolean
   onRead: (material: { document_version_id: string; title: string; page_start: number }, topicId?: string) => void
   onQuiz: (topicId: string, quizVersionId?: string) => void
-  onAsk: (topicId: string) => void
+  onAsk: (topicId: string, skill?: { id: string; title: string; material: { document_version_id: string; page_start: number } }) => void
 }) {
   const skills = path.skill_states ?? []
   return <section className="skill-progress" aria-labelledby="skill-progress-title">
@@ -20,7 +22,10 @@ export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk }
     {!skills.length ? <p>Giảng viên chưa cấu hình kỹ năng cho học phần. Bạn có thể tiếp tục học và làm quiz theo chủ đề.</p> : <>
     <p>Đánh giá dựa trên câu trả lời quiz đã chấm. Cần ít nhất 3 câu hỏi khác nhau và đúng từ 80% để ghi nhận đạt kỹ năng.</p>
     <p role="status">{skills.filter(skill => skill.state === 'mastered').length}/{skills.length} kỹ năng đã có đủ bằng chứng đạt.</p>
-    <ul className="path-steps">{skills.map(skill => {
+    {(path.tiers ?? [{code: 'WEAK_SKILLS', skills: path.skill_steps ?? []}]).map(tier => <section className="skill-tier" key={tier.code}>
+    <h4>{{PREREQUISITES: 'Tầng 1: Củng cố nền tảng', WEAK_SKILLS: 'Tầng 2: Kỹ năng cần làm chủ', ADVANCED: 'Tầng 3: Mở rộng kiến thức'}[tier.code]}</h4>
+    {!tier.skills.length && <p>{tier.code === 'ADVANCED' ? 'Chưa có nội dung mở rộng được cấu hình. Bạn có thể tiếp tục ôn kỹ năng đã đạt.' : 'Chưa có kỹ năng cần học ở tầng này.'}</p>}
+    <ul className="path-steps">{tier.skills.map(skill => {
       const step = path.skill_steps?.find(step => step.skill_id === skill.skill_id)
       return <li key={skill.skill_id}>
         <h4>{skill.code} · {skill.title}</h4>
@@ -36,12 +41,15 @@ export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk }
             Ôn {material.document_code} · trang {material.page_start}–{material.page_end}
           </button>)}
           {!step.materials.length && <p>Chưa có tài liệu ôn tập được công bố cho kỹ năng này.</p>}
+          {!readOnly && <SkillPractice runId={runId} skillId={skill.skill_id} csrfToken={csrfToken} onDone={onDone} onExpired={onExpired} />}
           {!readOnly && step.quiz_version_id
             ? <button className="button button-secondary" onClick={() => onQuiz(step.topic_id, step.quiz_version_id!)}>Luyện kỹ năng {skill.code}</button>
             : !readOnly && <p>Chưa có quiz đang công bố với câu hỏi của kỹ năng này.</p>}
-          {!readOnly && <button className="text-button" onClick={() => onAsk(step.topic_id)}>Hỏi trợ giảng về {skill.code}</button>}
+          {!readOnly && <button className="text-button" onClick={() => onAsk(step.topic_id, step.materials[0] ? {id: skill.skill_id, title: skill.title, material: step.materials[0]} : undefined)}>Hỏi trợ giảng về {skill.code}</button>}
         </>}
       </li>
-    })}</ul></>}
+    })}</ul></section>)}
+    {!!skills.filter(skill => skill.state === 'mastered').length && <details><summary>Kỹ năng đã đạt</summary><ul>{skills.filter(skill => skill.state === 'mastered').map(skill => <li key={skill.skill_id}>{skill.code} · {skill.title}</li>)}</ul></details>}
+    </>}
   </section>
 }

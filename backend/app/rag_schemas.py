@@ -37,6 +37,7 @@ class PageReviewInput(Input):
 
 
 class MessageInput(Input):
+    skill_id: UUID | None = None
     request_key: UUID
     topic_id: UUID | None = None
     document_version_id: UUID | None = None
@@ -47,6 +48,8 @@ class MessageInput(Input):
     def reading_context_pair(self):
         if (self.document_version_id is None) != (self.pdf_page is None):
             raise ValueError('Cần cả phiên bản PDF và trang đang đọc.')
+        if self.skill_id and (not self.document_version_id or not self.topic_id):
+            raise ValueError('Ngữ cảnh kỹ năng cần chủ đề và trang PDF.')
         return self
 
 

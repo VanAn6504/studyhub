@@ -60,6 +60,8 @@ def create_app() -> FastAPI:
     application.include_router(resources.router, prefix="/api/v1")
     application.include_router(quizzes.router, prefix="/api/v1")
     application.include_router(skills.router, prefix="/api/v1")
+    from app import skill_practice
+    application.include_router(skill_practice.router, prefix="/api/v1")
     application.include_router(mastery.router, prefix="/api/v1")
     application.include_router(activity.router, prefix="/api/v1")
     application.include_router(paths.router, prefix="/api/v1")

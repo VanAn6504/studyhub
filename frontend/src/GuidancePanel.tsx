@@ -3,6 +3,7 @@ import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Topic } from './api'
 import type { LearningActivity, LearningPath, PredictionResult } from './learningTypes'
 import ForecastSummary from './ForecastSummary'
+import PaceRadarWidget from './PaceRadarWidget'
 import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
 export const stateLabels: Record<string, string> = {
@@ -22,7 +23,7 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   run: CourseRun; csrfToken: string; refresh: number; activityRefresh: number; topics: Topic[];
   onTopic: (id: string, quizVersionId?: string) => void;
   onRead: (material: { document_version_id: string; title: string; page_start: number }, topicId?: string) => void;
-  onAsk: (topicId: string) => void;
+  onAsk: (topicId: string, skill?: { id: string; title: string; material: { document_version_id: string; page_start: number } }) => void;
   firstMaterial?: { document_version_id: string; title: string; page_start: number };
   onLibrary: () => void;
   onSwitchRun: (target: NonNullable<LearningActivity['linked_run']>) => void;
@@ -215,7 +216,7 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     </>}
     {!loading && !pathError && path && <p className="muted">{assessed ? 'Kết quả dùng bài làm mới nhất của phiên bản quiz hiện hành.' : 'Chưa có kết quả để đánh giá theo quiz hiện hành.'}</p>}
     {!loading && !pathError && path && <AdaptiveSkills path={path} readOnly={synthetic || run.status !== 'active'}
-      onRead={onRead} onQuiz={onTopic} onAsk={onAsk} />}
+      onRead={onRead} onQuiz={onTopic} onAsk={onAsk} runId={run.id} csrfToken={csrfToken} onDone={() => setReload(v => v + 1)} onExpired={onExpired} />}
     <details open={synthetic || undefined}><summary>Bước học tiếp theo theo từng chủ đề</summary>
     <p className="muted">Ưu tiên chủ đề cần ôn và kiến thức tiên quyết. Chủ đề chưa làm quiz được ghi là chưa đánh giá.</p>
     {!loading && !pathError && path && <>
@@ -252,7 +253,8 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
       {prediction?.status === 'model_unavailable' && <p>Chưa thể tính dự báo lúc này. Bạn có thể thử lại sau.</p>}
       {prediction?.status === 'insufficient_data' && <p>Chưa đủ dữ liệu để dự báo vì chưa ghi nhận lượt xem tài liệu trong khoảng thời gian được tính.</p>}
       {synthetic && activity && <p className="muted">Dự báo dùng hoạt động mô phỏng trước {dateTime(activity.cutoff_end_at)} (giờ của lớp).</p>}
-      {prediction && <ForecastSummary prediction={prediction} synthetic={synthetic} />}
+      {prediction && <PaceRadarWidget prediction={prediction} onRead={onLibrary} />}
+      {prediction && !prediction.pace_status && <ForecastSummary prediction={prediction} synthetic={synthetic} />}
       {prediction?.status === 'ok' && prediction.computed_at && <p className="muted">Cập nhật lúc {dateTime(prediction.computed_at)} (giờ của lớp).</p>}
       <div className="guidance-actions">
         {synthetic && !predictionLoading && prediction && prediction.status !== 'not_ready' && <button className="button button-secondary" disabled={computing} onClick={() => void compute()}>{computing ? 'Đang tính dự báo…' : 'Tính dự báo'}</button>}

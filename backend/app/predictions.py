@@ -31,8 +31,45 @@ def base_output(run):
             'transport_status': 'unvalidated', 'data_origin': run.data_origin}
 
 
+PACE_FEATURES = {
+    'active_days': 'Số ngày có xem tài liệu',
+    'active_days_7': 'Số ngày học trong 7 ngày gần mốc tính',
+    'days_since_last_activity': 'Khoảng cách từ lần xem tài liệu gần nhất',
+    'distinct_resources': 'Số tài liệu khác nhau đã xem',
+    'material_interactions': 'Số lượt xem trang tài liệu',
+    'assessment_count': 'Số chủ đề có quiz đã chấm',
+    'mean_assessment_score': 'Điểm quiz trung bình ở lần làm đầu tiên',
+    'elapsed_days': 'Số ngày đã qua của lớp',
+}
+
+
+def pace_output(status, risk, explanation):
+    """Reverse the risk probability and SHAP direction; never relabel risk as mastery."""
+    import math
+    result = dict(pace_status=None, predicted_score=None, shap_explanation=[],
+                  pace_score_definition='one_minus_risk', pace_calibration='uncalibrated')
+    if status != 'ok' or risk is None or not math.isfinite(risk) or not 0 <= risk <= 1:
+        return result
+    score = 1 - risk
+    drivers = []
+    for item in (explanation or {}).get('contributions', []):
+        impact = -item['contribution']
+        if not math.isfinite(impact) or not impact or item['feature'] not in PACE_FEATURES:
+            continue
+        drivers.append(dict(feature=item['feature'], value=item['value'], contribution=impact,
+            impact=f'{impact * 100:+.1f} điểm', is_positive=impact > 0,
+            label=PACE_FEATURES[item['feature']]))
+    selected = []
+    for positive in (True, False):
+        selected.extend(sorted((x for x in drivers if x['is_positive'] == positive),
+                               key=lambda x: -abs(x['contribution']))[:3])
+    return {**result, 'predicted_score': score,
+            'pace_status': 'ON_TRACK' if score >= .8 else 'MODERATE' if score >= .5 else 'NEEDS_ACCELERATION',
+            'shap_explanation': selected}
+
+
 def prediction_output(row):
-    return {**row.snapshot, 'id': row.id, 'status': row.status, 'risk_score': row.risk_score,
+    return {**row.snapshot, **pace_output(row.status, row.risk_score, row.snapshot.get('explanation')), 'id': row.id, 'status': row.status, 'risk_score': row.risk_score,
             'computed_at': row.computed_at, 'cutoff_end_at': row.cutoff_end_at}
 
 

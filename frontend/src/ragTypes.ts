@@ -67,8 +67,9 @@ export type Citation = {
   excerpt: string
 }
 export type ChatSession = { id: string; created_at: string }
-export type TutorReading = { document_version_id: string; pdf_page: number }
+export type TutorReading = { skill_id?: string; document_version_id: string; pdf_page: number }
 export type ChatTurn = {
+  skill_id?: string | null
   topic_id?: string | null
   document_version_id?: string | null
   pdf_page?: number | null

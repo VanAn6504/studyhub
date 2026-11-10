@@ -89,6 +89,7 @@ export type TopicState = {
 }
 export type LearningPath = {
   rules_version?: string
+  tiers?: { code: 'PREREQUISITES' | 'WEAK_SKILLS' | 'ADVANCED'; skills: SkillStep[] }[]
   skill_states?: SkillState[]
   skill_steps?: SkillStep[]
   revision: number
@@ -161,6 +162,9 @@ export type LearningActivity = {
 }
 export type PredictionResult = {
   status: 'not_ready' | 'not_computed' | 'insufficient_data' | 'model_unavailable' | 'outside_range' | 'ok'
+  pace_status?: 'ON_TRACK' | 'MODERATE' | 'NEEDS_ACCELERATION' | null
+  predicted_score?: number | null
+  shap_explanation?: { feature: string; impact: string; label: string; is_positive: boolean }[]
   risk_score: number | null
   cutoff_end_at: string | null
   data_origin: string

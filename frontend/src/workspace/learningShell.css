@@ -431,3 +431,10 @@
     padding: 15px;
   }
 }
+
+.pace-radar { padding: 16px; border-radius: 12px; border: 1px solid #b5ccc0; margin: 16px 0; background: #f2f8f4; }
+.pace-MODERATE { background: #fff8e7; border-color: #d9c589; }
+.pace-NEEDS_ACCELERATION { background: #fff2f0; border-color: #dfb9b2; }
+.pace-positive { color: #175d42; }
+.pace-negative { color: #963a30; }
+.skill-tier { border-left: 3px solid #c5d4c9; padding-left: 16px; margin: 20px 0; }

@@ -64,6 +64,7 @@ export default function LearningWorkspace({
   const [eventCount, setEventCount] = useState(0)
   const [report, setReport] = useState<StudentReport[]>([])
   const [attempt, setAttempt] = useState<Attempt | null>(null)
+  const [skillChat, setSkillChat] = useState<{ id: string; version: string; topic: string; prompt: {key: string; text: string} } | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [chatVisited, setChatVisited] = useState(false)
   const [chatReading, setChatReading] = useState<{ document_version_id: string; pdf_page: number } | null>(null)
@@ -563,7 +564,7 @@ export default function LearningWorkspace({
       lastPage: 0,
     })
   const chatTopic =
-    ['topic', 'quiz'].includes(route.view) ||
+    (skillChat && route.view === 'pdf' && skillChat.version === route.versionId && skillChat.topic === route.topicId) || ['topic', 'quiz'].includes(route.view) ||
     (route.view === 'pdf' && ['topic', 'quiz'].includes(viewerReturn.current))
       ? topic
       : undefined
@@ -1011,9 +1012,9 @@ export default function LearningWorkspace({
               onExpired={onExpired}
               onTopic={(id, expectedVersion) => { void openPathQuiz(id, expectedVersion) }}
               onRead={readMaterial}
-              onAsk={(id) => {
-                void onNavigate({ ...route, view: 'topic', topicId: id }).then(changed => {
-                  if (changed) { setChatVisited(true); setChatOpen(true) }
+              onAsk={(id, skill) => {
+                void onNavigate({ ...route, view: skill ? 'pdf' : 'topic', topicId: id, ...(skill ? {versionId: skill.material.document_version_id, page: skill.material.page_start} : {}) }).then(changed => {
+                  if (changed) { setSkillChat(skill ? { id: skill.id, version: skill.material.document_version_id, topic: id, prompt: {key: crypto.randomUUID(), text: `Giải thích giúp mình kiến thức về ${skill.title} trong tài liệu này.`} } : null); setChatVisited(true); setChatOpen(true) }
                 })
               }}
               onLibrary={() => go('materials')}
@@ -1410,7 +1411,8 @@ export default function LearningWorkspace({
             topicId={chatTopic?.id}
             topicTitle={chatTopic?.title}
             active={chatOpen}
-            reading={route.view === 'pdf' && selectedVersion && chatReading?.document_version_id === selectedVersion.id ? chatReading : undefined}
+            initialPrompt={skillChat?.prompt}
+            reading={route.view === 'pdf' && selectedVersion && chatReading?.document_version_id === selectedVersion.id ? {...chatReading, skill_id: skillChat?.version === selectedVersion.id && skillChat.topic === route.topicId ? skillChat.id : undefined} : undefined}
             readingTitle={route.view === 'pdf' && selectedVersion ? selectedVersion.document.title : undefined}
             onRead={(citation) => readPdf(citation.document_version_id, citation.pdf_page, true)}
           />

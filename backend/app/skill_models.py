@@ -51,3 +51,15 @@ class MasterySnapshot(Base):
     algorithm_version: Mapped[str] = mapped_column(Text, nullable=False)
     snapshot: Mapped[dict] = mapped_column(JSONB, nullable=False)
     generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class SkillPractice(Base):
+    __tablename__ = 'skill_practices'
+    __table_args__ = (UniqueConstraint('enrollment_id', 'request_key'),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
+    enrollment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('enrollments.id'), nullable=False)
+    skill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('skills.id'), nullable=False)
+    request_key: Mapped[uuid.UUID] = mapped_column(UUID, nullable=False)
+    question_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    answers: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

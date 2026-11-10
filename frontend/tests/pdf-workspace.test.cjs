@@ -227,6 +227,16 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         warnings: [],
         steps: completed ? [] : [{ ...state, position: 1, materials: [material] }],
       }
+      if(reader.skills) {
+        const skill={skill_id:'skill-fixture',topic_id:topic.id,code:'SK1',title:'Kỹ năng kiểm thử',state:'insufficient_evidence',evidence_count:0,correct_count:0,min_questions:3,mapped_question_count:3}
+        const step={...skill,topic_code:topic.code,reason:'skill_insufficient',prerequisite_skill_ids:[],materials:[material],quiz_version_id:'quiz-fixture'}
+        payload.skill_states=[skill];payload.skill_steps=[step]
+        payload.tiers=[{code:'PREREQUISITES',skills:[step]},{code:'WEAK_SKILLS',skills:[]},{code:'ADVANCED',skills:[]}]
+      }
+    } else if(path.endsWith('/practice')) {
+      payload={id:'practice-fixture',graded_at:null,items:[1,2,3].map(i=>({id:String(i),stem:`Câu luyện ${i}`,options:{A:'Một',B:'Hai',C:'Ba',D:'Bốn'}}))}
+    } else if(path.endsWith('/skill-practices/practice-fixture/submit')) {
+      payload={id:'practice-fixture',graded_at:'2026-11-10T00:00:00Z',correct_count:3,items:[1,2,3].map(i=>({id:String(i),stem:`Câu luyện ${i}`,options:{A:'Một',B:'Hai',C:'Ba',D:'Bốn'},correct:true,explanation:'Nguồn kiểm thử'}))}
     } else if (path.endsWith('/learning-activity'))
       payload = {
         active_days: events.length ? 1 : 0, page_views: events.filter(event => event.type === 'page_view').length,
@@ -1126,5 +1136,28 @@ test('real local textbook uses a bounded canvas window and readable text at PDF 
   await screenshot(p,'real-textbook-147.png')
   if(process.env.UI_SCREENSHOT_DIR)await fs.writeFile(path.join(process.env.UI_SCREENSHOT_DIR,'real-textbook.json'),JSON.stringify({bytes:data.length,totalPages:392,page:147,canvases:count,elapsedMs:Date.now()-start,teacherEvents:f.events.length}))
   assert.equal(f.events.length,0);assert.deepEqual(f.errors,[])
+ }finally{await f.context.close()}
+})
+
+
+test('pace radar and skill tiers handoff with short practice', {timeout:60000},async()=>{
+ const f=await workspace('student',false,{skills:true,savedForecast:{status:'ok',risk_score:.4,predicted_score:.6,pace_status:'MODERATE',data_origin:'real',cutoff_end_at:null,shap_explanation:[{feature:'active_days',impact:'+12.0 điểm',label:'Số ngày có xem tài liệu',is_positive:true}]}})
+ const p=f.page
+ try {
+  await p.getByRole('heading',{name:'Tốc độ trung bình',exact:true}).waitFor()
+  await p.getByText('Tại sao?',{exact:true}).click()
+  await p.getByText('+12.0 điểm',{exact:true}).waitFor()
+  await p.getByRole('heading',{name:'Tầng 1: Củng cố nền tảng',exact:true}).waitFor()
+  await p.getByRole('button',{name:'Quiz ngắn · 3 câu',exact:true}).click()
+  await p.getByRole('group').filter({hasText:'Câu luyện 1'}).waitFor()
+  for(const name of ['1','2','3']) await p.locator(`input[name="practice-fixture${name}"]`).first().check()
+  await p.getByRole('button',{name:'Nộp bài luyện tập',exact:true}).click()
+  await p.getByText('Đúng 3/3 câu.',{exact:false}).waitFor()
+  await p.getByRole('button',{name:'Hỏi trợ giảng về SK1',exact:true}).click()
+  const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+  await input.waitFor()
+  assert.match(await input.inputValue(),/Kỹ năng kiểm thử/)
+  await p.getByRole('button',{name:'Gửi câu hỏi',exact:true}).click()
+  assert.deepEqual(f.errors,[])
  }finally{await f.context.close()}
 })

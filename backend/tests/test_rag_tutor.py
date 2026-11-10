@@ -185,3 +185,22 @@ def test_real_validation_plan_is_explicitly_unapproved_bounded_and_reuses_gold()
         if case.get('after'):
             assert case['after'] in seen
         seen.add(case['id'])
+
+
+def test_skill_handoff_scope_is_server_owned(client, seeded, corpus, provider):
+    from test_adaptive import create_skill, mapping
+    teacher, run, topics, doc, _ = corpus
+    teacher = login(client, seeded, 'teacher')
+    skill = create_skill(client, teacher, topics[0])
+    version = doc['versions'][0]['id']
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher,
+        json=mapping(materials=[dict(document_version_id=version,page_start=3,page_end=3)])).status_code==200
+    h,sid=student_session(client,seeded,run)
+    fields=dict(skill_id=skill['id'],topic_id=topics[0]['id'],document_version_id=version,pdf_page=3)
+    result=ask(client,h,sid,'Giải thích bài này',**fields)
+    assert result.status_code==201,result.text
+    data=payload(provider)
+    assert data['CONTEXT']['skill_scope']['page_start']==3
+    assert all('Row arranges' in x['text'] for x in data['SOURCES'])
+    assert ask(client,h,sid,'Giải thích bài này',**{**fields,'pdf_page':2}).status_code==422
+    assert ask(client,h,sid,'Giải thích bài này',**{**fields,'skill_id':str(uuid4())}).status_code==422
