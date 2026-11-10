@@ -1,0 +1,92 @@
+{
+  "local_modification": "Removed trailing whitespace only from five upstream reference lines; hashes reflect installed bytes.",
+  "skills": [
+    {
+      "name": "frontend-design",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\frontend-design",
+      "source": [
+        "anthropics/skills",
+        "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
+        "skills/frontend-design"
+      ],
+      "files": {
+        "LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "SKILL.md": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+      }
+    },
+    {
+      "name": "intelligent-project-audit",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\intelligent-project-audit",
+      "source": "custom-local",
+      "files": {
+        "SKILL.md": "b6bd0790c3f4a085070b4c286843fd693e1759fe1f14cbaf8038a53de748fea7",
+        "agents\\openai.yaml": "d4740642eb8df554148044ec1b653ee3eadbb24df1b4e4e015badc962036e987"
+      }
+    },
+    {
+      "name": "premium-ui-design",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\premium-ui-design",
+      "source": "custom-local",
+      "files": {
+        "SKILL.md": "8828e4f8aef37592c9a1641561f7672e975cde192047a0554ed057550722f699",
+        "agents\\openai.yaml": "73b105521b0ec82dc18f24727c45386cc9b0e2e32449f798513370867d91bdcb"
+      }
+    },
+    {
+      "name": "production-code-quality",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\production-code-quality",
+      "source": "custom-local",
+      "files": {
+        "SKILL.md": "b076b629b0444c7d17733f1585d0bf06a97298773a3ae4fb7fc85c970931bb64",
+        "agents\\openai.yaml": "37fe0ba769375182cf409337022912008a9d5dda68334ccfa9857fa4723b43e0"
+      }
+    },
+    {
+      "name": "security-best-practices",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\security-best-practices",
+      "source": [
+        "openai/skills",
+        "49f948faa9258a0c61caceaf225e179651397431",
+        "skills/.curated/security-best-practices"
+      ],
+      "files": {
+        "LICENSE.txt": "4dd13869245e356246a5b770723247bbb80a8f07a181d1d3d873a1734297cdb9",
+        "SKILL.md": "7b3dae1ffc5434d890f3c65c8f552af52d0307fab3b35dec13013c9ca3844c4f",
+        "agents\\openai.yaml": "6e9c6f2edce448eb2b589f81ad6e3f722665021785513bcbfd0bf7b86b529171",
+        "references\\golang-general-backend-security.md": "a73c47c34497b120672d48411fe51dc90d426a571801a0b3f649e2ce4ec658b4",
+        "references\\javascript-express-web-server-security.md": "5f2e29bec275f8ba76789cf9cd4845c7b3096a0caea90c91bc76f6810d90a867",
+        "references\\javascript-general-web-frontend-security.md": "11ad70ddb982405042d254ae6bbcd313b6f1ed77efe09298204e04a034ffdf10",
+        "references\\javascript-jquery-web-frontend-security.md": "bcbad2fa6c2a02709e47e889e70102c76886bf36bc798624d27db570eccf40da",
+        "references\\javascript-typescript-nextjs-web-server-security.md": "71c773f7a97ce60c853adfa100b3d88b3b7bc4c6b8acaef1432ffabd923ee182",
+        "references\\javascript-typescript-react-web-frontend-security.md": "1790418407eedb51e748bc44bf06a2f5e896d469f5f6b8050c61c56e6045b008",
+        "references\\javascript-typescript-vue-web-frontend-security.md": "77c6a747f9f17e3df03aad0fcb20d99ac7898001b81aef8b80908e45ac14a688",
+        "references\\python-django-web-server-security.md": "703a848fa1be93bb20373f5d5002cc35996a6e3eb39c6e650258489478422a1d",
+        "references\\python-fastapi-web-server-security.md": "7383c7f4fc271190b05e562ada7e825982a2c76b6c79a9f95a1da7687b65a616",
+        "references\\python-flask-web-server-security.md": "9606d69190c04c167fdeac57e61297547a57b0542fd89dede36f355970446929"
+      }
+    },
+    {
+      "name": "ux-experience-review",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\ux-experience-review",
+      "source": "custom-local",
+      "files": {
+        "SKILL.md": "b8f35dd934592651cfb3e900a9bb9aa2518bacc75b7cb63837a86b2f7f07a8c6",
+        "agents\\openai.yaml": "22ce2fbe687d6743d3520baa5ca2ae4b08fed2aa4ffc1f03878e9ffdcc31bfb7"
+      }
+    },
+    {
+      "name": "web-design-guidelines",
+      "path": "C:\\Users\\ADMIN\\Documents\\StudyHub\\studyhub\\.agents\\skills\\web-design-guidelines",
+      "source": [
+        "vercel-labs/agent-skills",
+        "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+        "skills/web-design-guidelines"
+      ],
+      "files": {
+        "SKILL.md": "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
+      }
+    }
+  ],
+  "scope": "repository",
+  "prepared_on": "2026-11-11"
+}

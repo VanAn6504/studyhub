@@ -1,0 +1,4 @@
+interface:
+  display_name: "Intelligent Project Audit"
+  short_description: "Perform a requested broad StudyHub audit across UI UX archit"
+  default_prompt: "Use $intelligent-project-audit for the requested StudyHub task."
