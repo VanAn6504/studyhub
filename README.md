@@ -359,6 +359,15 @@ Runner UI hỗ trợ chọn phạm vi: `scripts/test_website.py --suite workspac
 
 Nội dung để seed nằm tại `content/mobile_multiplatform/course_manifest.json` và `quiz_draft.json`. PDF nguồn local nằm ngoài repository ở thư mục học phần đã cung cấp; chưa đưa tài liệu gốc hoặc bí mật lên Git. Quiz đang draft, cần rà soát trước khi công bố.
 
+
+## Adaptive Learning v2 — hướng nâng cấp (chưa mặc định đã triển khai)
+
+Mục tiêu nâng cấp: ánh xạ kỹ năng với `Topic`, `QuestionVersion` và khoảng trang `DocumentVersion`; tính trạng thái mastery theo `Enrollment` từ quiz đã chấm; dùng bằng chứng và quan hệ tiên quyết để tạo lộ trình v2 có giải thích; kết nối bước học với PDF/RAG và hiển thị dashboard. Giữ nguyên `path_rules_v1` và snapshot lịch sử, quyền học phần/lớp, idempotency quiz, hai nhánh dự báo OULAD/engagement và giới hạn nguồn RAG. Không coi page view là bằng chứng nắm vững kỹ năng.
+
+**Trạng thái:** đây là mục tiêu phát triển, không phải xác nhận tính năng đã có. Trước khi triển khai, Codex phải kiểm tra code, migration head, `git status` và các test hiện tại. Không giả định tên bảng/file/migration từ kế hoạch. Các phase triển khai và kiểm thử được theo dõi tại `docs/adaptive_learning_v2_progress.md` (file local, không commit theo quy tắc `AGENTS.md`).
+
+**Thứ tự đề xuất:** baseline → skill mapping → mastery → path v2 → tích hợp PDF/RAG → dashboard → hồi quy và đánh giá. Mỗi phase dùng test chọn lọc theo `AGENTS.md`; kiểm tra migration trên DB `_test`. Không tự áp migration lên DB thật hoặc huấn luyện lại model. Khi API, schema hoặc cách chạy thay đổi thực tế, cập nhật README/hợp đồng tương ứng và ghi kết quả test thật.
+
 ## Adaptive Learning v2 — mã nguồn và vận hành
 
 Migration `0013_adaptive_skills` thêm kỹ năng, quan hệ tiên quyết, mapping câu hỏi/PDF theo phiên bản và lịch sử mastery. Học phần cũ giữ dữ liệu và lộ trình v1 cho đến khi được cấu hình kỹ năng. Nhiệm vụ phát triển chỉ nâng cấp database `_test`. Trước khi áp dụng bản này vào database đang dùng, cần người vận hành phê duyệt và sao lưu PostgreSQL + PDF tương ứng. Downgrade chặn khi đã có dữ liệu kỹ năng/mastery.

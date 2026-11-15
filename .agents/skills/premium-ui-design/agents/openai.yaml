@@ -1,4 +1,0 @@
-interface:
-  display_name: "Premium Ui Design"
-  short_description: "Design or refine StudyHub visual interfaces, tokens, respons"
-  default_prompt: "Use $premium-ui-design for the requested StudyHub task."

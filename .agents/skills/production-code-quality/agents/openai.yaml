@@ -1,4 +1,0 @@
-interface:
-  display_name: "Production Code Quality"
-  short_description: "Implement or review scoped React TypeScript and FastAPI Post"
-  default_prompt: "Use $production-code-quality for the requested StudyHub task."

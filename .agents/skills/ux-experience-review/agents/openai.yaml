@@ -1,4 +1,0 @@
-interface:
-  display_name: "Ux Experience Review"
-  short_description: "Review StudyHub navigation, user flows, responsive interacti"
-  default_prompt: "Use $ux-experience-review for the requested StudyHub task."
