@@ -58,8 +58,12 @@ class QuestionInput(QuestionContent):
     code: Code
 
 
+MAX_QUIZ_QUESTIONS = 250
+
+
 class QuizInput(Input):
-    question_version_ids: Annotated[list[UUID], Field(min_length=3, max_length=100)]
+    question_version_ids: Annotated[list[UUID], Field(min_length=3, max_length=MAX_QUIZ_QUESTIONS)]
+    pass_percent: Annotated[int, Field(strict=True, ge=1, le=100)] = 70
 
     @field_validator('question_version_ids')
     @classmethod
@@ -81,7 +85,7 @@ class Answer(Input):
 
 class AnswersInput(Input):
     expected_revision: Annotated[int, Field(strict=True, ge=0)]
-    answers: Annotated[list[Answer], Field(max_length=100)]
+    answers: Annotated[list[Answer], Field(max_length=MAX_QUIZ_QUESTIONS)]
 
 
 class SubmitInput(Input):

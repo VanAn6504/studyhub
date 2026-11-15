@@ -49,16 +49,16 @@ def setup_content(client, seeded, published=True):
     return headers, run, topics, document
 
 
-def make_quiz(client, headers, topic, version_id, publish=True):
+def make_quiz(client, headers, topic, version_id, publish=True, count=3, pass_percent=None):
     ids = []
-    for index in range(3):
+    for index in range(count):
         response = client.post(f"{P}/topics/{topic['id']}/questions", headers=headers, json={
             'code': f'Q{uuid4().hex[:12]}', 'stem': f'Question {index}', 'options': {'A': 'first', 'B': 'second', 'C': 'third', 'D': 'fourth'},
-            'correct_option': 'B', 'explanation': 'Explanation', 'sources': [{'document_version_id': version_id, 'pdf_page': index + 1}],
+            'correct_option': 'B', 'explanation': 'Explanation', 'sources': [{'document_version_id': version_id, 'pdf_page': index % 3 + 1}],
         })
         assert response.status_code == 201, response.text
         ids.append(response.json()['id'])
-    response = client.post(f"{P}/topics/{topic['id']}/quiz-versions", headers=headers, json={'question_version_ids': ids})
+    response = client.post(f"{P}/topics/{topic['id']}/quiz-versions", headers=headers, json={'question_version_ids': ids, **({'pass_percent': pass_percent} if pass_percent is not None else {})})
     assert response.status_code == 201, response.text
     quiz = response.json()
     if publish:
@@ -252,3 +252,27 @@ def test_streamed_request_limit_before_multipart_parser(client):
     data = iter([b'x' * (1024 * 1024)] * 103)
     response = client.post(f'{P}/auth/register', headers={'Origin': ORIGIN, 'Content-Type': 'application/json'}, content=data)
     assert response.status_code == 413
+
+
+def test_large_quiz_saves_all_answers_and_uses_version_threshold(client, seeded):
+    headers, run, topics, document = setup_content(client, seeded)
+    topic = topics[0]
+    quiz = make_quiz(client, headers, topic, document['versions'][0]['id'], count=101, pass_percent=90)
+    assert quiz['question_count'] == 101 and quiz['pass_percent'] == 90
+    headers = login(client, seeded, 'student')
+    response = begin(client, headers, run, topic, quiz)
+    assert response.status_code == 201, response.text
+    attempt = response.json()
+    assert len(attempt['items']) == 101
+    answers = [{'quiz_version_item_id': item['quiz_version_item_id'],
+                'selected_option': 'B' if index < 89 else 'A'}
+               for index, item in enumerate(attempt['items'])]
+    url = f"{P}/attempts/{attempt['id']}"
+    response = client.put(url + '/answers', headers=headers,
+                          json={'expected_revision': 0, 'answers': answers})
+    assert response.status_code == 200, response.text
+    result = client.post(url + '/submit', headers=headers, json={'expected_revision': 1})
+    assert result.status_code == 200, result.text
+    assert result.json()['correct_count'] == 89
+    assert result.json()['total_questions'] == 101
+    assert not result.json()['passed_for_attempt_version']

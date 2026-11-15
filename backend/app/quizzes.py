@@ -97,7 +97,7 @@ def create_quiz(topic_id: UUID, body: QuizInput, context: AuthContext = Depends(
     if len(set(logical)) != len(logical):
         raise ApiError(422, 'QUIZ_QUESTION_INVALID', 'Chỉ chọn một phiên bản của mỗi câu hỏi.')
     number = (db.scalar(select(func.max(QuizVersion.version)).where(QuizVersion.topic_id == topic.id)) or 0) + 1
-    quiz = QuizVersion(topic_id=topic.id, version=number, status='draft', pass_percent=70, min_questions=3)
+    quiz = QuizVersion(topic_id=topic.id, version=number, status='draft', pass_percent=body.pass_percent, min_questions=3)
     db.add(quiz)
     db.flush()
     db.add_all([QuizItem(quiz_version_id=quiz.id, question_version_id=value, order_index=index)
