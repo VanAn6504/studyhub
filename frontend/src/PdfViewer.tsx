@@ -20,6 +20,8 @@ export default function PdfViewer({
   versionId,
   title,
   initialPage = 1,
+  citationTarget,
+  onCitationHandled,
   teacherPreview = false,
   onEvent,
   onPosition,
@@ -34,6 +36,8 @@ export default function PdfViewer({
   versionId: string
   title: string
   initialPage?: number
+  citationTarget?: { page: number }
+  onCitationHandled?: () => void
   teacherPreview?: boolean
   onEvent?: (event: LearningEventInput) => void
   onPosition?: (page: number) => void
@@ -276,6 +280,12 @@ export default function PdfViewer({
         jump(initialPage)
     }
   }, [initialPage, pdf, jump])
+  useEffect(() => {
+    if (!pdf || !citationTarget) return
+    reportedPositions.current.delete(citationTarget.page)
+    if (citationTarget.page !== pageNow.current) jump(citationTarget.page)
+    onCitationHandled?.()
+  }, [citationTarget, pdf, jump, onCitationHandled])
   const visible = useMemo(
     () =>
       mode === 'single'
@@ -560,7 +570,8 @@ export default function PdfViewer({
           disabled={!pdf || page <= 1}
           onClick={() => jump(page - 1)}
         >
-          Trang trước
+          <span aria-hidden="true">‹</span>
+          <span className="sr-only">Trang trước</span>
         </button>
         <form
           onSubmit={(e) => {
@@ -592,45 +603,9 @@ export default function PdfViewer({
           disabled={!pdf || page >= pdf.numPages}
           onClick={() => jump(page + 1)}
         >
-          Trang sau
+          <span aria-hidden="true">›</span>
+          <span className="sr-only">Trang sau</span>
         </button>
-        <label>
-          <span className="sr-only">Chế độ đọc</span>
-          <select
-            aria-label="Chế độ đọc"
-            value={mode}
-            onChange={(e) => switchMode(e.target.value as ReadingMode)}
-          >
-            <option value="continuous">Cuộn liên tục</option>
-            <option value="single">Từng trang</option>
-          </select>
-        </label>
-        <button
-          className="button button-secondary"
-          aria-label="Thu nhỏ"
-          onClick={() => magnify(-0.15)}
-        >
-          −
-        </button>
-        <button
-          className="button button-secondary"
-          aria-label="Phóng to"
-          onClick={() => magnify(0.15)}
-        >
-          +
-        </button>
-        <label>
-          <span className="sr-only">Độ phóng PDF</span>
-          <select
-            aria-label="Độ phóng PDF"
-            value={typeof zoom === 'number' ? 'custom' : zoom}
-            onChange={(e) => resize(e.target.value as 'width' | 'page')}
-          >
-            <option value="width">Vừa chiều rộng</option>
-            <option value="page">Vừa trang</option>
-            {typeof zoom === 'number' && <option value="custom">{Math.round(zoom * 100)}%</option>}
-          </select>
-        </label>
         <button
           className="button button-secondary"
           aria-expanded={searchOpen}
@@ -638,32 +613,74 @@ export default function PdfViewer({
         >
           Tìm trong PDF
         </button>
-        <button
-          className="button button-secondary"
-          aria-pressed={focus}
-          onClick={() => {
-            remember()
-            setFocus((v) => !v)
-          }}
-        >
-          {focus ? 'Thoát tập trung' : 'Tập trung'}
-        </button>
-        {document.fullscreenEnabled && (
-          <button
-            className="text-button"
-            onClick={() => {
-              if (document.fullscreenElement) void document.exitFullscreen()
-              else
-                void root.current
-                  ?.requestFullscreen()
-                  .catch(() =>
-                    setError('Trình duyệt chưa cho phép toàn màn hình. Hãy dùng chế độ tập trung.'),
-                  )
-            }}
-          >
-            Toàn màn hình
-          </button>
-        )}
+        <details className="pdf-display-options">
+          <summary>Tùy chọn hiển thị</summary>
+          <div className="pdf-display-controls">
+            <label>
+              <span className="sr-only">Chế độ đọc</span>
+              <select
+                aria-label="Chế độ đọc"
+                value={mode}
+                onChange={(e) => switchMode(e.target.value as ReadingMode)}
+              >
+                <option value="continuous">Cuộn liên tục</option>
+                <option value="single">Từng trang</option>
+              </select>
+            </label>
+            <button
+              className="button button-secondary"
+              aria-label="Thu nhỏ"
+              onClick={() => magnify(-0.15)}
+            >
+              −
+            </button>
+            <button
+              className="button button-secondary"
+              aria-label="Phóng to"
+              onClick={() => magnify(0.15)}
+            >
+              +
+            </button>
+            <label>
+              <span className="sr-only">Độ phóng PDF</span>
+              <select
+                aria-label="Độ phóng PDF"
+                value={typeof zoom === 'number' ? 'custom' : zoom}
+                onChange={(e) => resize(e.target.value as 'width' | 'page')}
+              >
+                <option value="width">Vừa chiều rộng</option>
+                <option value="page">Vừa trang</option>
+                {typeof zoom === 'number' && <option value="custom">{Math.round(zoom * 100)}%</option>}
+              </select>
+            </label>
+            <button
+              className="button button-secondary"
+              aria-pressed={focus}
+              onClick={() => {
+                remember()
+                setFocus((v) => !v)
+              }}
+            >
+              {focus ? 'Thoát tập trung' : 'Tập trung'}
+            </button>
+            {document.fullscreenEnabled && (
+              <button
+                className="text-button"
+                onClick={() => {
+                  if (document.fullscreenElement) void document.exitFullscreen()
+                  else
+                    void root.current
+                      ?.requestFullscreen()
+                      .catch(() =>
+                        setError('Trình duyệt chưa cho phép toàn màn hình. Hãy dùng chế độ tập trung.'),
+                      )
+                }}
+              >
+                Toàn màn hình
+              </button>
+            )}
+          </div>
+        </details>
       </div>
       {searchOpen && (
         <div className="pdf-search">

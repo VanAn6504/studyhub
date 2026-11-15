@@ -1,20 +1,36 @@
 :root {
   font-family:
-    'Segoe UI',
+    Inter, 'Segoe UI',
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  color: #20342e;
-  background: #f7f8f5;
+  color: #172033;
+  background: #f8fafc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-size: 15px;
-  --green: #216751;
-  --green-dark: #153d36;
-  --muted: #738079;
-  --line: #e3e9e3;
+  --green: #5145e8;
+  --primary: #5145e8;
+  --primary-hover: #4338ca;
+  --primary-tint: #eef0ff;
+  --primary-gradient: linear-gradient(135deg, #5145e8 0%, #6366f1 100%);
+  --sky: #0284c7;
+  --sky-tint: #f0f9ff;
+  --mint: #059669;
+  --mint-tint: #ecfdf5;
+  --amber: #d97706;
+  --amber-tint: #fffbeb;
+  --green-dark: #3730a3;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --surface: #fff;
+  --canvas: #f8fafc;
+  --ink: #172033;
+  --radius-card: 12px;
+  --surface-shadow: 0 2px 8px #17203309;
+  --line-subtle: #f1f5f9;
 }
 
 * {
@@ -44,14 +60,14 @@ select {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #73baa2;
+  outline: 3px solid #818cf8;
   outline-offset: 4px;
 }
 input:focus,
 select:focus {
   outline: none;
-  border-color: #48997c;
-  box-shadow: 0 0 0 3px #e0f0e8;
+  border-color: #5145e8;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 h1,
 h2,
@@ -62,7 +78,7 @@ p {
 h1,
 h2,
 h3 {
-  color: #20342e;
+  color: #0f172a;
 }
 svg {
   flex-shrink: 0;
@@ -133,16 +149,17 @@ svg {
   color: white;
 }
 .button-primary:hover:not(:disabled) {
-  background: #164e3d;
+  background: #4338ca;
 }
 .button-secondary {
   background: white;
-  color: #36594b;
-  border-color: #dce4dd;
+  color: #334155;
+  border-color: #cbd5e1;
 }
 .button-secondary:hover:not(:disabled) {
-  background: #f1f6ee;
-  border-color: #adc5b6;
+  background: #eef2ff;
+  border-color: #94a3b8;
+  color: #5145e8;
 }
 .button-compact {
   white-space: nowrap;

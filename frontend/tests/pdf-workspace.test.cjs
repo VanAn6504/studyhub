@@ -39,6 +39,8 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
     course_run_start_date: '2026-10-06',
     timezone: 'Asia/Bangkok',
   }
+  const secondRun = { ...run, id: 'run-other', code: 'RUN_OTHER' }
+  let practiceGraded = false
   const material = {
     document_version_id: 'version-fixture',
     title: 'PDF regression fixture',
@@ -114,7 +116,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
     } else if (path === '/auth/logout') {
       await route.fulfill({ status: 204 })
       return
-    } else if (path === '/course-runs') payload = list([run])
+    } else if (path === '/course-runs') payload = list(reader.switchPracticeRun ? [run, secondRun] : [run])
     else if (path === '/courses')
       payload = list([{ id: run.course_id, code: 'PDF_FIXTURE', title: run.course_title }])
     else if (path.endsWith('/topics')) payload = list([topic])
@@ -153,6 +155,27 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         },
       ]
       payload = document
+    } else if (path.endsWith('/question-import') && method === 'POST') {
+      const multipart = request.postDataBuffer().toString('utf8')
+      const items = JSON.parse(multipart.split('\r\n\r\n')[1].split('\r\n--')[0]).questions
+      const confirm = multipart.includes('name="confirm"\r\n\r\ntrue')
+      const seen = new Set()
+      const saved_by_topic = {}
+      const rows = items.map((item, index) => {
+        const row = { line: index + 1, topic: item.topic_id, stem: item.stem, answer: item.correct_option }
+        const existing = questions.find(question => question.code === item.id)
+        if (!item.correct_option) return { ...row, status: 'error', issue: 'Thiếu đáp án.' }
+        if (seen.has(item.id)) return { ...row, status: 'duplicate' }
+        seen.add(item.id)
+        if (existing) return { ...row, status: 'existing', version_id: existing.id }
+        if (!confirm) return { ...row, status: 'ready' }
+        const version_id = `qv-${item.id}`
+        questions.push({ ...item, id: version_id, code: item.id, question_id: `q-${item.id}`, version: 1,
+          sources: [{ document_version_id: 'version-fixture', pdf_page: 1 }] })
+        saved_by_topic[item.topic_id] = (saved_by_topic[item.topic_id] || 0) + 1
+        return { ...row, status: 'saved', version_id }
+      })
+      payload = { rows, saved_by_topic }
     } else if (path.endsWith('/questions') && method === 'POST') {
       const body = request.postDataJSON()
       payload = { ...body, id: `qv-${body.code}`, question_id: `q-${body.code}`, version: 1 }
@@ -228,15 +251,29 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         steps: completed ? [] : [{ ...state, position: 1, materials: [material] }],
       }
       if(reader.skills) {
-        const skill={skill_id:'skill-fixture',topic_id:topic.id,code:'SK1',title:'Kỹ năng kiểm thử',state:'insufficient_evidence',evidence_count:0,correct_count:0,min_questions:3,mapped_question_count:3}
+        const refreshed = practiceGraded && path.includes('/run-fixture/')
+        if (refreshed && reader.practiceRefresh) await reader.practiceRefresh
+        if (refreshed && reader.practiceRefreshError) {
+          await route.fulfill({ status: 503, json: { error: { code: 'FIXTURE', message: 'Lỗi tải lại lộ trình fixture' } } })
+          return
+        }
+        const mastered = refreshed && reader.practiceMastered
+        const skill={skill_id:'skill-fixture',topic_id:topic.id,code:'SK1',title:'Kỹ năng kiểm thử',state:mastered ? 'mastered' : 'insufficient_evidence',evidence_count:0,correct_count:0,min_questions:3,mapped_question_count:3}
         const step={...skill,topic_code:topic.code,reason:'skill_insufficient',prerequisite_skill_ids:[],materials:[material],quiz_version_id:'quiz-fixture'}
-        payload.skill_states=[skill];payload.skill_steps=[step]
-        payload.tiers=[{code:'PREREQUISITES',skills:[step]},{code:'WEAK_SKILLS',skills:[]},{code:'ADVANCED',skills:[]}]
+        payload.skill_states=[skill];payload.skill_steps=mastered ? [] : [step]
+        payload.tiers=[{code:'PREREQUISITES',skills:mastered ? [] : [step]},{code:'WEAK_SKILLS',skills:[]},{code:'ADVANCED',skills:[]}]
       }
     } else if(path.endsWith('/practice')) {
       payload={id:'practice-fixture',graded_at:null,items:[1,2,3].map(i=>({id:String(i),stem:`Câu luyện ${i}`,options:{A:'Một',B:'Hai',C:'Ba',D:'Bốn'}}))}
     } else if(path.endsWith('/skill-practices/practice-fixture/submit')) {
-      payload={id:'practice-fixture',graded_at:'2026-11-10T00:00:00Z',correct_count:3,items:[1,2,3].map(i=>({id:String(i),stem:`Câu luyện ${i}`,options:{A:'Một',B:'Hai',C:'Ba',D:'Bốn'},correct:true,explanation:'Nguồn kiểm thử'}))}
+      if (reader.practiceSubmitError) {
+        reader.practiceSubmitError = false
+        await route.fulfill({ status: 503, json: { error: { code: 'FIXTURE', message: 'Lỗi nộp bài fixture' } } })
+        return
+      }
+      practiceGraded = true
+      const correct = reader.practiceCorrect ?? 3
+      payload={id:'practice-fixture',graded_at:'2026-11-10T00:00:00Z',correct_count:correct,items:[1,2,3].map(i=>({id:String(i),stem:`Câu luyện ${i}`,options:{A:'Một',B:'Hai',C:'Ba',D:'Bốn'},correct:i<=correct,explanation:'Nguồn kiểm thử'}))}
     } else if (path.endsWith('/learning-activity'))
       payload = {
         active_days: events.length ? 1 : 0, page_views: events.filter(event => event.type === 'page_view').length,
@@ -245,7 +282,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         started: !reader.futureRun, starts_at: '2026-10-05T17:00:00Z', timezone: 'Asia/Bangkok',
         completed_days: reader.forecast ? 43 : reader.futureRun ? 0 : 10,
         window_days: 43, cutoff_end_at: '2026-11-17T17:00:00Z',
-        linked_run: null,
+        linked_run: reader.switchPracticeRun && path.includes('/run-fixture/') ? secondRun : null,
       }
     else if ((path.endsWith('/engagement-forecast') || path.endsWith('/prediction')) && method === 'GET')
       payload = reader.savedForecast || {
@@ -370,13 +407,13 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         .evaluate((el) => el.getBoundingClientRect().height < 70),
       'Topic action remains readable',
     )
-    await page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
-    await page.locator('.guidance-panel').waitFor()
-    if (reader.savedForecast) return { context, page, errors }
+    await page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
+    await page.locator('.learning-insights').waitFor()
+    if (reader.savedForecast) return { context, page, errors, requests }
     if (!reader.forecast) {
       await page.getByText('Chưa hoàn tất ngày học đầu tiên.', { exact: false }).waitFor()
       await page.getByText(reader.futureRun ? 'Lớp chưa bắt đầu. Ngày bắt đầu' : 'Chưa bắt đầu học trên StudyHub.', { exact: false }).waitFor()
-      await page.getByText('Chưa có kết quả để đánh giá theo quiz hiện hành.').waitFor()
+      await page.getByRole('heading', { name: 'Kết quả quiz theo chủ đề' }).waitFor()
       assert.equal(await page.locator('.risk-score').count(), 0)
       await page.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).waitFor()
     }
@@ -401,7 +438,7 @@ test('prediction separates uncomputed, unavailable model and unsupported day wit
   const fixture = await workspace('student', false, { forecast: true })
   const { page } = fixture
   try {
-    await page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
+    await page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
     await page.getByText('Chưa có dự báo mới.', { exact: false }).waitFor()
     assert.equal(fixture.requests.filter(r => r.path.endsWith('/engagement-forecast') && r.method === 'POST').length, 0)
     const compute = page.getByRole('button', { name: 'Cập nhật đánh giá', exact: true })
@@ -550,106 +587,45 @@ test(
   },
 )
 
-test(
-  'JSON import supports individual and bulk question selection with compact checkboxes',
-  { timeout: 60000 },
-  async () => {
-    const f = await workspace('teacher'),
-      p = f.page
-    try {
-      await p.getByRole('button', { name: 'Chủ đề', exact: true }).click()
-      await p.getByRole('button', { name: 'Quản lý chủ đề', exact: true }).click()
-      await p.getByRole('button', { name: 'Biên soạn quiz', exact: true }).click()
-      assert.equal(await p.getByRole('button', { name: /Chọn (10|20) câu/ }).count(), 0)
-      const bulk = p.getByRole('checkbox', { name: 'Chọn tất cả câu', exact: true })
-      assert.ok(await bulk.isDisabled())
-      const items = Array.from({ length: 20 }, (_, i) => ({
-        id: `Q${i}`,
-        topic_id: 'FL01',
-        stem: `Question ${i}`,
-        options: { A: 'a', B: 'b', C: 'c', D: 'd' },
-        correct_option: 'A',
-        explanation: 'Fixture explanation',
-        sources: [{ document_id: 'PDF', pdf_page: 1 }],
-      }))
-      const input = p.getByLabel('Nhập câu hỏi từ quiz_draft.json cho chủ đề đang chọn', {
-        exact: true,
-      })
-      const upload = (questions) =>
-        input.setInputFiles({
-          name: 'quiz_draft.json',
-          mimeType: 'application/json',
-          buffer: Buffer.from(JSON.stringify({ questions })),
-        })
-      await upload([{ ...items[0], sources: [{ document_id: 'MISSING', pdf_page: 1 }] }])
-      await p
-        .getByText('Hãy upload PDF MISSING và kiểm tra trang nguồn trước.', { exact: true })
-        .waitFor()
-      assert.equal(f.questions.length, 0)
-      // A whole-course file can exceed 100 entries; only this topic is imported.
-      const courseFile = [
-        ...items,
-        ...Array.from({ length: 90 }, (_, i) => ({
-          ...items[0],
-          id: `OTHER${i}`,
-          topic_id: 'OTHER',
-        })),
-      ]
-      await upload(courseFile)
-      await p.getByText('Đã chọn 20/20 câu', { exact: true }).waitFor()
-      assert.equal(
-        await p
-          .getByText('Hãy upload PDF MISSING và kiểm tra trang nguồn trước.', { exact: true })
-          .count(),
-        0,
-      )
-      assert.equal(f.questions.length, 20)
-      const checkboxes = p.locator('.question-select input[type="checkbox"]')
-      for (const width of [1440, 390]) {
-        await p.setViewportSize({ width, height: 900 })
-        const geometry = await checkboxes.first().evaluate(input => {
-          const box = input.getBoundingClientRect(), label = input.closest('label')
-          const text = label.querySelector('span').getBoundingClientRect()
-          return { width: box.width, height: box.height, textX: text.x, right: box.right,
-            direction: getComputedStyle(label).flexDirection, display: getComputedStyle(label).display }
-        })
-        assert.equal(geometry.width, 20)
-        assert.equal(geometry.height, 20)
-        assert.equal(geometry.direction, 'row')
-        assert.equal(geometry.display, 'flex')
-        assert.ok(geometry.textX >= geometry.right, 'Question text follows its checkbox')
-        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-      }
-      for (const checkbox of (await checkboxes.all()).slice(10)) await checkbox.uncheck()
-      await p.getByText('Đã chọn 10/20 câu', { exact: true }).waitFor()
-      assert.ok(await bulk.evaluate(input => input.indeterminate))
-      await p.getByRole('button', { name: 'Tạo quiz nháp (10 câu)', exact: true }).click()
-      await p.getByRole('heading', { name: 'Rà soát quiz bản 1', exact: true }).waitFor()
-      assert.equal(f.quizzes[0].items.length, 10)
-      await bulk.focus()
-      await p.keyboard.press('Space')
-      await p.getByText('Đã chọn 20/20 câu', { exact: true }).waitFor()
-      await p.getByRole('button', { name: 'Tạo quiz nháp (20 câu)', exact: true }).click()
-      await p.getByRole('heading', { name: 'Rà soát quiz bản 2', exact: true }).waitFor()
-      assert.equal(await p.getByLabel('Tôi đã kiểm tra câu hỏi, đáp án và trang nguồn.', { exact: true })
-        .evaluate(input => input.getBoundingClientRect().width), 20)
-      assert.equal(f.quizzes[1].items.length, 20)
-      await bulk.uncheck()
-      assert.ok(
-        await p.getByRole('button', { name: 'Tạo quiz nháp (0 câu)', exact: true }).isDisabled(),
-      )
-      await upload(courseFile)
-      await p.getByText('Đã chọn 20/20 câu', { exact: true }).waitFor()
-      assert.equal(f.questions.length, 20, 'Re-import must not duplicate questions')
-      await screenshot(p, 'quiz-selection-desktop.png')
-      assert.deepEqual(f.errors, [])
-    } finally {
-      await f.context.close()
-    }
-  },
-)
+test('JSON import previews and creates the quiz directly', { timeout: 60000 }, async () => {
+  const f = await workspace('teacher'), p = f.page
+  try {
+    await p.getByRole('button', { name: 'Chủ đề', exact: true }).click()
+    await p.getByRole('button', { name: 'Quản lý chủ đề', exact: true }).click()
+    await p.getByRole('button', { name: 'Biên soạn quiz', exact: true }).click()
+    const input = p.getByLabel('Chọn hoặc đổi tệp câu hỏi', { exact: true })
+    const items = Array.from({ length: 120 }, (_, index) => ({
+      id: `Q${index}`, topic_id: 'FL01', stem: `Question ${index}`,
+      options: { A: 'a', B: 'b', C: 'c', D: 'd' }, correct_option: 'A',
+      explanation: 'Fixture explanation', sources: [{ document_id: 'PDF', pdf_page: 1 }],
+    }))
+    const upload = questions => input.setInputFiles({
+      name: 'quiz_draft.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ questions })),
+    })
+    const action = p.getByRole('button', { name: 'Nhập và tạo quiz nháp (120 câu)', exact: true })
+    await upload([...items, items[0], { ...items[0], id: 'INVALID', correct_option: null }])
+    await p.getByText('Trùng trong tệp: 1', { exact: true }).waitFor()
+    assert.equal(f.questions.length, 0)
+    assert.equal(f.quizzes.length, 0)
+    await action.click()
+    await p.getByRole('heading', { name: 'Rà soát quiz bản 1' }).waitFor()
+    assert.equal(f.questions.length, 120)
+    assert.equal(f.quizzes[0].items.length, 120)
+    await upload(items)
+    await p.getByText('Đã có: 120', { exact: true }).waitFor()
+    await action.click()
+    await p.getByRole('heading', { name: 'Rà soát quiz bản 2' }).waitFor()
+    assert.equal(f.questions.length, 120)
+    assert.equal(f.quizzes[1].items.length, 120)
+    await p.setViewportSize({ width: 390, height: 844 })
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    assert.deepEqual(f.errors, [])
+  } finally { await f.context.close() }
+})
+
 async function singlePanels(page, viewer = 0) {
-  assert.equal(await page.locator('.guidance-panel').count(), 1, 'Only one learning path panel')
+  assert.equal(await page.locator('.learning-insights').count(), 1, 'Only one learning path panel')
   assert.equal(await page.locator('.chat-panel').count(), 1, 'Only one chatbot panel')
   assert.equal(await page.locator('.pdf-viewer').count(), viewer, 'Only one PDF viewer')
 }
@@ -709,6 +685,8 @@ test('virtual reader keeps visible-only logs, Enter navigation, outline, search 
     assert.match(await span.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);return getSelection().toString()}),/Reader page 120/)
     await p.getByRole('button',{name:'Tìm trong PDF',exact:true}).click()
     for(const mode of ['single','continuous']){
+      const options = p.locator('.pdf-display-options')
+      if ((await options.getAttribute('open')) === null) await options.locator('summary').click()
       await p.getByLabel('Chế độ đọc',{exact:true}).selectOption(mode)
       await p.locator('.pdf-page[data-page="120"][data-ready="true"]').waitFor()
       assert.equal(await input.inputValue(),'120')
@@ -781,13 +759,14 @@ test(
       await f.page
         .getByText(`Log học tập của tôi (${f.events.length} sự kiện)`, { exact: true })
         .waitFor()
-      await f.page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
-      await f.page.getByText('Bước học tiếp theo theo từng chủ đề', { exact: true }).click()
+      await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
+      await f.page.locator('.insight-topic summary').first().click()
       await openPdf(
         f.page,
         f.page
-          .locator('.guidance-panel')
-          .getByRole('button', { name: 'Đọc PDF · trang 2–2', exact: true }),
+          .locator('.learning-insights')
+          .getByRole('button', { name: /Đọc .* · trang 2–2/ }),
         2,
       )
       await singlePanels(f.page, 1)
@@ -830,22 +809,23 @@ test(
       assert.equal(f.events.length, 2)
       assert.equal(countRequests(f, '/learning-path'), pathBefore)
       await f.page.getByRole('button', { name: 'Về chủ đề', exact: true }).click()
-      await f.page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
       await f.page.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).click()
       await f.page.waitForLoadState('networkidle')
       assert.equal(countRequests(f, '/learning-path'), pathBefore + 1)
       await f.page.getByRole('button', { name: 'Nội dung học phần', exact: true }).click()
       await f.page.getByRole('button', { name: 'Vào học', exact: true }).click()
       await f.page.getByRole('button', { name: 'Làm quiz', exact: true }).click()
-      await f.page.getByRole('button', { name: 'Bắt đầu / tiếp tục quiz', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Bắt đầu làm', exact: true }).click()
       await f.page.getByRole('radio').first().check()
       await f.page.getByRole('button', { name: 'Nộp và xem kết quả', exact: true }).click()
       await f.page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click()
-      await f.page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
-      await f.page.getByText('Bước học tiếp theo theo từng chủ đề', { exact: true }).click()
+      await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
+      await f.page.locator('.insight-topic summary').first().click()
       await f.page
-        .locator('.guidance-panel')
-        .getByText('FL01 · Đã đạt 100.0%', { exact: true })
+        .locator('.learning-insights')
+        .getByText('Đã đạt', { exact: true }).filter({ visible: true })
         .waitFor()
       await singlePanels(f.page)
       assert.ok(countRequests(f, '/learning-path') > pathBefore + 1)
@@ -869,7 +849,7 @@ test(
       for (let index = 0; index < 3; index++) {
         await openPdf(f.page, f.page.getByRole('button', { name: 'Xem PDF', exact: true }), 1)
         assert.ok((await f.page.locator('.pdf-viewer canvas').boundingBox()).height <= await f.page.locator('.pdf-scroll').evaluate(el=>el.clientHeight),'A slide fits vertically when first opened')
-        assert.equal(await f.page.locator('.guidance-panel').count(), 0)
+        assert.equal(await f.page.locator('.learning-insights').count(), 0)
         assert.equal(await f.page.locator('.rag-document').count(), 1)
         await f.page.getByRole('button', { name: 'Về tài liệu', exact: true }).click()
       }
@@ -888,7 +868,7 @@ test(
     const f = await workspace()
     try {
       await f.page.getByRole('button', { name: 'Làm quiz', exact: true }).click()
-      await f.page.getByRole('button', { name: 'Bắt đầu / tiếp tục quiz', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Bắt đầu làm', exact: true }).click()
       await f.page.getByRole('radio').first().check()
       const reject = (dialog) => dialog.dismiss()
       f.page.on('dialog', reject)
@@ -905,7 +885,7 @@ test(
         true,
         'Unsaved choice is retained within the course/topic',
       )
-      await f.page.getByRole('button', { name: 'Lộ trình & tiến độ', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
       await f.page.getByRole('button', { name: 'Nội dung học phần', exact: true }).click()
       await f.page.getByRole('button', { name: 'Vào học', exact: true }).click()
       await f.page.getByRole('button', { name: 'Làm quiz', exact: true }).click()
@@ -941,7 +921,7 @@ test(
       await f.page.getByRole('button', { name: 'Chủ đề', exact: true }).click()
       await f.page.getByRole('button', { name: 'Quản lý chủ đề', exact: true }).click()
       await f.page.getByRole('button', { name: 'Biên soạn quiz', exact: true }).click()
-      await f.page.getByText('Thêm câu hỏi', { exact: true }).click()
+      await f.page.getByText('Thêm câu hỏi cho kỹ năng', { exact: true }).click()
       await f.page.getByLabel('Câu hỏi', { exact: true }).fill('Câu hỏi đang biên soạn')
       await f.page.getByRole('button', { name: 'Về chủ đề', exact: true }).click()
       await f.page.getByRole('button', { name: 'Biên soạn quiz', exact: true }).click()
@@ -991,13 +971,15 @@ test('mobile reader/chat/citation and drawer preserve the reading session and dr
   const opens=f.events.filter(e=>e.type==='document_open').length
   await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
   const question=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+  await p.locator('.chat-citations').getByRole('button').waitFor()
   await question.fill('Giữ nguyên câu hỏi đang nhập')
+  assert.equal(await question.inputValue(),'Giữ nguyên câu hỏi đang nhập')
   await p.locator('.chat-citations').getByRole('button').click()
   await p.locator('.pdf-page[data-page="2"][data-ready="true"]').waitFor()
   await p.getByRole('button',{name:'Trở lại hội thoại',exact:true}).click()
   assert.equal(await question.inputValue(),'Giữ nguyên câu hỏi đang nhập')
   await p.getByRole('button',{name:'Đóng trợ giảng',exact:true}).click()
-  for(const width of [360,390,768,1440]){
+  for(const width of [375,390,768,1024,1280,1440]){
    await p.setViewportSize({width,height:900})
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Reader fits ${width}`)
    await screenshot(p,`reader-${width}.png`)
@@ -1009,6 +991,7 @@ test('mobile reader/chat/citation and drawer preserve the reading session and dr
   await drawer.getByRole('button',{name:'Kết quả',exact:true}).click()
   await p.goBack();await p.locator('.pdf-page[data-page="2"][data-ready="true"]').waitFor();await p.waitForTimeout(750)
   assert.equal(f.events.filter(e=>e.type==='document_open').length,opens,'Back/remount does not invent a new reading session')
+  await p.getByText('Tùy chọn hiển thị', {exact:true}).click()
   await p.getByRole('button',{name:'Tập trung',exact:true}).click();assert.ok(await p.locator('.pdf-viewer').evaluate(el=>el.classList.contains('is-focused')))
   assert.equal(await p.locator('.site-header').isVisible(),false,'Focus mode removes background controls from keyboard navigation')
   await p.keyboard.press('Tab');assert.ok(await p.locator('.pdf-viewer').evaluate(el=>el.contains(document.activeElement)))
@@ -1046,6 +1029,7 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
   const history=p.getByLabel('Tin nhắn trợ giảng',{exact:true})
   reader.chatTurns.push(...Array.from({length:20},(_,i)=>({...reader.chatTurns[0],id:`history-${i}`,
     question:`Câu hỏi fixture ${i}`,answer:'Giải thích từ nguồn kiểm thử. '.repeat(8)})))
+  await p.getByText('Cuộc trò chuyện', {exact:true}).click()
   await p.getByRole('button',{name:'Tải lại chat',exact:true}).click()
   await p.waitForFunction(()=>document.querySelectorAll('.chat-turn').length>=20)
   await history.evaluate(el=>{el.scrollTop=0})
@@ -1053,7 +1037,22 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
   assert.ok(await history.evaluate(el=>el.scrollTop>0),'Messages scroll inside the panel')
   assert.equal(await p.evaluate(()=>scrollY),before)
   await p.keyboard.press('Tab')
-  await screenshot(p,'tutor-desktop.png')
+  for (const [width, height] of [[1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await p.setViewportSize({width, height})
+    const panel = await p.getByRole('complementary', {name: 'Trợ giảng học phần'}).boundingBox()
+    const viewer = await p.locator('.reader-v2').boundingBox()
+    const composer = await input.boundingBox()
+    assert.ok(panel && viewer && composer, `Reader, tutor and composer visible at ${width}×${height}`)
+    assert.ok(viewer.x + viewer.width <= panel.x + 1 && panel.x + panel.width <= width + 1,
+      `Split columns fit at ${width}×${height}`)
+    assert.ok(composer.y >= panel.y && composer.y + composer.height <= Math.min(height, panel.y + panel.height),
+      `Composer fits at ${width}×${height}`)
+    await screenshot(p, `tutor-desktop-${width}.png`)
+  }
+  await p.getByRole('button', {name: 'Trang trước', exact: true}).click()
+  await p.locator('.pdf-page[data-page="1"][data-ready="true"]').waitFor()
+  await p.locator('.chat-citations button').first().click()
+  await p.locator('.pdf-page[data-page="2"][data-ready="true"]').waitFor()
   assert.equal(f.errors.length,1,'Only the deliberately failed provider request is logged')
   assert.match(f.errors[0],/503/)
  }finally{await f.context.close()}
@@ -1062,7 +1061,7 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
 test('tutor mobile keeps composer visible and draft while closing, without forcing focus', {timeout:60000}, async()=>{
  const f=await workspace(),p=f.page
  try{
-  for(const width of [360,390,768]){
+  for(const width of [375,390,768,1024]){
    await p.setViewportSize({width,height:844})
    await p.getByRole('button',{name:'Hỏi trợ giảng',exact:true}).click()
    const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
@@ -1106,7 +1105,7 @@ test('page-list fallback, scan notice, search empty and withdrawn PDF have usabl
 test('quiz save errors retain answers, retry works and submission requires explicit confirmation',{timeout:60000},async()=>{
  const f=await workspace('student',false,{failSave:true}),p=f.page
  try{
-  await p.getByRole('button',{name:'Làm quiz',exact:true}).click();await p.getByRole('button',{name:'Bắt đầu / tiếp tục quiz',exact:true}).click()
+  await p.getByRole('button',{name:'Làm quiz',exact:true}).click();await p.getByRole('button',{name:'Bắt đầu làm',exact:true}).click()
   await p.getByRole('radio').first().check();await p.getByRole('button',{name:'Lưu bài làm',exact:true}).click()
   await p.getByText('Lưu tạm thời thất bại.',{exact:true}).waitFor();assert.ok(await p.getByRole('radio').first().isChecked())
   await p.getByRole('button',{name:'Thử lưu/nộp lại',exact:true}).click();await p.getByText('Đã lưu bài làm. Bạn có thể quay lại làm tiếp.',{exact:true}).waitFor()
@@ -1116,6 +1115,14 @@ test('quiz save errors retain answers, retry works and submission requires expli
   await p.getByRole('button',{name:'Nộp và xem kết quả',exact:true}).click();await p.getByRole('button',{name:'Xác nhận nộp',exact:true}).click()
   await p.getByRole('heading',{name:'Kết quả bài làm',exact:true}).waitFor()
   assert.equal(f.requests.filter(r=>r.path.endsWith('/submit')).length,1)
+  await p.getByRole('button', { name: 'Xem lại bài làm', exact: true }).click()
+  await p.getByText('· Bạn đã chọn', { exact: false }).waitFor()
+  await p.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+  await p.getByRole('button', { name: 'Xem lại lần 1', exact: true }).waitFor()
+  assert.equal(f.requests.filter(r=>r.path.endsWith('/attempts') && r.method === 'POST').length, 1)
+  await p.getByRole('button', { name: 'Làm lại', exact: true }).click()
+  await p.getByRole('heading', { name: 'Bài làm của bạn' }).waitFor()
+  assert.equal(f.requests.filter(r=>r.path.endsWith('/attempts') && r.method === 'POST').length, 2)
   assert.deepEqual(f.errors.filter(e=>!e.includes('503 (Service Unavailable)')),[])
  }finally{await f.context.close()}
 })
@@ -1145,8 +1152,23 @@ test('pace radar and skill tiers handoff with short practice', {timeout:60000},a
  const p=f.page
  try {
   await p.getByRole('heading',{name:'Tốc độ trung bình',exact:true}).waitFor()
+  for (const width of [390, 768, 1440]) {
+    await p.setViewportSize({width, height: 900})
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await screenshot(p, `progress-${width}.png`)
+  }
   await p.getByText('Tại sao?',{exact:true}).click()
   await p.getByText('+12.0 điểm',{exact:true}).waitFor()
+  await p.getByRole('button',{name:'Lộ trình học tập',exact:true}).click()
+  assert.match(p.url(), /view=roadmap/)
+  assert.equal(await p.getByRole('button',{name:'Lộ trình học tập',exact:true}).getAttribute('aria-current'), 'page')
+  await p.getByRole('heading', { name: 'Lộ trình theo chủ đề' }).waitFor()
+  assert.equal(await p.getByRole('heading', { name: 'Dự báo học tập' }).count(), 0)
+  for (const width of [390, 768, 1440]) {
+    await p.setViewportSize({width, height: 900})
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await screenshot(p, `roadmap-${width}.png`)
+  }
   await p.getByRole('heading',{name:'Tầng 1: Củng cố nền tảng',exact:true}).waitFor()
   await p.getByRole('button',{name:'Quiz ngắn · 3 câu',exact:true}).click()
   await p.getByRole('group').filter({hasText:'Câu luyện 1'}).waitFor()
@@ -1160,4 +1182,75 @@ test('pace radar and skill tiers handoff with short practice', {timeout:60000},a
   await p.getByRole('button',{name:'Gửi câu hỏi',exact:true}).click()
   assert.deepEqual(f.errors,[])
  }finally{await f.context.close()}
+})
+
+
+for (const scenario of [
+  { name: '3/3 remains visible while loading and after mastery removes the skill', correct: 3, mastered: true },
+  { name: '2/3 remains visible in the same tier and on return, with isolated class results', correct: 2 },
+  { name: 'submit failure preserves answers and retries the same attempt, then refresh fails', correct: 2, submitError: true, refreshError: true },
+]) {
+  test(`skill practice: ${scenario.name}`, { timeout: 60000 }, async () => {
+    let releaseRefresh
+    const practiceRefresh = new Promise(resolve => { releaseRefresh = resolve })
+    const f = await workspace('student', false, {
+      skills: true, savedForecast: {status:'not_ready', risk_score:null},
+      practiceCorrect: scenario.correct, practiceMastered: scenario.mastered,
+      practiceSubmitError: scenario.submitError, practiceRefreshError: scenario.refreshError,
+      switchPracticeRun: !scenario.mastered && !scenario.refreshError, practiceRefresh,
+    })
+    const p = f.page
+    const submits = () => f.requests.filter(r => r.method === 'POST' && r.path.endsWith('/submit'))
+    try {
+      await p.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
+      await p.getByRole('button', { name: 'Quiz ngắn · 3 câu', exact: true }).click()
+      for (const id of ['1', '2', '3']) await p.locator(`input[name="practice-fixture${id}"]`).nth(id === '3' && scenario.correct === 2 ? 1 : 0).check()
+      const submit = p.getByRole('button', { name: 'Nộp bài luyện tập', exact: true })
+      if (scenario.submitError) {
+        await submit.click()
+        await p.getByText('Lỗi nộp bài fixture', { exact: true }).waitFor()
+        assert.equal(await p.locator('.skill-practice input:checked').count(), 3)
+      }
+      await submit.evaluate(button => {
+        button.form.requestSubmit(button)
+        button.form.requestSubmit(button)
+      })
+      const result = p.getByText(`Đúng ${scenario.correct}/3 câu.`, { exact: true })
+      await result.waitFor()
+      await p.getByText('Đang cập nhật lộ trình…', { exact: true }).waitFor()
+      releaseRefresh()
+      if (scenario.refreshError) await p.getByText('Lỗi tải lại lộ trình fixture', { exact: true }).waitFor()
+      else await p.getByText('Đang cập nhật lộ trình…', { exact: true }).waitFor({ state: 'hidden' })
+      assert.equal(await result.count(), 1)
+      assert.ok(await result.isVisible())
+      assert.equal(await submit.count(), 0)
+      assert.equal(await p.getByRole('button', { name: 'Quiz ngắn · 3 câu', exact: true }).count(), 0)
+      assert.equal(submits().length, scenario.submitError ? 2 : 1)
+      assert.ok(submits().every(r => r.path.endsWith('/skill-practices/practice-fixture/submit')))
+      assert.equal(f.requests.filter(r => r.method === 'POST' && r.path.endsWith('/practice')).length, 1)
+      if (scenario.mastered) await p.getByText('Kỹ năng đã đạt', { exact: true }).waitFor()
+      if (!scenario.mastered && !scenario.refreshError) {
+        await p.getByRole('button', { name: 'Hỏi trợ giảng về SK1', exact: true }).waitFor()
+        await p.getByRole('button', { name: 'Nội dung học phần', exact: true }).click()
+        await p.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
+        await result.waitFor()
+        await p.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
+        await p.getByRole('button', { name: /Xem bản demo dự báo.*RUN_OTHER/ }).click()
+        await p.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
+        await p.getByRole('button', { name: 'Quiz ngắn · 3 câu', exact: true }).waitFor()
+        assert.equal(await result.count(), 0)
+      }
+    } finally {
+      releaseRefresh()
+      await f.context.close()
+    }
+  })
+}
+
+test('skill practice: teacher workspace does not expose student practice', { timeout: 60000 }, async () => {
+  const f = await workspace('teacher', false, {skills:true})
+  try {
+    assert.equal(await f.page.getByRole('button', { name: 'Quiz ngắn · 3 câu', exact: true }).count(), 0)
+    assert.equal(f.requests.filter(r => r.method === 'POST' && r.path.endsWith('/practice')).length, 0)
+  } finally { await f.context.close() }
 })

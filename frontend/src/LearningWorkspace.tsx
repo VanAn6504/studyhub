@@ -66,6 +66,7 @@ export default function LearningWorkspace({
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [skillChat, setSkillChat] = useState<{ id: string; version: string; topic: string; prompt: {key: string; text: string} } | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
+  const [citationTarget, setCitationTarget] = useState<{ versionId: string; page: number }>()
   const [chatVisited, setChatVisited] = useState(false)
   const [chatReading, setChatReading] = useState<{ document_version_id: string; pdf_page: number } | null>(null)
   const [fromCitation, setFromCitation] = useState(false)
@@ -117,6 +118,9 @@ export default function LearningWorkspace({
         lastPage: 0,
       })
     setFromCitation(citation)
+    setCitationTarget(citation && page && route.view === 'pdf' && route.versionId === versionId
+      ? { versionId, page }
+      : undefined)
     if (narrow) setChatOpen(false)
     go('pdf', {
       versionId,
@@ -162,7 +166,7 @@ export default function LearningWorkspace({
       ? { document_version_id: route.versionId, pdf_page: route.page || 1 } : null)
   }, [route.view, route.versionId, route.page])
   useEffect(() => {
-    if (route.view === 'progress') setGuidanceVisited(true)
+    if (route.view === 'progress' || route.view === 'roadmap') setGuidanceVisited(true)
   }, [route.view])
   useEffect(() => {
     if (chatSignal > 0) {
@@ -600,33 +604,47 @@ export default function LearningWorkspace({
     >
       <div className="learning-content">
         {route.view === 'overview' && (
-          <>
-            <h2>Tổng quan học phần</h2>
-            <p>Học theo chủ đề, đọc tài liệu và dùng quiz để đánh giá kiến thức.</p>
-            <div className="workspace-grid">
-              <article className="workspace-card">
-                <h3>Nội dung</h3>
-                <p>
-                  {topics.length} chủ đề · {documents.length} tài liệu{' '}
-                  {teacher ? 'đang quản lý' : 'trong thư viện'}.
-                </p>
+          <div className="academic-course-overview">
+            <section className="academic-course-banner">
+              <div>
+                <h2>Tổng quan học phần</h2>
+                <p>{run?.course_title || 'Nội dung học tập'}{run && ` · Lớp ${run.code}`}</p>
                 <button className="button button-primary" onClick={() => go('topics')}>
                   {teacher ? 'Quản lý chủ đề' : 'Mở nội dung học phần'}
                 </button>
-              </article>
-              <article className="workspace-card">
-                <h3>Đánh giá kiến thức</h3>
-                <p>{topics.filter((t) => !!t.quiz).length} chủ đề có quiz hiện tại.</p>
-                <p className="muted">
-                  Lượt mở PDF chỉ ghi nhận hoạt động, không có nghĩa đã đọc hết hoặc đã hiểu. Trạng
-                  thái đạt dựa trên quiz hiện tại.
-                </p>
-                <button className="text-button" onClick={() => go(teacher ? 'report' : 'progress')}>
-                  {teacher ? 'Xem kết quả lớp' : 'Xem lộ trình & tiến độ'}
-                </button>
-              </article>
+              </div>
+              <dl className="academic-course-counts">
+                <div><dt>Chủ đề</dt><dd>{topics.length}</dd></div>
+                <div><dt>Tài liệu</dt><dd>{documents.length}</dd></div>
+                <div><dt>Chủ đề có quiz</dt><dd>{topics.filter(item => item.quiz).length}</dd></div>
+              </dl>
+            </section>
+            <div className="academic-course-columns">
+              <section className="workspace-card">
+                <h3>Chủ đề học tập</h3>
+                {topics.length ? <ol className="academic-topic-links">
+                  {topics.map(item => <li key={item.id}>
+                    <button className="text-button" onClick={() => go('topic', { topicId: item.id })}>
+                      {item.code} · {item.title}
+                    </button>
+                    {!teacher && <span className="workspace-badge">{quizState(item)}</span>}
+                  </li>)}
+                </ol> : <p>Chưa có chủ đề.</p>}
+              </section>
+              <section className="workspace-card">
+                <h3>{teacher ? 'Quản lý học phần' : 'Theo dõi việc học'}</h3>
+                <div className="academic-course-shortcuts">
+                  <button className="button button-secondary" onClick={() => go('materials')}>Mở tài liệu</button>
+                  <button className="button button-secondary" onClick={() => go(teacher ? 'report' : 'progress')}>
+                    {teacher ? 'Xem kết quả lớp' : 'Tiến độ học tập'}
+                  </button>
+                  <button className="button button-secondary" onClick={() => go(teacher ? 'classes' : 'roadmap')}>
+                    {teacher ? 'Quản lý lớp' : 'Lộ trình học tập'}
+                  </button>
+                </div>
+              </section>
             </div>
-          </>
+          </div>
         )}
         {error && (
           <p className="notice notice-error" role="alert">
@@ -703,6 +721,30 @@ export default function LearningWorkspace({
                   </article>
                 ))}
               </div>
+            )}
+            {!teacher && topics.some(value => value.quiz) && (
+              <section className="workspace-quiz-list" aria-labelledby="course-quizzes">
+                <h2 id="course-quizzes">Bài kiểm tra</h2>
+                <ul>
+                  {topics.filter(value => value.quiz).map(value => {
+                    const current = history.find(item => item.topic_id === value.id &&
+                      item.quiz_version_id === value.quiz?.published_version_id && item.status === 'in_progress')
+                    const completed = history.find(item => item.topic_id === value.id && item.status === 'completed')
+                    const label = current ? 'Tiếp tục làm' : completed ? 'Xem kết quả' : 'Mở quiz'
+                    return <li key={value.id} className="workspace-card">
+                      <div>
+                        <strong>{value.title}</strong>
+                        <p className="muted">{value.code} · {value.quiz?.question_count} câu · {quizState(value)}</p>
+                        {completed?.score_percent != null && <p>Kết quả gần nhất: {completed.score_percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</p>}
+                      </div>
+                      <button className="button button-secondary" onClick={() => {
+                        if (current || completed) void resume((current || completed)!)
+                        else go('quiz', { topicId: value.id })
+                      }}>{label}</button>
+                    </li>
+                  })}
+                </ul>
+              </section>
             )}
           </>
         )}
@@ -918,6 +960,9 @@ export default function LearningWorkspace({
               quiz={topic.quiz}
               csrfToken={csrfToken}
               attempt={attempt}
+              historyLoading={loading}
+              history={history.filter(value => value.topic_id === topic.id)}
+              onBack={() => go('topics')}
               onAttempt={updateAttempt}
               onFailure={fail}
               onCompleted={changed}
@@ -970,13 +1015,15 @@ export default function LearningWorkspace({
                         ? 'Về chủ đề'
                         : viewerReturn.current === 'document'
                           ? 'Về tài liệu'
-                          : viewerReturn.current === 'progress'
-                            ? 'Về lộ trình'
+                          : viewerReturn.current === 'progress' || viewerReturn.current === 'roadmap'
+                            ? viewerReturn.current === 'roadmap' ? 'Về lộ trình' : 'Về tiến độ'
                             : viewerReturn.current === 'topics'
                               ? 'Về nội dung học phần'
                               : 'Về thư viện'
                   }
                   initialPage={route.page || 1}
+                  citationTarget={citationTarget?.versionId === selectedVersion.id ? citationTarget : undefined}
+                  onCitationHandled={() => setCitationTarget(current => current === citationTarget ? undefined : current)}
                   onEvent={canWrite ? record : undefined}
                   onPosition={(page) => {
                     setChatReading(old => old?.document_version_id === selectedVersion.id && old.pdf_page === page
@@ -998,7 +1045,7 @@ export default function LearningWorkspace({
           </p>
         )}
         {!teacher && run && guidanceVisited && (
-          <div hidden={route.view !== 'progress'}>
+          <div hidden={route.view !== 'progress' && route.view !== 'roadmap'}>
             <GuidancePanel
               key={`guidance:${run.id}`}
               run={run}
@@ -1006,6 +1053,8 @@ export default function LearningWorkspace({
               refresh={reload}
               activityRefresh={activityReload}
               topics={topics}
+              view={route.view === 'roadmap' ? 'roadmap' : 'progress'}
+              history={history}
               firstMaterial={firstPublished && {
                 document_version_id: firstPublished.id, title: firstPublished.document.title, page_start: 1,
               }}
@@ -1278,37 +1327,30 @@ export default function LearningWorkspace({
           })}
         {!teacher && route.view === 'materials' && (
           <section>
-            {heading('Giáo trình và tài liệu bổ sung')}
-            <p className="muted">
-              Các tài liệu chung của học phần, độc lập với bài giảng gắn theo chủ đề. Một số tài
-              liệu cũng được giảng viên cho phép dùng làm nguồn trợ giảng.
-            </p>
+            {heading('Giáo trình')}
+            {!documents.length && <p className="muted">Chưa có tài liệu được công bố.</p>}
             {(['textbook', 'supplement', 'lecture'] as const).map((kind) => (
-              <section key={kind}>
-                <h3>{documentTypeLabels[kind]}</h3>
-                {!documents.some((d) => (d.document_type || 'lecture') === kind) ? (
-                  <p className="muted">Chưa có tài liệu đã công bố trong nhóm này.</p>
-                ) : (
-                  documents
-                    .filter((d) => (d.document_type || 'lecture') === kind)
-                    .map((d) => (
+              documents.some((d) => (d.document_type || 'lecture') === kind) && (
+                <section key={kind} className="course-library-group">
+                  <h3>{documentTypeLabels[kind]}</h3>
+                  {documents.filter((d) => (d.document_type || 'lecture') === kind).map((d) => (
                       <article className="document-card" key={d.id}>
                         <h4>{d.title}</h4>
-                        <p>{d.code}</p>
                         {d.versions.map((v) => (
                           <div className="workspace-actions" key={v.id}>
                             <span>
-                              Bản{v.version} ·{v.page_count} trang
+                              {v.page_count} trang{d.versions.length > 1 && ` · Bản ${v.version}`}
                             </span>
                             <button className="text-button" onClick={() => readPdf(v.id)}>
-                              Đọc {d.title} · bản {v.version}
+                              <span aria-hidden="true">Đọc</span>
+                              <span className="sr-only">Đọc {d.title} · bản {v.version}</span>
                             </button>
                           </div>
                         ))}
                       </article>
-                    ))
-                )}
-              </section>
+                  ))}
+                </section>
+              )
             ))}
           </section>
         )}
@@ -1398,7 +1440,7 @@ export default function LearningWorkspace({
           aria-label="Trợ giảng học phần"
         >
           <div className="section-heading">
-            <span>Trợ giảng · {run.course_title}</span>
+            <span>Trợ giảng AI</span>
             <button className="text-button" onClick={closeChat}>
               Đóng trợ giảng
             </button>

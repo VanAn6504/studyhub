@@ -60,8 +60,8 @@ export default function AuthPage({
     }
   }
   return (
-    <div className="site-auth">
-      <section>
+    <div className="site-auth academic-auth">
+      <section className="academic-auth-intro">
         <span className="eyebrow">STUDYHUB · KHÔNG GIAN HỌC TẬP</span>
         <h1>
           Học từng chủ đề.
@@ -72,7 +72,7 @@ export default function AuthPage({
         <p>Đăng nhập không tự gửi yêu cầu ghi danh. Bạn sẽ trở lại lớp đã chọn để xác nhận.</p>
         <Link to="/courses">Khám phá học phần →</Link>
       </section>
-      <section className="site-panel">
+      <section className="site-panel academic-auth-form">
         <h2>{mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản sinh viên'}</h2>
         {message && <Notice kind="info">{message}</Notice>}
         {error && <Notice>{error}</Notice>}

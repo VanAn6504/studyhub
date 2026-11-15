@@ -62,7 +62,7 @@ export function MyClassCard({ course }: { course: MyCourse }) {
           {state.percent !== null && (
             <progress value={state.mastered} max={state.available} aria-label="Tiến độ chủ đề" />
           )}
-          <p>Tính theo quiz đang công bố; tỷ lệ có thể đổi khi giảng viên cập nhật quiz.</p>
+          <p className="site-muted">Tiến độ cập nhật theo bài quiz mới nhất đã hoàn thành.</p>
         </div>
       )}
       {course.resume?.notice && <Notice kind="info">{course.resume.notice}</Notice>}
@@ -81,12 +81,12 @@ export function LearnerOverview({ session }: { session: Session }) {
     data = resource.data
   return (
     <>
-      <span className="eyebrow">KHÔNG GIAN HỌC TẬP</span>
-      <h1>Chào {session.user.display_name}.</h1>
-      <p className="site-lead">Tiếp tục việc đang học, theo dõi kết quả và chọn bước tiếp theo.</p>
+      <h1>Chào {session.user.display_name}</h1>
+      <p className="site-lead">Theo dõi lớp đang học và tiếp tục từ nội dung gần nhất.</p>
       <State {...resource}>
         {data && (
           <>
+            <div className="academic-dashboard-top">
             <section className="site-panel site-continue">
               <span className="site-badge">Tiếp tục học</span>
               {data.resume ? (
@@ -116,7 +116,13 @@ export function LearnerOverview({ session }: { session: Session }) {
                 </>
               )}
             </section>
-            <div className="site-detail">
+            <dl className="site-dashboard-metrics" aria-label="Tổng quan học tập">
+              <div><dt>Lớp đang học</dt><dd>{data.courses.filter(course => course.run_status === 'active' && course.enrollment_status === 'active').length}</dd></div>
+              <div><dt>Chủ đề cần ôn</dt><dd>{data.review_topics.length}</dd></div>
+              <div><dt>Yêu cầu đang chờ</dt><dd>{data.pending_requests.length}</dd></div>
+            </dl>
+            </div>
+            <div className="site-detail academic-dashboard-body">
               <section>
                 <div className="section-heading">
                   <h2>Lớp học của bạn</h2>
@@ -151,8 +157,7 @@ export function LearnerOverview({ session }: { session: Session }) {
                   </div>
                 ) : (
                   <p className="site-muted">
-                    Chưa có chủ đề cần ôn được xác định từ bài quiz hiện hành. Chủ đề chưa làm bài
-                    vẫn là chưa đánh giá.
+                    Chưa có chủ đề cần ôn. Hoàn thành bài quiz để cập nhật lộ trình thích ứng.
                   </p>
                 )}
               </section>
@@ -198,7 +203,7 @@ export function MyCoursesPage({ search }: { search: string }) {
     <>
       <span className="eyebrow">CÁC LỚP ĐÃ ĐĂNG KÝ</span>
       <h1>Học phần của tôi</h1>
-      <p>Mỗi thẻ là một lớp học; kết quả và tiến độ được giữ riêng theo lớp.</p>
+      <p className="site-lead">Theo dõi tiến độ, lịch kiểm tra và tiếp tục các bài học đang tham gia.</p>
       <form
         className="site-search"
         onSubmit={(e) => {

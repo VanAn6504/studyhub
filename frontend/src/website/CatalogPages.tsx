@@ -61,7 +61,7 @@ export function HomePage({ session }: { session: Session | null }) {
   }
   return (
     <>
-      <section className="site-hero">
+      <section className="site-hero academic-landing">
         <div>
           <span className="eyebrow">HỌC THEO TỪNG CHỦ ĐỀ</span>
           <h1>
@@ -190,28 +190,29 @@ export function CatalogPage({ search }: { search: string }) {
     void navigate(pageUrl('/courses', params, { page: 1, ...changes }))
   return (
     <>
-      <span className="eyebrow">DANH MỤC HỌC PHẦN</span>
-      <h1>Học điều bạn đang tìm kiếm.</h1>
-      <p className="site-lead">Tìm hiểu nội dung trước, chọn lớp phù hợp để bắt đầu.</p>
-      <form
-        className="site-search"
-        onSubmit={(e) => {
-          e.preventDefault()
-          change({ q: input })
-        }}
-      >
-        <label className="site-sr" htmlFor="catalog-q">
-          Từ khóa tìm kiếm
-        </label>
-        <input
-          id="catalog-q"
-          maxLength={160}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Tên hoặc mã học phần"
-        />
-        <button className="button button-primary">Tìm kiếm</button>
-      </form>
+      <section className="catalog-search-panel">
+        <h1>Khám phá học phần</h1>
+        <p className="site-lead">Tìm theo tên hoặc mã học phần để xem nội dung và các lớp đang mở.</p>
+        <form
+          className="site-search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            change({ q: input })
+          }}
+        >
+          <label className="site-sr" htmlFor="catalog-q">
+            Từ khóa tìm kiếm
+          </label>
+          <input
+            id="catalog-q"
+            maxLength={160}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Tên hoặc mã học phần"
+          />
+          <button className="button button-primary">Tìm kiếm</button>
+        </form>
+      </section>
       <button
         className="button button-secondary site-filter-toggle"
         aria-expanded={open}
@@ -220,7 +221,7 @@ export function CatalogPage({ search }: { search: string }) {
       >
         Bộ lọc
       </button>
-      <div className="site-catalog">
+      <div className="site-catalog academic-catalog">
         <aside className={`site-filters ${open ? 'is-open' : ''}`} id="catalog-filters">
           <h2>Bộ lọc</h2>
           <label>

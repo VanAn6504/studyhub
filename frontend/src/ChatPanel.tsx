@@ -102,7 +102,7 @@ export default function ChatPanel({
     }
   }, [sessionId, refresh, active])
   useEffect(() => {
-    if (active && !loading && window.matchMedia('(min-width: 1001px)').matches)
+    if (active && !loading && window.matchMedia('(min-width: 1025px)').matches)
       input.current?.focus({ preventScroll: true })
   }, [active, loading])
   useEffect(() => {
@@ -165,12 +165,11 @@ export default function ChatPanel({
     <section className="chat-panel" aria-labelledby="chat-title">
       <div className="chat-intro">
         <h3 id="chat-title">Trợ giảng AI</h3>
-        <p>Hỏi trợ giảng về bài học, tài liệu hoặc cách giải bài tập. Câu trả lời có thể kèm nguồn để bạn kiểm tra.</p>
-        {(topicTitle || reading) && <p className="muted chat-context">Ngữ cảnh: {reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}</p>}
+        {(topicTitle || reading) && <p className="muted chat-context">{reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}</p>}
         <details className="chat-help">
-          <summary>Cách trợ giảng sử dụng ngữ cảnh</summary>
-          <p>Trợ giảng dùng chủ đề, trang PDF đang đọc và tối đa hai lượt hỏi đáp gần nhất còn nguồn hợp lệ trong hội thoại này. Thiếu thông tin sẽ hỏi lại; không đủ nguồn sẽ báo rõ.</p>
-          <p>Gemini nhận câu hỏi, ngữ cảnh cần thiết và tối đa bốn đoạn tài liệu được giảng viên cho phép. Lịch sử không thay thế nguồn; embedding được xử lý trên máy. Không nhập mật khẩu hoặc thông tin cá nhân. Trợ giảng hướng dẫn học, không cung cấp đáp án quiz chưa nộp. Bấm trích dẫn để kiểm tra đúng phiên bản PDF.</p>
+          <summary>Về trợ giảng</summary>
+          <p>Trợ giảng dựa vào bài đang học và các lượt hỏi gần đây còn nguồn hợp lệ. Bấm vào nguồn để mở đúng trang PDF.</p>
+          <p>Câu hỏi và các đoạn tài liệu được phép có thể được gửi đến Gemini. Tránh nhập thông tin cá nhân. Với quiz chưa nộp, trợ giảng chỉ hướng dẫn cách học.</p>
         </details>
       </div>
       {!canWrite && (
@@ -179,52 +178,55 @@ export default function ChatPanel({
           sử, không gửi câu hỏi mới.
         </p>
       )}
-      <div className="rag-actions">
-        <label>
-          Phiên trò chuyện
-          <select
-            value={sessionId}
-            disabled={busy || loading}
-            onChange={(e) => {
-              setSessionId(e.target.value)
-              setQuestion('')
+      <details className="chat-sessions">
+        <summary>Cuộc trò chuyện</summary>
+        <div className="rag-actions">
+          <label>
+            Phiên trò chuyện
+            <select
+              value={sessionId}
+              disabled={busy || loading}
+              onChange={(e) => {
+                setSessionId(e.target.value)
+                setQuestion('')
+                setError('')
+                retry.current = null
+              }}
+            >
+              {!sessions.length && <option value="">Chưa có phiên</option>}
+              {sessions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {new Date(s.created_at).toLocaleString('vi-VN')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="button button-secondary"
+            disabled={busy || !canWrite || loading}
+            onClick={async () => {
+              setBusy(true)
               setError('')
-              retry.current = null
+              try {
+                await newSession()
+              } catch (value) {
+                fail(value)
+              } finally {
+                if (alive.current) setBusy(false)
+              }
             }}
           >
-            {!sessions.length && <option value="">Chưa có phiên</option>}
-            {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {new Date(s.created_at).toLocaleString('vi-VN')}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          className="button button-secondary"
-          disabled={busy || !canWrite || loading}
-          onClick={async () => {
-            setBusy(true)
-            setError('')
-            try {
-              await newSession()
-            } catch (value) {
-              fail(value)
-            } finally {
-              if (alive.current) setBusy(false)
-            }
-          }}
-        >
-          Phiên mới
-        </button>
-        <button
-          className="text-button"
-          disabled={busy || loading}
-          onClick={() => setRefresh((v) => v + 1)}
-        >
-          Tải lại chat
-        </button>
-      </div>
+            Phiên mới
+          </button>
+          <button
+            className="text-button"
+            disabled={busy || loading}
+            onClick={() => setRefresh((v) => v + 1)}
+          >
+            Tải lại chat
+          </button>
+        </div>
+      </details>
       {loading && <p role="status">Đang tải lịch sử chat…</p>}
       {error && (
         <p className="notice notice-error" role="alert">
@@ -232,7 +234,6 @@ export default function ChatPanel({
         </p>
       )}
       <div ref={historyBox} className="chat-history" aria-label="Tin nhắn trợ giảng" tabIndex={0} aria-live="polite">
-        {!loading && !turns.length && <p className="muted">Chưa có câu hỏi. Bạn có thể mở bài học rồi hỏi “Giải thích bài này”.</p>}
         {turns.map((turn) => (
           <article className="chat-turn" key={turn.id}>
             <p>
@@ -268,6 +269,23 @@ export default function ChatPanel({
         ))}
         {busy && submitted && <article className="chat-turn"><p><strong>Bạn:</strong> {submitted}</p><p role="status">Trợ giảng đang tìm nguồn và trả lời…</p></article>}
       </div>
+      {canWrite && (reading || topicTitle) && (
+        <details className="chat-sessions">
+          <summary>Thao tác nhanh</summary>
+          <div className="rag-actions">
+            {(reading ? [
+              'Giải thích nội dung trang này', 'Tóm tắt trang này', 'Tóm tắt bài giảng này',
+            ] : [
+              'Giải thích nội dung bài học', 'Tóm tắt chủ đề này',
+            ]).concat('Cho mình một câu hỏi ôn tập').map((prompt) => (
+              <button key={prompt} type="button" className="button button-secondary"
+                disabled={busy || loading} onClick={() => void send(prompt)}>
+                {prompt}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -276,10 +294,11 @@ export default function ChatPanel({
       >
         <fieldset disabled={busy || !canWrite || loading}>
           <label>
-            Câu hỏi cho trợ giảng · tối đa 2000 ký tự
+            <span className="sr-only">Câu hỏi cho trợ giảng</span>
             <textarea
               ref={input}
               aria-label="Câu hỏi cho trợ giảng · tối đa 2000 ký tự"
+              placeholder="Nhập câu hỏi của bạn…"
               rows={3}
               required
               maxLength={2000}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Topic } from './api'
-import type { LearningActivity, LearningPath, PredictionResult } from './learningTypes'
+import type { Attempt, LearningActivity, LearningPath, PredictionResult } from './learningTypes'
 import ForecastSummary from './ForecastSummary'
 import PaceRadarWidget from './PaceRadarWidget'
+import type { Practice } from './SkillPractice'
 import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
 export const stateLabels: Record<string, string> = {
@@ -19,8 +20,9 @@ const deadlineLabels = {
   submitted_on_time: 'Đã nộp đúng hạn', submitted_late: 'Đã nộp muộn',
 }
 
-export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh, topics, firstMaterial, onTopic, onRead, onAsk, onLibrary, onSwitchRun, onExpired }: {
+export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh, topics, view, history, firstMaterial, onTopic, onRead, onAsk, onLibrary, onSwitchRun, onExpired }: {
   run: CourseRun; csrfToken: string; refresh: number; activityRefresh: number; topics: Topic[];
+  view: 'progress' | 'roadmap'; history: Attempt[];
   onTopic: (id: string, quizVersionId?: string) => void;
   onRead: (material: { document_version_id: string; title: string; page_start: number }, topicId?: string) => void;
   onAsk: (topicId: string, skill?: { id: string; title: string; material: { document_version_id: string; page_start: number } }) => void;
@@ -29,6 +31,18 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   onSwitchRun: (target: NonNullable<LearningActivity['linked_run']>) => void;
   onExpired: () => void;
 }) {
+  const [practiceResults, setPracticeResults] = useState<{
+    runId: string; skillId: string; title: string; result: Practice
+  }[]>([])
+  const classResults = practiceResults.filter(entry => entry.runId === run.id)
+  const completedSkills = new Set(classResults.map(entry => entry.skillId))
+  function recordPracticeResult(skillId: string, title: string, result: Practice) {
+    setPracticeResults(current => [
+      ...current.filter(entry => entry.runId !== run.id || entry.skillId !== skillId),
+      { runId: run.id, skillId, title, result },
+    ])
+    setReload(value => value + 1)
+  }
   const [path, setPath] = useState<LearningPath | null>(null)
   const [activity, setActivity] = useState<LearningActivity | null>(null)
   const [activityError, setActivityError] = useState('')
@@ -163,28 +177,57 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   } : {
     title: 'Xem tài liệu học phần', reason: 'Xem tài liệu đã công bố để chọn nội dung học tiếp.', action: onLibrary,
   })
-  return <section className="guidance-panel" aria-labelledby="guidance-title">
-    <div className="section-heading">
-      <div><span className="eyebrow">LỘ TRÌNH CỦA BẠN</span><h2 id="guidance-title">{synthetic ? 'Tình hình học tập hiện tại' : 'Việc nên làm tiếp'}</h2></div>
-      <button className="button button-secondary" disabled={loading || computing}
-        onClick={() => synthetic ? setReload(value => value + 1) : void compute()}>
-        {synthetic ? 'Cập nhật lộ trình' : computing ? 'Đang cập nhật đánh giá…' : 'Cập nhật đánh giá'}
-      </button>
-    </div>
-    {!synthetic && <>
-      {activity && !loading && !pathError && <div className="notice">
-        <p>{nextAction.reason}</p>
-        <button className="button button-primary" onClick={nextAction.action}>{nextAction.title}</button>
-      </div>}
-      <h3>Tình hình học tập hiện tại</h3>
-    </>}
+  const roadmap = view === 'roadmap'
+  const states = !loading && !pathError ? path?.topic_states : undefined
+  const scores = states?.flatMap(item => item.score_percent === null ? [] : [item.score_percent]) ?? []
+  const graded = history.filter(attempt => attempt.status === 'completed')
+  const percent = states && assessed ? 100 * mastered / assessed : null
+  const formatScore = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })
+  return <section className="learning-insights" aria-labelledby="guidance-title">
+    <header className="section-heading">
+      <div>
+        <h2 id="guidance-title">{roadmap ? 'Lộ trình học tập' : 'Tiến độ học tập'}</h2>
+        <p className="muted">{roadmap ? 'Theo dõi các chủ đề và tiếp tục học theo lộ trình.' : 'Theo dõi quá trình học và kết quả của bạn.'}</p>
+      </div>
+      {roadmap && <button className="button button-secondary" disabled={loading}
+        onClick={() => setReload(value => value + 1)}>Cập nhật lộ trình</button>}
+    </header>
     {synthetic && <p className="notice"><strong>Dữ liệu mô phỏng</strong> · Lớp {run.code} · chỉ xem và thử dự báo.</p>}
     {activityError && <p role="alert" className="notice notice-error">{activityError}</p>}
     {loading && <p role="status">Đang cập nhật lộ trình…</p>}
     {pathError && <p role="alert" className="notice notice-error">{pathError}</p>}
     {!activity && !activityError && <p role="status">Đang tải thống kê học tập…</p>}
-    {activity && <>
+    {states && <section className="insight-card insight-overview" aria-label="Tổng quan học tập">
+      <div className="insight-completion">
+        {percent !== null && <div className="insight-ring" style={{ background: `conic-gradient(var(--primary) ${percent}%, #e8e9f5 0)` }}>
+          <strong>{formatScore(percent)}%</strong>
+        </div>}
+        <div><h3>Tỷ lệ đạt trong các chủ đề đã đánh giá</h3><p>{assessed ? `${mastered} / ${assessed} chủ đề` : 'Chưa có chủ đề được đánh giá'}</p></div>
+      </div>
+      <dl className="insight-kpis">
+        <div><dt>{roadmap ? 'Tổng số chủ đề' : 'Chủ đề đã đạt'}</dt><dd>{roadmap ? states.length : mastered}</dd></div>
+        <div><dt>Cần ôn</dt><dd>{weak}</dd></div>
+        <div><dt>Chưa đánh giá</dt><dd>{unassessed}</dd></div>
+        {!!path?.unavailable_topics.length && <div><dt>Chưa có quiz</dt><dd>{path.unavailable_topics.length}</dd></div>}
+        {!roadmap && !synthetic && <div><dt>Lượt quiz đã nộp</dt><dd>{graded.length}</dd></div>}
+        {!roadmap && scores.length > 0 && <div><dt>Điểm quiz trung bình hiện hành</dt><dd>{formatScore(scores.reduce((sum, value) => sum + value, 0) / scores.length)}%</dd></div>}
+      </dl>
+    </section>}
+    {!roadmap && states && <section className="insight-card" aria-labelledby="topic-scores">
+      <h3 id="topic-scores">Kết quả quiz theo chủ đề</h3>
+      {scores.length ? <ul className="insight-scores">
+        {states.filter(item => item.score_percent !== null).map(item => <li key={item.topic_id}>
+          <span>{item.title}</span>
+          <progress max={100} value={item.score_percent!} aria-label={item.title} />
+          <strong>{formatScore(item.score_percent!)}%</strong>
+        </li>)}
+      </ul> : <p className="muted">Chưa có điểm quiz hiện hành.</p>}
+    </section>}
+    {!roadmap && activity && <section className="insight-card">
+      <h3>Hoạt động học tập</h3>
       {(!activity.started || synthetic) && <p>Lớp {activity.started ? 'bắt đầu' : 'chưa bắt đầu. Ngày bắt đầu'} {dateTime(activity.starts_at)} ({activity.timezone}).</p>}
+      <details className="progress-details" open={synthetic || undefined}>
+      <summary>Chi tiết hoạt động</summary>
       <dl className="guidance-stats">
         <div><dt>Ngày có xem trang · {synthetic ? 'từ đầu lớp' : '7 ngày'}</dt><dd>{synthetic ? activity.active_days : activity.active_days_7}</dd></div>
         <div><dt>Lượt xem trang hợp lệ · {synthetic ? 'từ đầu lớp' : '7 ngày'}</dt><dd>{synthetic ? activity.page_views : activity.page_views_7}</dd></div>
@@ -199,46 +242,79 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
           </>}
         </>}
       </dl>
+      </details>
       {!synthetic && <>
         {activity.last_activity_at
-          ? <p>Lần xem trang gần nhất {dateTime(activity.last_activity_at)} ({run.timezone}).</p>
+          ? <p>Học gần nhất: {dateTime(activity.last_activity_at)}</p>
           : activity.started && <p>{assessed ? 'Chưa ghi nhận lượt xem trang.' : 'Chưa bắt đầu học trên StudyHub.'}</p>}
-        {lastRead && nextAction.title !== 'Tiếp tục đọc' && <button className="text-button"
-          onClick={() => onRead({ ...lastRead, page_start: lastRead.page })}>Đọc tiếp {lastRead.title} · trang {lastRead.page}</button>}
+        {!!activity.schedule.length && <>
         <h4>Lịch quiz của lớp</h4>
-        {activity.schedule.length ? <ul className="path-steps">{activity.schedule.map(item => <li key={item.quiz_version_id}>
+        <ul className="path-steps">{activity.schedule.map(item => <li key={item.quiz_version_id}>
           <strong>{item.topic_code} · {item.title} · v{item.version}</strong>
           <p>Hạn {dateTime(item.due_at)} ({run.timezone}) · {deadlineLabels[item.status]}
             {item.graded && ' · Đã chấm'}{!item.current && item.status !== 'archived' && ' · Phiên bản cũ'}</p>
           {item.current && !item.submitted_at && <button className="text-button" onClick={() => onTopic(item.topic_id)}>Mở quiz {item.topic_code}</button>}
-        </li>)}</ul> : <p className="muted">Lớp chưa có quiz được đặt hạn nộp.</p>}
+        </li>)}</ul></>}
       </>}
-    </>}
-    {!loading && !pathError && path && <p className="muted">{assessed ? 'Kết quả dùng bài làm mới nhất của phiên bản quiz hiện hành.' : 'Chưa có kết quả để đánh giá theo quiz hiện hành.'}</p>}
-    {!loading && !pathError && path && <AdaptiveSkills path={path} readOnly={synthetic || run.status !== 'active'}
-      onRead={onRead} onQuiz={onTopic} onAsk={onAsk} runId={run.id} csrfToken={csrfToken} onDone={() => setReload(v => v + 1)} onExpired={onExpired} />}
-    <details open={synthetic || undefined}><summary>Bước học tiếp theo theo từng chủ đề</summary>
-    <p className="muted">Ưu tiên chủ đề cần ôn và kiến thức tiên quyết. Chủ đề chưa làm quiz được ghi là chưa đánh giá.</p>
-    {!loading && !pathError && path && <>
-      <p className="muted">Phiên bản lộ trình {path.revision} · {new Date(path.generated_at).toLocaleString('vi-VN')}</p>
-      {warnings && <p className="notice">Chủ đề tiên quyết {warnings} chưa có quiz; bạn vẫn có thể học và làm bài tiếp.</p>}
-      <div className="path-states">{path.topic_states.map(item => <span key={item.topic_id} className={`path-state path-${item.state}`}>
-        {item.topic_code} · {stateLabels[item.state]}{item.score_percent !== null && ` ${item.score_percent.toFixed(1)}%`}
-      </span>)}</div>
-      {path.steps.length ? <ol className="path-steps">{path.steps.map(step => <li key={step.topic_id}>
-        <h3>{step.topic_code} · {step.title}</h3>
-        <p>{reasons[step.reason] || step.reason}</p>
-        {step.materials.map(material => <button className="text-button" key={`${material.document_version_id}:${material.page_start}`} onClick={() => onRead(material)}>
-          Đọc {material.document_code} · trang {material.page_start}–{material.page_end}
-        </button>)}
-        {!synthetic && step.quiz_version_id && <button className="button button-secondary" onClick={() => onTopic(step.topic_id, step.quiz_version_id!)}>Mở quiz {step.topic_code}</button>}
-      </li>)}</ol> : <p className="notice">{!path.topic_states.length ? 'Học phần chưa có chủ đề.' : path.unavailable_topics.length ? 'Các quiz đã có đều đạt hoặc chưa có quiz để đánh giá thêm; hãy đọc tài liệu và chờ giảng viên công bố.' : 'Bạn đã đạt tất cả quiz hiện tại.'}</p>}
-      {!!path.unavailable_topics.length && <p className="muted">Chưa có quiz: {path.unavailable_topics.map(item => item.topic_code).join(', ')}.</p>}
-    </>}
-    </details>
-    <div className="risk-panel">
-      <h3>Dự báo để bạn theo dõi việc học</h3>
-      <p className="muted">Dự báo đang được thử nghiệm. Kết quả chỉ để tham khảo khi học và không ảnh hưởng đến điểm quiz hay kết quả học phần.</p>
+    </section>}
+    <div hidden={!roadmap} className="insight-roadmap">
+    {roadmap && activity && states && !synthetic && <section className="insight-card">
+      <h3>Việc nên làm tiếp</h3>
+      <p>{nextAction.reason}</p>
+      <button className="button button-primary" onClick={nextAction.action}>{nextAction.title}</button>
+    </section>}
+    {classResults.map(({ skillId, title, result }) => <section key={result.id} className="skill-practice"
+      aria-labelledby={`practice-result-${skillId}`}>
+      <h3 id={`practice-result-${skillId}`}>Kết quả luyện tập · {title}</h3>
+      <p role="status">Đúng {result.correct_count}/{result.items.length} câu.</p>
+      <ol>{result.items.map(item => <li key={item.id}>
+        <strong>{item.stem}</strong> · {item.correct ? 'Đúng' : 'Cần ôn thêm'}
+        {item.explanation && <p>{item.explanation}</p>}
+      </li>)}</ol>
+    </section>)}
+    {path && <div hidden={loading || !!pathError}>
+      <AdaptiveSkills path={path} readOnly={synthetic || run.status !== 'active'}
+        onRead={onRead} onQuiz={onTopic} onAsk={onAsk} runId={run.id} csrfToken={csrfToken}
+        completedSkills={completedSkills} onDone={recordPracticeResult} onExpired={onExpired} />
+    </div>}
+    {roadmap && states && <section aria-labelledby="roadmap-topics">
+      <h3 id="roadmap-topics">Lộ trình theo chủ đề</h3>
+      {warnings && <p className="notice">Chủ đề tiên quyết {warnings} chưa có quiz.</p>}
+      {!topics.length && <p className="muted">Học phần chưa có chủ đề.</p>}
+      <ol className="insight-timeline">
+        {[...topics].sort((a, b) => a.order_index - b.order_index).map(topic => {
+          const state = states.find(item => item.topic_id === topic.id)
+          const step = path?.steps.find(item => item.topic_id === topic.id)
+          const resume = lastRead && topic.materials.some(material =>
+            material.document_version_id === lastRead.document_version_id &&
+            material.page_start <= lastRead.page && material.page_end >= lastRead.page) ? lastRead : null
+          return <li key={topic.id} className={`insight-topic ${state?.state ?? ''}`}>
+            <details>
+              <summary>
+                <strong>{topic.code} · {topic.title}</strong>
+                <span className={`path-state path-${state?.state ?? 'unknown'}`}>{stateLabels[state?.state ?? ''] ?? 'Chưa có dữ liệu'}</span>
+                {state?.score_percent != null && <span>Quiz {formatScore(state.score_percent)}%</span>}
+              </summary>
+              {step && <p>{reasons[step.reason] || 'Xem tài liệu và quiz của chủ đề.'}</p>}
+              {!topic.materials.length && <p className="muted">Chưa có tài liệu gắn với chủ đề.</p>}
+              <div className="guidance-actions">
+                {resume && <button className="button button-primary"
+                  onClick={() => onRead({ ...resume, page_start: resume.page }, topic.id)}>Tiếp tục học · trang {resume.page}</button>}
+                {topic.materials.map(material => <button className="button button-secondary"
+                  key={`${material.document_version_id}:${material.page_start}:${material.order_index}`}
+                  onClick={() => onRead(material, topic.id)}>Đọc {material.title} · trang {material.page_start}–{material.page_end}</button>)}
+                {!synthetic && state?.quiz_version_id && <button className="button button-secondary"
+                  onClick={() => onTopic(topic.id, state.quiz_version_id!)}>Mở quiz {topic.code}</button>}
+              </div>
+            </details>
+          </li>
+        })}
+      </ol>
+    </section>}
+    </div>
+    {!roadmap && <section className="insight-card risk-panel">
+      <h3>Dự báo học tập</h3>
+      <p className="muted">Dự báo thử nghiệm, chỉ để tham khảo và không ảnh hưởng đến điểm.</p>
       {predictionLoading && <p role="status">Đang tải trạng thái dự báo…</p>}
       {predictionError && <p className="notice notice-error" role="alert">{predictionError}</p>}
       {synthetic && prediction?.status === 'not_ready' && <>
@@ -247,7 +323,7 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
         {prediction.cutoff_end_at && <p>Có thể tính sớm nhất từ {dateTime(prediction.cutoff_end_at)} ({run.timezone}).</p>}
       </>}
       {!synthetic && prediction?.status === 'not_ready' && <p>Chưa hoàn tất ngày học đầu tiên. Bạn vẫn có thể cập nhật tình hình học tập.</p>}
-      {!synthetic && prediction?.cutoff_end_at && <p>Dự báo dùng hoạt động trước {dateTime(prediction.cutoff_end_at)} (giờ của lớp).</p>}
+
       {prediction?.status === 'outside_range' && <p>Hiện chưa có dự báo cho giai đoạn này của lớp. Bạn vẫn có thể xem tiến độ và gợi ý học tiếp.</p>}
       {prediction?.status === 'not_computed' && <p>{synthetic ? 'Bấm Tính dự báo để xem kết quả của lớp mô phỏng.' : 'Chưa có dự báo mới. Bấm Cập nhật đánh giá để xem.'}</p>}
       {prediction?.status === 'model_unavailable' && <p>Chưa thể tính dự báo lúc này. Bạn có thể thử lại sau.</p>}
@@ -255,13 +331,21 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
       {synthetic && activity && <p className="muted">Dự báo dùng hoạt động mô phỏng trước {dateTime(activity.cutoff_end_at)} (giờ của lớp).</p>}
       {prediction && <PaceRadarWidget prediction={prediction} onRead={onLibrary} />}
       {prediction && !prediction.pace_status && <ForecastSummary prediction={prediction} synthetic={synthetic} />}
-      {prediction?.status === 'ok' && prediction.computed_at && <p className="muted">Cập nhật lúc {dateTime(prediction.computed_at)} (giờ của lớp).</p>}
+      {prediction?.status === 'ok' && (prediction.computed_at || (!synthetic && prediction.cutoff_end_at)) && (
+        <details className="progress-details">
+          <summary>Thông tin dự báo</summary>
+          {!synthetic && prediction.cutoff_end_at && <p>Dữ liệu đến {dateTime(prediction.cutoff_end_at)} (giờ của lớp).</p>}
+          {prediction.computed_at && <p>Cập nhật lúc {dateTime(prediction.computed_at)} (giờ của lớp).</p>}
+        </details>
+      )}
       <div className="guidance-actions">
+        {!synthetic && <button className="button button-secondary" disabled={loading || computing}
+          onClick={() => void compute()}>{computing ? 'Đang cập nhật đánh giá…' : 'Cập nhật đánh giá'}</button>}
         {synthetic && !predictionLoading && prediction && prediction.status !== 'not_ready' && <button className="button button-secondary" disabled={computing} onClick={() => void compute()}>{computing ? 'Đang tính dự báo…' : 'Tính dự báo'}</button>}
         {activity?.linked_run && <button className="button button-secondary" onClick={() => onSwitchRun(activity.linked_run!)}>
           {synthetic ? 'Quay lại lớp thật' : 'Xem bản demo dự báo'} · {activity.linked_run.code}
         </button>}
       </div>
-    </div>
+    </section>}
   </section>
 }

@@ -42,7 +42,6 @@ export function TeacherOverview({
   }
   return (
     <>
-      <span className="eyebrow">KHÔNG GIAN GIẢNG VIÊN</span>
       <div className="section-heading">
         <h1>{titles[section]}</h1>
         <Link className="button button-primary" to="/teaching/new-course">
@@ -53,10 +52,10 @@ export function TeacherOverview({
         {data && (
           <>
             {section === 'overview' && (
-              <section className="site-feature-grid site-stats">
+              <section className="site-feature-grid site-stats site-teaching-metrics">
                 <div>
                   <strong>{data.courses.length}</strong>
-                  <p>Học phần thuộc quyền quản lý</p>
+                  <p>Học phần quản lý</p>
                 </div>
                 <div>
                   <strong>{data.runs.filter((r) => r.status === 'active').length}</strong>
@@ -69,11 +68,12 @@ export function TeacherOverview({
                 </div>
               </section>
             )}
+            <div className={section === 'overview' ? 'academic-teacher-grid' : 'academic-teacher-list'}>
             {['overview', 'courses'].includes(section) && (
               <section>
                 <h2>Học phần của bạn</h2>
                 {data.courses.length ? (
-                  <div className="site-card-grid">
+                  <div className="academic-managed-courses">
                     {data.courses.map((course) => (
                       <article key={course.id} className="site-panel">
                         <span className="eyebrow">{course.code}</span>
@@ -112,7 +112,7 @@ export function TeacherOverview({
                   data.runs
                     .filter((run) => section !== 'requests' || run.pending_requests > 0)
                     .map((run) => (
-                      <article className="site-panel" key={run.id}>
+                      <article className="site-panel academic-run-row" key={run.id}>
                         <div className="section-heading">
                           <div>
                             <h3>{run.code}</h3>
@@ -153,6 +153,7 @@ export function TeacherOverview({
                 )}
               </section>
             )}
+            </div>
           </>
         )}
       </State>

@@ -6,7 +6,7 @@ export default function PaceRadarWidget({ prediction, onRead }: { prediction: Pr
   return <section aria-label="Nhịp học tham khảo" className={`pace-radar pace-${prediction.pace_status}`}>
     <h4>{labels[prediction.pace_status]}</h4>
     <p>Điểm nhịp học tham khảo: <strong>{(prediction.predicted_score * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}/100</strong>.</p>
-    <p>Đây là điểm đảo chiều từ cảnh báo thử nghiệm, chưa được hiệu chỉnh trên sinh viên StudyHub. Điểm này không đánh giá mức hiểu bài hoặc bảo đảm đạt học phần.</p>
+    <p>Mô hình tham chiếu nhịp độ học tập (tham khảo thử nghiệm).</p>
     <details><summary>Tại sao?</summary>
       <p>Các yếu tố dưới đây góp phần tăng hoặc giảm điểm so với mức tham chiếu của mô hình, tính bằng điểm trên thang 100. Đây là mối liên hệ của mô hình, không chứng minh nguyên nhân.</p>
       {prediction.shap_explanation?.length ? <ul>{prediction.shap_explanation.map(item => <li key={item.feature}>

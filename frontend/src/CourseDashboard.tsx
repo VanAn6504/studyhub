@@ -266,16 +266,17 @@ export default function CourseDashboard({
     : [
         ['overview', 'Tổng quan học phần'],
         ['topics', 'Nội dung học phần'],
-        ['materials', 'Giáo trình và tài liệu bổ sung'],
-        ['progress', 'Lộ trình & tiến độ'],
+        ['materials', 'Giáo trình'],
+        ['progress', 'Tiến độ học tập'],
+        ['roadmap', 'Lộ trình học tập'],
         ['results', 'Kết quả'],
       ]
   const inCourse = route.view !== 'home' && route.view !== 'new-course'
   const active =
     route.view === 'pdf' && ['materials', 'document'].includes(route.returnView || '')
       ? 'materials'
-      : route.view === 'pdf' && route.returnView === 'progress'
-        ? 'progress'
+      : route.view === 'pdf' && (route.returnView === 'progress' || route.returnView === 'roadmap')
+        ? route.returnView
         : ['topic', 'quiz', 'quiz-editor', 'topic-editor', 'pdf'].includes(route.view)
           ? 'topics'
           : ['upload', 'document'].includes(route.view)

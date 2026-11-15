@@ -162,10 +162,10 @@ export function CourseCard({ course }: { course: PublicCourse }) {
         <h2>
           <Link to={'/courses/' + course.slug}>{course.title}</Link>
         </h2>
-        <p>{course.summary}</p>
+        {course.summary && <p className="catalog-card-summary">{course.summary}</p>}
         <p className="site-muted">Giảng viên: {course.instructor_name}</p>
         <span className="site-muted">
-          {available ? 'Có lớp đang nhận đăng ký' : 'Xem thông tin lớp'}
+          {available ? 'Có lớp đang nhận đăng ký' : 'Chưa nhận đăng ký'}
         </span>
         <Link className="button button-secondary" to={'/courses/' + course.slug}>
           Xem chi tiết

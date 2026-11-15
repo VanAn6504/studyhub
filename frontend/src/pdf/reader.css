@@ -6,9 +6,9 @@
   height: min(78dvh, 1000px);
   padding: 0;
   margin: 0;
-  border: 1px solid #d4dfd7;
-  border-radius: 10px;
-  background: #eef2ef;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f1f5f9;
   overflow: hidden;
 }
 .reader-v2 .pdf-document-heading {
@@ -32,7 +32,7 @@
   align-items: center;
   padding: 8px;
   background: #fff;
-  border-block: 1px solid #dce5dc;
+  border-block: 1px solid #e2e8f0;
   flex: none;
   margin: 0;
 }
@@ -54,17 +54,17 @@
   width: 55px;
   padding: 7px;
   min-height: 40px;
-  border: 1px solid #bdcdc3;
+  border: 1px solid #cbd5e1;
   border-radius: 7px;
   font: inherit;
 }
 .reader-v2 select {
   max-width: 100%;
   padding: 7px;
-  border: 1px solid #bdcdc3;
+  border: 1px solid #cbd5e1;
   border-radius: 7px;
   background: white;
-  color: #20342e;
+  color: #0f172a;
   min-height: 40px;
   font: inherit;
   font-size: 13px;
@@ -84,6 +84,24 @@
   overflow-anchor: none;
   scrollbar-gutter: stable;
   outline-offset: -3px;
+}
+
+@media (min-width: 1025px) {
+  .reader-v2 .pdf-document-heading {
+    padding: 6px 12px;
+  }
+  .reader-v2 .pdf-toolbar {
+    padding: 5px 8px;
+    column-gap: 6px;
+    row-gap: 4px;
+  }
+  .reader-v2 .pdf-toolbar :is(.button, input, select) {
+    min-height: 34px;
+    padding-block: 4px;
+  }
+  .reader-v2.pdf-viewer {
+    background: #e9edf3;
+  }
 }
 .reader-v2 .pdf-track {
   position: relative;
@@ -151,7 +169,7 @@
   max-height: 240px;
   overflow: auto;
   margin: 0;
-  color: #20342e;
+  color: #0f172a;
 }
 .reader-v2 .pdf-outline {
   width: 220px;
@@ -207,7 +225,7 @@
   width: 100%;
   padding: 7px;
   font: inherit;
-  border: 1px solid #bdcdc3;
+  border: 1px solid #cbd5e1;
   border-radius: 7px;
 }
 .reader-v2 .pdf-search-results {
@@ -323,3 +341,31 @@
     height: 100dvh;
   }
 }
+
+.pdf-display-options {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pdf-display-options > summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 10px;
+  background: white;
+}
+.pdf-display-options[open] { flex-basis: 100%; }
+.pdf-display-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.reader-v2 .pdf-toolbar { background: var(--surface); border-color: var(--line); }
+.reader-v2 .pdf-toolbar .pdf-display-options { box-shadow: none; }
+.reader-v2 .pdf-toolbar .pdf-display-options:not([open]) { padding: 0; }
+.reader-v2 .pdf-toolbar .pdf-display-options > summary { min-height: 40px; color: var(--ink); }

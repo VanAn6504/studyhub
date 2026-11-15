@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceRoute } from '../workspaceNavigation'
 
 export function useNarrowReader() {
-  const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 1000px)').matches)
+  const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 1024px)').matches)
   useEffect(() => {
-    const media = matchMedia('(max-width: 1000px)'),
+    const media = matchMedia('(max-width: 1024px)'),
       update = () => setNarrow(media.matches)
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)

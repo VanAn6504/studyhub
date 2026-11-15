@@ -52,6 +52,7 @@ export type Attempt = {
   passed_for_attempt_version?: boolean
   counts_for_current_mastery?: boolean
   started_at: string
+  completed_at?: string
   graded_at?: string
 }
 export type LearningEventInput = {

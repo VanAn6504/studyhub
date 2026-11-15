@@ -1,4 +1,4 @@
-import SkillPractice from './SkillPractice'
+import SkillPractice, { type Practice } from './SkillPractice'
 import type { LearningPath } from './learningTypes'
 
 export const skillStateLabels = {
@@ -9,8 +9,8 @@ export const skillReasons: Record<string, string> = {
   skill_needs_review: 'Các câu trả lời gần nhất cho thấy kỹ năng này cần được ôn thêm.',
   skill_insufficient: 'Làm thêm những câu hỏi được gắn với kỹ năng để có đủ cơ sở đánh giá.',
 }
-export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk, runId, csrfToken, onDone, onExpired }: {
-  runId: string; csrfToken: string; onDone: () => void; onExpired: () => void
+export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk, runId, csrfToken, completedSkills, onDone, onExpired }: {
+  runId: string; csrfToken: string; completedSkills: ReadonlySet<string>; onDone: (skillId: string, title: string, result: Practice) => void; onExpired: () => void
   path: LearningPath; readOnly: boolean
   onRead: (material: { document_version_id: string; title: string; page_start: number }, topicId?: string) => void
   onQuiz: (topicId: string, quizVersionId?: string) => void
@@ -41,7 +41,7 @@ export default function AdaptiveSkills({ path, readOnly, onRead, onQuiz, onAsk, 
             Ôn {material.document_code} · trang {material.page_start}–{material.page_end}
           </button>)}
           {!step.materials.length && <p>Chưa có tài liệu ôn tập được công bố cho kỹ năng này.</p>}
-          {!readOnly && <SkillPractice runId={runId} skillId={skill.skill_id} csrfToken={csrfToken} onDone={onDone} onExpired={onExpired} />}
+          {!readOnly && !completedSkills.has(skill.skill_id) && <SkillPractice runId={runId} skillId={skill.skill_id} csrfToken={csrfToken} onDone={result => onDone(skill.skill_id, skill.title, result)} onExpired={onExpired} />}
           {!readOnly && step.quiz_version_id
             ? <button className="button button-secondary" onClick={() => onQuiz(step.topic_id, step.quiz_version_id!)}>Luyện kỹ năng {skill.code}</button>
             : !readOnly && <p>Chưa có quiz đang công bố với câu hỏi của kỹ năng này.</p>}
