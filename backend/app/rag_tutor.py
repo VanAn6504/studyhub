@@ -24,9 +24,27 @@ def quiz_answer_request(question):
             and any(word in value for word in ('quiz', 'kiem tra', 'chua nop', 'bai thi')))
 
 
+def evidence_scope(value):
+    if value in {'giai thich noi dung trang nay', 'giai thich trang nay',
+                 'tom tat trang nay', 'tom tat noi dung trang nay'}:
+        return 'page'
+    if value in {'tom tat bai giang nay', 'tom tat tai lieu nay'}:
+        return 'document'
+    if value in {'tom tat chu de nay', 'tom tat chu de dang hoc',
+                 'giai thich noi dung bai hoc'}:
+        return 'topic'
+    if value in {'tom tat nhung y chinh', 'cho minh mot cau hoi on tap',
+                 'tao cau hoi on tap'}:
+        return 'current'
+    return None
+
+
+def question_words(question):
+    return ' '.join(re.sub(r'[^a-z0-9 ]', ' ', normalize(question)).split())
+
+
 def intent(question):
-    value = re.sub(r'[^a-z0-9 ]', ' ', normalize(question))
-    value = ' '.join(value.split())
+    value = question_words(question)
     generic = {
         'giai thich bai nay', 'giai thich phan nay', 'giai thich trang nay',
         'tom tat chu de dang hoc', 'tom tat chu de nay', 'tom tat bai nay',
@@ -37,9 +55,10 @@ def intent(question):
                              re.match(r'^(?:vay|con|the|y do|phan tren|noi tren|nhu vay)(?: |$)', value))
     task = ('exercise' if 'bai tap' in value or 'huong dan giai' in value else
             'summary' if 'tom tat' in value else
+            'review' if 'cau hoi on tap' in value else
             'example' if 'vi du' in value else
             'comparison' if 'khac nhau' in value or 'so sanh' in value else 'explanation')
-    return value in generic or followup, followup, task
+    return bool(evidence_scope(value)) or value in generic or followup, followup, task
 
 
 def requested_context(body):
@@ -140,10 +159,19 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
     course = db.get(Course, course_id)
     prompt = {'task': task, 'course': course.title if course else None, 'topic': topic.title if topic else None,
               'reading': {k: reading[k] for k in ('title', 'version', 'pdf_page') if k in reading}}
+    selection = evidence_scope(question_words(body.message))
+    if selection == 'current':
+        selection = 'page' if reading else 'topic'
+    if selection:
+        prompt['evidence_scope'] = selection
     if scope:
         prompt['skill_scope'] = dict(skill_id=str(body.skill_id), document_version_id=str(scope.document_version_id), page_start=scope.page_start, page_end=scope.page_end)
     plan = TutorPlan(snapshot, prompt, topic_id, reading, history, contextual=contextual)
-    if contextual:
+    if selection in {'page', 'document'} and not reading:
+        plan.clarification = 'Hãy mở tài liệu và đến trang bạn muốn hỏi.'
+    elif selection == 'topic' and not topic:
+        plan.clarification = 'Hãy mở chủ đề bạn muốn hỏi.'
+    elif contextual:
         if followup and not (any(t.status == 'answered' for t in history) or reading) and (task != 'example' or not topic):
             plan.clarification = 'Bạn muốn tôi giải thích thêm ý nào? Hãy nêu ý đó hoặc hỏi một câu cụ thể về trang PDF đang đọc.'
         elif task == 'exercise' and not reading and not history:
@@ -160,6 +188,29 @@ def select_sources(settings, question, source_factory, plan):
         return retrieve_hybrid(settings, question, source_factory(), plan.topic_id)
     # An explicit current page / a follow-up refers to known authorized evidence.
     # Direct lookup is not a relaxed cosine threshold or a wider source scope.
+    selection = plan.prompt.get('evidence_scope')
+    if selection == 'page':
+        return nsmallest(4, (s for s in source_factory()
+                            if s['document_version_id'] == plan.reading['document_version_id']
+                            and s['pdf_page'] == plan.reading['pdf_page']),
+                         key=lambda s: (s['chunk_index'], s['id']))
+    if selection in {'document', 'topic'}:
+        first_by_page = {}
+        for source in source_factory():
+            if selection == 'document':
+                eligible = source['document_version_id'] == plan.reading['document_version_id']
+            else:
+                eligible = str(plan.topic_id) in source.get('topic_ids', [])
+            if not eligible:
+                continue
+            key = (source['document_version_id'], source['pdf_page'])
+            previous = first_by_page.get(key)
+            if previous is None or (source['chunk_index'], source['id']) < (previous['chunk_index'], previous['id']):
+                first_by_page[key] = source
+        ordered = [first_by_page[key] for key in sorted(first_by_page)]
+        if len(ordered) <= 4:
+            return ordered
+        return [ordered[i * (len(ordered) - 1) // 3] for i in range(4)]
     allowed = source_factory()
     priority = {}
     if plan.reading:
@@ -194,11 +245,17 @@ def select_sources(settings, question, source_factory, plan):
             break
     # History is conversational data. Only send old answers when all their
     # grounding chunks are in the current four-source budget.
-    selected_ids = {s['id'] for s in selected}
-    plan.prompt['history'] = [
-        {'question': t.question[:500],
-         'answer': t.answer[:1000] if t.answer and all(c['chunk_id'] in selected_ids for c in t.citations) else None}
-        for t in reversed(plan.history)]
+    selected_hashes = {source['id']: source['source_hash'] for source in selected}
+    history = []
+    for turn in reversed(plan.history):
+        grounded = turn.status == 'answered' and turn.citations and all(
+            citation['chunk_id'] in selected_hashes
+            and selected_hashes[citation['chunk_id']] == citation['source_hash']
+            for citation in turn.citations
+        )
+        history.append({'question': turn.question[:500],
+                        'answer': turn.answer[:1000] if grounded and turn.answer else None})
+    plan.prompt['history'] = history
     return selected
 
 

@@ -34,7 +34,7 @@ def test_missing_context_clarifies_without_provider_and_retry_is_cached(client, 
     assert provider['calls'] == []
 
 
-@pytest.mark.parametrize('question', ['Giải thích bài này', 'Tóm tắt chủ đề đang học', 'Cho ví dụ dễ hiểu hơn', 'Hướng dẫn giải bài tập này'])
+@pytest.mark.parametrize('question', ['Giải thích bài này', 'Giải thích nội dung trang này', 'Tóm tắt trang này', 'Cho mình một câu hỏi ôn tập', 'Cho ví dụ dễ hiểu hơn', 'Hướng dẫn giải bài tập này'])
 def test_current_pdf_is_verified_and_anchors_context_inside_four_sources(client, seeded, corpus, provider, question):
     _, run, _, doc, _ = corpus
     h, sid = student_session(client, seeded, run)
@@ -81,13 +81,17 @@ def test_context_pair_page_publication_and_cross_course_are_checked(client, seed
 def test_readable_but_excluded_page_is_missing_source_not_missing_context(client, seeded, corpus, provider):
     _, run, _, doc, _ = corpus
     h, sid = student_session(client, seeded, run)
-    result = ask(client, h, sid, 'Giải thích bài này', document_version_id=doc['versions'][0]['id'], pdf_page=1)
+    result = ask(client, h, sid, 'Giải thích nội dung trang này', document_version_id=doc['versions'][0]['id'], pdf_page=1)
     assert result.status_code == 201 and result.json()['status'] == 'insufficient_sources'
     assert provider['calls'] == []
 
 
 def test_topic_summary_uses_verified_topic_and_missing_exercise_requests_statement(client, seeded, corpus, provider):
-    _, run, topics, _, _ = corpus
+    teacher, run, topics, doc, _ = corpus
+    mapping = {'items': [{'document_version_id': doc['versions'][0]['id'],
+                          'page_start': 3, 'page_end': 3, 'order_index': 1}]}
+    assert client.put(f"{P}/topics/{topics[0]['id']}/materials", headers=teacher,
+                      json=mapping).status_code == 200
     h, sid = student_session(client, seeded, run)
     result = ask(client, h, sid, 'Tóm tắt chủ đề đang học', topic_id=topics[0]['id'])
     assert result.status_code == 201

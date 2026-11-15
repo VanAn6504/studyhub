@@ -54,6 +54,69 @@ def test_evidence_groups_require_correct_version_and_all_supporting_units():
     assert row['eligible_gold_groups'] == 2
 
 
+def test_hybrid_keeps_exact_identifier_below_semantic_gate(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+
+        def encode(self, texts, query=False):
+            return [[1.] + [0.] * 383]
+
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    source = dict(id='exact', text='NovaLatch khóa chốt khi mất điện.',
+                  flags=[], extraction_method='pypdf', pdf_page=3, chunk_index=0,
+                  document_version_id='v2', version=2, embedding_code='fixture',
+                  embedding=[.69, (1 - .69 ** 2) ** .5] + [0.] * 382)
+    selected = rag_retrieval.retrieve_hybrid(None, 'NovaLatch dùng làm gì?', iter([source]))
+    assert selected == [source]
+    assert rag_retrieval.retrieve_hybrid(None, 'mất điện', iter([source])) == []
+    assert rag_retrieval.retrieve_hybrid(None, 'là gì và ở đâu', iter([source])) == []
+    image = {**source, 'flags': ['contains_images']}
+    assert rag_retrieval.retrieve_hybrid(None, 'Mã nguồn NovaLatch', iter([image])) == []
+
+
+def test_hybrid_fusion_deduplicates_chunk_and_has_stable_ties(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+
+        def encode(self, texts, query=False):
+            return [[1.] + [0.] * 383]
+
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    sources = [
+        dict(id=str(i), text='NovaLatch khóa chốt khi mất điện.',
+             flags=[], extraction_method='pypdf', pdf_page=i + 1, chunk_index=0,
+             embedding_code='fixture', embedding=[1.] + [0.] * 383)
+        for i in range(6)
+    ]
+    question = 'NovaLatch khóa chốt thế nào?'
+    first = rag_retrieval.retrieve_hybrid(None, question, iter(sources))
+    second = rag_retrieval.retrieve_hybrid(None, question, iter(reversed(sources)))
+    assert first == second
+    assert len(first) == len({row['id'] for row in first}) == 4
+
+
+def test_hybrid_preserves_top_semantic_sources_when_dual_votes_fill_context(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+
+        def encode(self, texts, query=False):
+            return [[1.] + [0.] * 383]
+
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    def source(name, cosine, text):
+        return dict(id=name, text=text, flags=[], extraction_method='pypdf',
+                    pdf_page=2, chunk_index=0, embedding_code='fixture',
+                    embedding=[cosine, (1 - cosine ** 2) ** .5] + [0.] * 382)
+
+    gold = [source('first', .95, 'Fit transforms only on the training split.'),
+            source('second', .93, 'Apply the fitted transforms to validation and test.')]
+    noise = [source(f'noise-{i}', .82, 'Data preparation validation methods are listed here.')
+             for i in range(5)]
+    selected = rag_retrieval.retrieve_hybrid(None, 'Data preparation validation methods?', iter(gold + noise))
+    assert [row['id'] for row in selected[:2]] == ['first', 'second']
+    assert len(selected) == 4
+
+
 def test_missing_sources_and_negative_queries_do_not_fake_model_metrics():
     missing = evidence_metrics({'gold': [[['DOC', 1, 3]]]}, [], [])
     negative = evidence_metrics({'gold': []}, [], [])

@@ -49,6 +49,22 @@ def source_excerpt(text, quote):
     return match.group()
 
 
+def validated_citations(generated, sources):
+    """Validate literal evidence and attach server metadata from the selected context."""
+    citations = []
+    if generated and generated.status == 'answered':
+        by_id = {s['id']: s for s in sources}
+        for evidence in generated.evidence:
+            source = by_id.get(str(evidence.chunk_id))
+            excerpt = source_excerpt(source['text'], evidence.quote) if source else None
+            if excerpt is None:
+                raise chat_provider.unavailable()
+            citations.append({key: source[key] for key in (
+                'document_version_id', 'document_code', 'title', 'version', 'pdf_page', 'source_hash')} |
+                {'chunk_id': source['id'], 'excerpt': excerpt})
+    return citations
+
+
 def owned_version(db, version_id, context, lock=False):
     version = db.get(DocumentVersion, version_id)
     document = db.get(Document, version.document_id) if version and version.document_id else None
@@ -356,17 +372,7 @@ def send_message(session_id: UUID, body: MessageInput, response: Response,
     db.close()
     try:
         generated = chat_provider.generate(settings, body.message, sources, context=plan.prompt) if sources else None
-        citations = []
-        if generated and generated.status == 'answered':
-            by_id = {s['id']: s for s in sources}
-            for evidence in generated.evidence:
-                source = by_id.get(str(evidence.chunk_id))
-                excerpt = source_excerpt(source['text'], evidence.quote) if source else None
-                if excerpt is None:
-                    raise chat_provider.unavailable()
-                citations.append({key: source[key] for key in (
-                    'document_version_id', 'document_code', 'title', 'version', 'pdf_page', 'source_hash')} |
-                    {'chunk_id': source['id'], 'excerpt': excerpt})
+        citations = validated_citations(generated, sources)
         if generated and generated.status == 'needs_clarification':
             answer, status = generated.answer, 'needs_clarification'
         else:
