@@ -62,14 +62,12 @@ export default function AuthPage({
   return (
     <div className="site-auth academic-auth">
       <section className="academic-auth-intro">
-        <span className="eyebrow">STUDYHUB · KHÔNG GIAN HỌC TẬP</span>
+        <span className="auth-kicker">StudyHub · Không gian học tập</span>
         <h1>
           Học từng chủ đề.
           <br />
           Vững từng bước.
         </h1>
-        <p>Tài khoản giúp bạn tham gia lớp, đọc tài liệu, làm quiz và theo dõi việc học.</p>
-        <p>Đăng nhập không tự gửi yêu cầu ghi danh. Bạn sẽ trở lại lớp đã chọn để xác nhận.</p>
         <Link to="/courses">Khám phá học phần →</Link>
       </section>
       <section className="site-panel academic-auth-form">

@@ -54,7 +54,7 @@ export default function SiteLayout({
       <header className="site-header">
         <Link to="/" className="site-brand">
           <span aria-hidden="true" className="site-brand-mark">
-            SH
+            <span className="site-brand-book"><span /><span /></span>
           </span>
           StudyHub<span className="site-brand-dot">.</span>
         </Link>
