@@ -121,6 +121,8 @@ export type SkillState = {
   correct_count: number
   min_questions: number
   mapped_question_count: number
+  practice_available?: boolean
+  practice_question_count?: number
 }
 export type SkillStep = SkillState & {
   topic_code: string
@@ -170,6 +172,8 @@ export type PredictionResult = {
   cutoff_end_at: string | null
   data_origin: string
   model_code?: string
+  feature_schema_version?: string
+  feature_snapshot?: { active_days?: number }
   computed_at?: string
   threshold?: number
   threshold_exceeded?: boolean

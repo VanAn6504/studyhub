@@ -258,7 +258,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
           return
         }
         const mastered = refreshed && reader.practiceMastered
-        const skill={skill_id:'skill-fixture',topic_id:topic.id,code:'SK1',title:'Kỹ năng kiểm thử',state:mastered ? 'mastered' : 'insufficient_evidence',evidence_count:0,correct_count:0,min_questions:3,mapped_question_count:3}
+        const skill={skill_id:'skill-fixture',topic_id:topic.id,code:'SK1',title:'Kỹ năng kiểm thử',state:mastered ? 'mastered' : 'insufficient_evidence',evidence_count:0,correct_count:0,min_questions:3,mapped_question_count:3,practice_available:reader.practiceAvailable}
         const step={...skill,topic_code:topic.code,reason:'skill_insufficient',prerequisite_skill_ids:[],materials:[material],quiz_version_id:'quiz-fixture'}
         payload.skill_states=[skill];payload.skill_steps=mastered ? [] : [step]
         payload.tiers=[{code:'PREREQUISITES',skills:mastered ? [] : [step]},{code:'WEAK_SKILLS',skills:[]},{code:'ADVANCED',skills:[]}]
@@ -284,6 +284,8 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         window_days: 43, cutoff_end_at: '2026-11-17T17:00:00Z',
         linked_run: reader.switchPracticeRun && path.includes('/run-fixture/') ? secondRun : null,
       }
+    else if (path.endsWith('/prediction-history'))
+      payload = {items: reader.forecastHistory || []}
     else if ((path.endsWith('/engagement-forecast') || path.endsWith('/prediction')) && method === 'GET')
       payload = reader.savedForecast || {
         status: reader.forecast ? 'not_computed' : 'not_ready',
@@ -446,11 +448,27 @@ test('prediction separates uncomputed, unavailable model and unsupported day wit
     await page.getByText('Chưa thể tính dự báo lúc này.', { exact: false }).waitFor()
     assert.equal(await page.locator('.risk-score').count(), 0)
     await compute.click()
-    await page.getByText('Hiện chưa có dự báo cho giai đoạn này của lớp.', { exact: false }).waitFor()
+    await page.getByText('Mô hình hiện chưa hỗ trợ giai đoạn này của lớp.', { exact: false }).waitFor()
     assert.equal(await page.locator('.risk-score').count(), 0)
   } finally {
     await fixture.context.close()
   }
+})
+
+test('prediction history compares only the same model and preserves current assessment outside supported days', async () => {
+  const fixture = await workspace('student', false, {
+    savedForecast: {status:'outside_range',risk_score:null,cutoff_end_at:null,data_origin:'real'},
+    forecastHistory: [
+      {status:'ok',risk_score:.2,model_code:'daily-model',cutoff_end_at:'2026-11-10T17:00:00Z'},
+      {status:'ok',risk_score:.9,model_code:'old-model',cutoff_end_at:'2026-11-09T17:00:00Z'},
+    ],
+  })
+  try {
+    await fixture.page.getByRole('heading', {name:'Tình hình học tập hiện tại',exact:true}).waitFor()
+    await fixture.page.getByText('Lịch sử dự báo', {exact:true}).click()
+    await fixture.page.getByText('Điểm cảnh báo 20/100', {exact:false}).waitFor()
+    assert.equal(await fixture.page.getByText('Điểm cảnh báo 90/100', {exact:false}).count(), 0)
+  } finally { await fixture.context.close() }
 })
 
 test('prediction shows the start date and no score before the class begins', async () => {
@@ -1014,8 +1032,13 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
   assert.equal(await p.locator('.chat-citations blockquote').count(),0)
   assert.match(await p.locator('.chat-citations button').innerText(),/PDF regression fixture · trang 2/)
   assert.equal(await p.locator('.chat-help').evaluate(el=>el.open),false)
+  await input.fill('Nháp xuống dòng')
+  await input.press('Shift+Enter')
+  assert.equal(await input.inputValue(), 'Nháp xuống dòng\n')
+  await input.dispatchEvent('keydown', {key:'Enter', code:'Enter', isComposing:true})
+  assert.equal(reader.chatPosts?.length || 0, 0, 'IME composition never submits')
   await input.fill('Giải thích bài này')
-  await p.getByRole('button',{name:'Gửi câu hỏi',exact:true}).click()
+  await input.press('Enter')
   await p.getByRole('alert').filter({hasText:'Provider fixture'}).waitFor()
   assert.equal(await input.inputValue(),'Giải thích bài này')
   const original=reader.chatPosts[0]
@@ -1025,13 +1048,21 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
   assert.equal(await input.inputValue(),'Giải thích bài này')
   await p.getByRole('button',{name:'Thử gửi lại câu hỏi',exact:true}).click()
   await p.waitForFunction(()=>document.querySelector('textarea')?.value==='')
+  assert.equal(reader.chatPosts.length, 2, 'Enter and retry each submit once')
   assert.equal(reader.chatPosts[1].request_key,original.request_key,'Same context retries keep request key')
   const history=p.getByLabel('Tin nhắn trợ giảng',{exact:true})
   reader.chatTurns.push(...Array.from({length:20},(_,i)=>({...reader.chatTurns[0],id:`history-${i}`,
     question:`Câu hỏi fixture ${i}`,answer:'Giải thích từ nguồn kiểm thử. '.repeat(8)})))
+  await p.getByLabel('Tùy chọn trợ giảng', {exact:true}).click()
+  const historyBeforeMenu = await history.boundingBox()
   await p.getByText('Cuộc trò chuyện', {exact:true}).click()
+  assert.equal(Math.round((await history.boundingBox()).height), Math.round(historyBeforeMenu.height),
+    'Opening options does not shrink conversation')
   await p.getByRole('button',{name:'Tải lại chat',exact:true}).click()
   await p.waitForFunction(()=>document.querySelectorAll('.chat-turn').length>=20)
+  await p.getByLabel('Tùy chọn trợ giảng', {exact:true}).focus()
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('.chat-options').evaluate(el=>el.open), false)
   await history.evaluate(el=>{el.scrollTop=0})
   await history.hover();await p.mouse.wheel(0,1500);await p.waitForTimeout(150)
   assert.ok(await history.evaluate(el=>el.scrollTop>0),'Messages scroll inside the panel')
@@ -1042,11 +1073,16 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
     const panel = await p.getByRole('complementary', {name: 'Trợ giảng học phần'}).boundingBox()
     const viewer = await p.locator('.reader-v2').boundingBox()
     const composer = await input.boundingBox()
+    const conversation = await history.boundingBox()
     assert.ok(panel && viewer && composer, `Reader, tutor and composer visible at ${width}×${height}`)
     assert.ok(viewer.x + viewer.width <= panel.x + 1 && panel.x + panel.width <= width + 1,
       `Split columns fit at ${width}×${height}`)
     assert.ok(composer.y >= panel.y && composer.y + composer.height <= Math.min(height, panel.y + panel.height),
       `Composer fits at ${width}×${height}`)
+    assert.ok(conversation.height >= panel.height * .55,
+      `Conversation has most of the panel at ${width}×${height}`)
+    const send = await p.locator('.chat-send').boundingBox()
+    assert.equal(send.width, send.height, 'Send control is circular')
     await screenshot(p, `tutor-desktop-${width}.png`)
   }
   await p.getByRole('button', {name: 'Trang trước', exact: true}).click()
@@ -1147,18 +1183,28 @@ test('real local textbook uses a bounded canvas window and readable text at PDF 
 })
 
 
+test('skill availability hides unavailable practice and empty enrichment', {timeout:60000}, async () => {
+  const fixture = await workspace('student', false, {skills:true, practiceAvailable:false})
+  try {
+    await fixture.page.getByRole('button', {name:'Lộ trình học tập',exact:true}).click()
+    await fixture.page.getByText('Cần giảng viên công bố quiz có ít nhất 3 câu khác nhau', {exact:false}).waitFor()
+    assert.equal(await fixture.page.getByRole('button', {name:'Quiz ngắn · 3 câu',exact:true}).count(), 0)
+    assert.equal(await fixture.page.getByRole('heading', {name:'Tầng 3: Mở rộng kiến thức',exact:true}).count(), 0)
+  } finally { await fixture.context.close() }
+})
+
 test('pace radar and skill tiers handoff with short practice', {timeout:60000},async()=>{
  const f=await workspace('student',false,{skills:true,savedForecast:{status:'ok',risk_score:.4,predicted_score:.6,pace_status:'MODERATE',data_origin:'real',cutoff_end_at:null,shap_explanation:[{feature:'active_days',impact:'+12.0 điểm',label:'Số ngày có xem tài liệu',is_positive:true}]}})
  const p=f.page
  try {
-  await p.getByRole('heading',{name:'Tốc độ trung bình',exact:true}).waitFor()
+  await p.getByText('Đã có dự báo tham khảo', {exact:false}).waitFor()
   for (const width of [390, 768, 1440]) {
     await p.setViewportSize({width, height: 900})
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await screenshot(p, `progress-${width}.png`)
   }
-  await p.getByText('Tại sao?',{exact:true}).click()
-  await p.getByText('+12.0 điểm',{exact:true}).waitFor()
+  await p.getByText('Điểm cảnh báo tham khảo', {exact:false}).waitFor()
+  await p.getByText('40 trên 100', {exact:true}).waitFor()
   await p.getByRole('button',{name:'Lộ trình học tập',exact:true}).click()
   assert.match(p.url(), /view=roadmap/)
   assert.equal(await p.getByRole('button',{name:'Lộ trình học tập',exact:true}).getAttribute('aria-current'), 'page')

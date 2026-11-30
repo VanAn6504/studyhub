@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Topic } from './api'
 import type { Attempt, LearningActivity, LearningPath, PredictionResult } from './learningTypes'
-import ForecastSummary from './ForecastSummary'
+import PredictionHistory from './PredictionHistory'
 import PaceRadarWidget from './PaceRadarWidget'
-import type { Practice } from './SkillPractice'
+import SkillPractice, { type Practice } from './SkillPractice'
 import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
 export const stateLabels: Record<string, string> = {
@@ -34,9 +34,11 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   const [practiceResults, setPracticeResults] = useState<{
     runId: string; skillId: string; title: string; result: Practice
   }[]>([])
+  const [repeatPractice, setRepeatPractice] = useState<{ runId: string; skillId: string } | null>(null)
   const classResults = practiceResults.filter(entry => entry.runId === run.id)
   const completedSkills = new Set(classResults.map(entry => entry.skillId))
   function recordPracticeResult(skillId: string, title: string, result: Practice) {
+    setRepeatPractice(null)
     setPracticeResults(current => [
       ...current.filter(entry => entry.runId !== run.id || entry.skillId !== skillId),
       { runId: run.id, skillId, title, result },
@@ -145,11 +147,11 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     const seen = lastRead && skillStep.materials.some(material => material.document_version_id === lastRead.document_version_id &&
       material.page_start <= lastRead.page && material.page_end >= lastRead.page)
     const reason = skillReasons[skillStep.reason]
-    if (material && (!seen || skillStep.state === 'needs_review' || skillStep.reason === 'skill_prerequisite')) {
+    if (material && !seen) {
       skillAction = { title: `Học kỹ năng ${skillStep.code}`, reason,
         action: () => onRead(material, skillStep.topic_id) }
     } else if (skillStep.quiz_version_id) {
-      skillAction = { title: `Luyện kỹ năng ${skillStep.code}`, reason,
+      skillAction = { title: `Làm quiz ${skillStep.topic_code}`, reason,
         action: () => onTopic(skillStep.topic_id, skillStep.quiz_version_id!) }
     } else {
       skillAction = { title: 'Xem tài liệu học phần',
@@ -180,6 +182,10 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
   const roadmap = view === 'roadmap'
   const states = !loading && !pathError ? path?.topic_states : undefined
   const scores = states?.flatMap(item => item.score_percent === null ? [] : [item.score_percent]) ?? []
+  const priority = new Map(path?.steps.map((step, index) => [step.topic_id, index]) ?? [])
+  const orderedTopics = [...topics].sort((a, b) =>
+    (priority.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (priority.get(b.id) ?? Number.MAX_SAFE_INTEGER) ||
+    a.order_index - b.order_index)
   const graded = history.filter(attempt => attempt.status === 'completed')
   const percent = states && assessed ? 100 * mastered / assessed : null
   const formatScore = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })
@@ -257,12 +263,15 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
         </li>)}</ul></>}
       </>}
     </section>}
-    <div hidden={!roadmap} className="insight-roadmap">
-    {roadmap && activity && states && !synthetic && <section className="insight-card">
-      <h3>Việc nên làm tiếp</h3>
+    {activity && states && !synthetic && <section className="insight-card">
+      <h3>{roadmap ? 'Việc nên làm tiếp' : 'Tình hình học tập hiện tại'}</h3>
+      <p>{assessed
+        ? `Đã đạt ${mastered}/${states.length} chủ đề của học phần. ${weak ? `Còn ${weak} chủ đề cần ôn thêm.` : 'Các chủ đề đã đánh giá đều đạt ngưỡng hiện hành.'}`
+        : 'Chưa có kết quả để đánh giá mức độ hiểu bài. Hãy bắt đầu bằng tài liệu và quiz của chủ đề đầu tiên.'}</p>
       <p>{nextAction.reason}</p>
       <button className="button button-primary" onClick={nextAction.action}>{nextAction.title}</button>
     </section>}
+    <div hidden={!roadmap} className="insight-roadmap">
     {classResults.map(({ skillId, title, result }) => <section key={result.id} className="skill-practice"
       aria-labelledby={`practice-result-${skillId}`}>
       <h3 id={`practice-result-${skillId}`}>Kết quả luyện tập · {title}</h3>
@@ -271,6 +280,12 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
         <strong>{item.stem}</strong> · {item.correct ? 'Đúng' : 'Cần ôn thêm'}
         {item.explanation && <p>{item.explanation}</p>}
       </li>)}</ol>
+      {!synthetic && run.status === 'active' && (repeatPractice?.runId === run.id && repeatPractice.skillId === skillId
+        ? <SkillPractice runId={run.id} skillId={skillId} csrfToken={csrfToken}
+            onDone={value => recordPracticeResult(skillId, title, value)} onExpired={onExpired} />
+        : <button className="button button-secondary" onClick={() => setRepeatPractice({runId: run.id, skillId})}>
+            Luyện thêm kỹ năng này
+          </button>)}
     </section>)}
     {path && <div hidden={loading || !!pathError}>
       <AdaptiveSkills path={path} readOnly={synthetic || run.status !== 'active'}
@@ -279,10 +294,11 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     </div>}
     {roadmap && states && <section aria-labelledby="roadmap-topics">
       <h3 id="roadmap-topics">Lộ trình theo chủ đề</h3>
+      <p className="muted">Ưu tiên nền tảng cần ôn, rồi đến chủ đề cần củng cố và chủ đề chưa được đánh giá.</p>
       {warnings && <p className="notice">Chủ đề tiên quyết {warnings} chưa có quiz.</p>}
       {!topics.length && <p className="muted">Học phần chưa có chủ đề.</p>}
       <ol className="insight-timeline">
-        {[...topics].sort((a, b) => a.order_index - b.order_index).map(topic => {
+        {orderedTopics.map(topic => {
           const state = states.find(item => item.topic_id === topic.id)
           const step = path?.steps.find(item => item.topic_id === topic.id)
           const resume = lastRead && topic.materials.some(material =>
@@ -315,6 +331,7 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
     {!roadmap && <section className="insight-card risk-panel">
       <h3>Dự báo học tập</h3>
       <p className="muted">Dự báo thử nghiệm, chỉ để tham khảo và không ảnh hưởng đến điểm.</p>
+      {!synthetic && <p>Mô hình dùng hoạt động đọc đến hết hôm trước trong 42 ngày đầu của lớp. Kết quả quiz được phản ánh ở tình hình học tập và lộ trình phía trên.</p>}
       {predictionLoading && <p role="status">Đang tải trạng thái dự báo…</p>}
       {predictionError && <p className="notice notice-error" role="alert">{predictionError}</p>}
       {synthetic && prediction?.status === 'not_ready' && <>
@@ -324,13 +341,14 @@ export default function GuidancePanel({ run, csrfToken, refresh, activityRefresh
       </>}
       {!synthetic && prediction?.status === 'not_ready' && <p>Chưa hoàn tất ngày học đầu tiên. Bạn vẫn có thể cập nhật tình hình học tập.</p>}
 
-      {prediction?.status === 'outside_range' && <p>Hiện chưa có dự báo cho giai đoạn này của lớp. Bạn vẫn có thể xem tiến độ và gợi ý học tiếp.</p>}
+      {prediction?.status === 'outside_range' && <p>Mô hình hiện chưa hỗ trợ giai đoạn này của lớp. Tình hình học tập và lộ trình vẫn được cập nhật theo bài làm; bạn có thể xem các dự báo cũ trong lịch sử.</p>}
       {prediction?.status === 'not_computed' && <p>{synthetic ? 'Bấm Tính dự báo để xem kết quả của lớp mô phỏng.' : 'Chưa có dự báo mới. Bấm Cập nhật đánh giá để xem.'}</p>}
       {prediction?.status === 'model_unavailable' && <p>Chưa thể tính dự báo lúc này. Bạn có thể thử lại sau.</p>}
       {prediction?.status === 'insufficient_data' && <p>Chưa đủ dữ liệu để dự báo vì chưa ghi nhận lượt xem tài liệu trong khoảng thời gian được tính.</p>}
       {synthetic && activity && <p className="muted">Dự báo dùng hoạt động mô phỏng trước {dateTime(activity.cutoff_end_at)} (giờ của lớp).</p>}
-      {prediction && <PaceRadarWidget prediction={prediction} onRead={onLibrary} />}
-      {prediction && !prediction.pace_status && <ForecastSummary prediction={prediction} synthetic={synthetic} />}
+      {prediction && <PaceRadarWidget prediction={prediction} synthetic={synthetic} onRead={onLibrary} />}
+      <PredictionHistory runId={run.id} timezone={run.timezone} modelCode={prediction?.model_code}
+        updatedAt={prediction?.computed_at} onExpired={onExpired} />
       {prediction?.status === 'ok' && (prediction.computed_at || (!synthetic && prediction.cutoff_end_at)) && (
         <details className="progress-details">
           <summary>Thông tin dự báo</summary>

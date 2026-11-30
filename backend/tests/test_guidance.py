@@ -276,6 +276,8 @@ def test_daily_forecast_matches_snapshot_boundaries_and_caches(client, seeded, d
     now = start + timedelta(hours=47)
     second = client.post(url + '/engagement-forecast', headers=headers).json()
     assert second['id'] != first['id'] and second['feature_snapshot']['active_days'] == 2
+    history = client.get(url + '/prediction-history').json()['items']
+    assert [item['id'] for item in history] == [second['id'], first['id']]
     assert datetime.fromisoformat(second['cutoff_end_at']) == now
     now = start + timedelta(days=9)
     assert client.get(url + '/engagement-forecast').json()['status'] == 'outside_range'
@@ -284,6 +286,7 @@ def test_daily_forecast_matches_snapshot_boundaries_and_caches(client, seeded, d
     assert outside['status'] == 'outside_range' and outside['risk_score'] is None
     client.cookies.clear()
     assert client.get(url + '/engagement-forecast').status_code == 401
+    assert client.get(url + '/prediction-history').status_code == 401
     with database.connect() as conn:
         assert conn.scalar(text('SELECT count(*) FROM learning_events')) == 4
         assert conn.scalar(text('SELECT count(*) FROM predictions')) == 2
@@ -346,7 +349,9 @@ def test_current_learning_activity_uses_local_days_and_read_only(client, seeded,
         assert conn.scalar(text('SELECT count(*) FROM predictions')) == 0
 
 
-def test_prediction_states_missing_artifact_and_schema(client, seeded, database, artifact):
+def test_prediction_states_missing_artifact_and_schema(client, seeded, database, artifact, monkeypatch):
+    from app import predictions
+    monkeypatch.setattr(predictions, 'utcnow', lambda: datetime(2026, 10, 4, tzinfo=timezone.utc))
     headers = login(client, seeded, 'student')
     run = client.get(f'{P}/course-runs').json()['items'][0]
     url = f"{P}/course-runs/{run['id']}/predictions"
@@ -480,6 +485,7 @@ def test_prediction_missing_model_and_other_student_access(client, seeded, datab
     assert client.get(url + '/engagement-forecast').status_code == 404
     assert client.post(url + '/engagement-forecast', headers=outsider).status_code == 404
     assert client.get(url + '/prediction').status_code == 404
+    assert client.get(url + '/prediction-history').status_code == 404
     assert client.post(url + '/predictions', headers=outsider).status_code == 404
 
 

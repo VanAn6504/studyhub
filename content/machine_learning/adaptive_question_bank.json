@@ -1,0 +1,3155 @@
+{
+  "course_code": "MACHINE_LEARNING",
+  "questions": [
+    {
+      "topic_id": "ML01",
+      "stem": "Học máy được mô tả là quá trình gì?",
+      "options": {
+        "A": "Chỉ tăng dung lượng bộ nhớ",
+        "B": "Chỉ lưu ảnh",
+        "C": "Cải thiện hiệu quả thực hiện công việc thông qua kinh nghiệm",
+        "D": "Chỉ thay tên chương trình"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Học máy gắn việc cải thiện hiệu suất với kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 29
+        }
+      ],
+      "id": "XLSX_df675635449d3f6f6072ba65"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "T trong mô tả bài toán học máy biểu thị gì?",
+      "options": {
+        "A": "Nhiệm vụ",
+        "B": "Ngôn ngữ cài đặt",
+        "C": "Kinh nghiệm",
+        "D": "Độ đo chất lượng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "T là Task, nhiệm vụ hệ thống cần thực hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_6656f384a9789eb8efd72c9b"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "E trong mô tả bài toán học máy biểu thị gì?",
+      "options": {
+        "A": "Kinh nghiệm",
+        "B": "Số tham số",
+        "C": "Nhiệm vụ",
+        "D": "Độ đo chất lượng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "E là Experience, kinh nghiệm học được.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_a1f987679a431203a207c127"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "P trong mô tả bài toán học máy biểu thị gì?",
+      "options": {
+        "A": "Tên nhiệm vụ",
+        "B": "Tập kinh nghiệm",
+        "C": "Kiểu dữ liệu",
+        "D": "Độ đo chất lượng thực hiện nhiệm vụ"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "P là performance measure.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_9651a540c1d6cbc4d0158139"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Trong ví dụ cờ tướng, kinh nghiệm E đến từ đâu?",
+      "options": {
+        "A": "Chỉ phần trăm thắng cuối cùng",
+        "B": "Tên kiện tướng",
+        "C": "Các ván tự chơi và chơi với người",
+        "D": "Chỉ tên ngôn ngữ"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide nêu kinh nghiệm từ ván máy–máy và máy–người.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_b824f4c7ec8d7919c614b8aa"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Trong ví dụ cờ tướng, P được chọn như thế nào?",
+      "options": {
+        "A": "Số ký tự mã nguồn",
+        "B": "Phần trăm ván thắng trước kiện tướng quốc gia",
+        "C": "Tên thuật toán",
+        "D": "Số tệp cài đặt"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Ví dụ dùng phần trăm ván thắng làm P.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_2c8b825d8bfb835e5418da14"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Phản hồi trực tiếp có đặc điểm nào?",
+      "options": {
+        "A": "Chỉ xuất hiện sau khi triển khai",
+        "B": "Thông tin hướng dẫn nằm ngay trong ví dụ học",
+        "C": "Chỉ là màu biểu đồ",
+        "D": "Không có thông tin hướng dẫn"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide phân biệt phản hồi nằm trong ví dụ với phản hồi gián tiếp có trễ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_5b07e655b0f8598a96187409"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Khi xác định dữ liệu huấn luyện cần hỏi điều gì về đầu ra?",
+      "options": {
+        "A": "Dữ liệu có đầu ra lý tưởng hay không",
+        "B": "Ai đặt tên project",
+        "C": "Mã nguồn có bao nhiêu dòng",
+        "D": "Tệp dùng font nào"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Có hay không đầu ra lý tưởng là tiêu chí được nêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_de9c2dcf9af912224514ae72"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Vì sao cần quan tâm tính đại diện của dữ liệu học?",
+      "options": {
+        "A": "Tính đại diện với các ví dụ tương lai",
+        "B": "Tên nhà phát triển",
+        "C": "Số ký tự mật khẩu",
+        "D": "Màu giao diện"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Dữ liệu học cần tương thích với các trường hợp hệ thống sẽ xử lý.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_3934117cdebaf5146c4f135b"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Hoạt động nào thuộc lựa chọn biểu diễn hàm mục tiêu?",
+      "options": {
+        "A": "Tính phần trăm ván thắng",
+        "B": "Đổi ngôn ngữ giao diện",
+        "C": "Chọn cách biểu diễn hàm mục tiêu",
+        "D": "Chỉ đặt tên bộ dữ liệu"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Cây quyết định, tập luật và mạng neural là các biểu diễn hàm mục tiêu được nêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_a594e0b6089612d77464148e"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Sau khi xác định hàm mục tiêu cần chọn gì để học nó?",
+      "options": {
+        "A": "Giải thuật học có thể học hoặc xấp xỉ hàm mục tiêu",
+        "B": "Chỉ tên tệp xuất",
+        "C": "Màu của các nút cây",
+        "D": "Số lượng trang tài liệu"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "GD4 lựa chọn giải thuật học hoặc xấp xỉ hàm mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_44f88bd8e7977757872cb655"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Email đánh dấu spam/ham trong ví dụ được dùng làm gì?",
+      "options": {
+        "A": "Chỉ giao diện nhận thư",
+        "B": "Các ví dụ huấn luyện",
+        "C": "Các số ngẫu nhiên không liên quan",
+        "D": "Chỉ danh sách route"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tập email đã đánh dấu là training examples.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_4e01df41525c545c4ce9aa19"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Bộ luật dự đoán trong ví dụ spam dùng để làm gì?",
+      "options": {
+        "A": "Đổi địa chỉ máy chủ",
+        "B": "Tạo ngôn ngữ mới",
+        "C": "Lọc thư tương lai vào spam folder hoặc inbox",
+        "D": "Chỉ chấm lại tên file"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Bộ luật được dùng để tự động phân loại các email tương lai.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_3a43e2090f55ef1e30f0f9bc"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Học nửa giám sát kết hợp dữ liệu như thế nào?",
+      "options": {
+        "A": "Không dùng ví dụ nào",
+        "B": "Chỉ dùng reward của hành động",
+        "C": "Chỉ dùng quy tắc viết tay",
+        "D": "Kết hợp ví dụ có nhãn và không nhãn"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Semi-supervised learning kết hợp dữ liệu có nhãn và không nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_d3fb6a82cd004e61377bdaa8"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Learning to Learn được mô tả học điều gì?",
+      "options": {
+        "A": "Chỉ đổi cách lưu tệp",
+        "B": "Chỉ tải thêm dữ liệu",
+        "C": "Học cách học",
+        "D": "Chỉ lọc email bằng luật cố định"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide mô tả Learning to Learn là học thiên kiến quy nạp dựa trên kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_a13ecbfd61afa9e9744f5419"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Chương trình thực hiện công việc tốt hơn nhờ kinh nghiệm. Mô tả nào phù hợp?",
+      "options": {
+        "A": "Cải thiện hiệu quả thực hiện công việc thông qua kinh nghiệm",
+        "B": "Chỉ lưu ảnh",
+        "C": "Chỉ tăng dung lượng bộ nhớ",
+        "D": "Chỉ thay tên chương trình"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Học máy gắn việc cải thiện hiệu suất với kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 29
+        }
+      ],
+      "id": "XLSX_5c7441460fc8d91a87abe9cb"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Với chương trình chơi cờ, thành phần chỉ việc chơi cờ người–máy hoặc máy–máy là gì?",
+      "options": {
+        "A": "Độ đo chất lượng",
+        "B": "Kinh nghiệm",
+        "C": "Ngôn ngữ cài đặt",
+        "D": "Nhiệm vụ"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "T là Task, nhiệm vụ hệ thống cần thực hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_b195717ced3fff760527772c"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Những ván tự chơi và chơi với người trong ví dụ cờ đóng vai trò gì?",
+      "options": {
+        "A": "Nhiệm vụ",
+        "B": "Kinh nghiệm",
+        "C": "Độ đo chất lượng",
+        "D": "Số tham số"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "E là Experience, kinh nghiệm học được.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_b463b602c2ee7047bb847733"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Tỷ lệ ván thắng trước kiện tướng trong ví dụ được dùng với vai trò nào?",
+      "options": {
+        "A": "Tên nhiệm vụ",
+        "B": "Tập kinh nghiệm",
+        "C": "Độ đo chất lượng thực hiện nhiệm vụ",
+        "D": "Kiểu dữ liệu"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "P là performance measure.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_7c7b6049bd3473066db08222"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Bạn phải chọn dữ liệu học cho chương trình cờ đúng như ví dụ. Nguồn nào được nêu?",
+      "options": {
+        "A": "Chỉ phần trăm thắng cuối cùng",
+        "B": "Chỉ tên ngôn ngữ",
+        "C": "Tên kiện tướng",
+        "D": "Các ván tự chơi và chơi với người"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Slide nêu kinh nghiệm từ ván máy–máy và máy–người.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_07abd829525bb002bd87f379"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Cần chấm chất lượng chơi cờ theo đúng thước đo của slide. Chọn gì?",
+      "options": {
+        "A": "Tên thuật toán",
+        "B": "Phần trăm ván thắng trước kiện tướng quốc gia",
+        "C": "Số ký tự mã nguồn",
+        "D": "Số tệp cài đặt"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Ví dụ dùng phần trăm ván thắng làm P.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_881391c557f4445632b29773"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Ví dụ học đã chứa thông tin hướng dẫn ngay trong dữ liệu. Đây là kiểu phản hồi gì?",
+      "options": {
+        "A": "Không có thông tin hướng dẫn",
+        "B": "Chỉ xuất hiện sau khi triển khai",
+        "C": "Thông tin hướng dẫn nằm ngay trong ví dụ học",
+        "D": "Chỉ là màu biểu đồ"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide phân biệt phản hồi nằm trong ví dụ với phản hồi gián tiếp có trễ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_b92c36f7b3b0fd00b2a4c496"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Nhóm muốn phân biệt học có giám sát và không có giám sát. Câu hỏi nào liên quan trực tiếp?",
+      "options": {
+        "A": "Tệp dùng font nào",
+        "B": "Dữ liệu có đầu ra lý tưởng hay không",
+        "C": "Mã nguồn có bao nhiêu dòng",
+        "D": "Ai đặt tên project"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Có hay không đầu ra lý tưởng là tiêu chí được nêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_58a4a5262a3d795dedad0ba7"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Dữ liệu train khác xa các trường hợp hệ thống sẽ gặp. Yếu tố nào trong bước chuẩn bị bị bỏ qua?",
+      "options": {
+        "A": "Tính đại diện với các ví dụ tương lai",
+        "B": "Màu giao diện",
+        "C": "Tên nhà phát triển",
+        "D": "Số ký tự mật khẩu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Dữ liệu học cần tương thích với các trường hợp hệ thống sẽ xử lý.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_bd50758b876ceee1fe96b53b"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Nhóm đang quyết định dùng tập luật hay cây quyết định. Họ đang làm gì?",
+      "options": {
+        "A": "Tính phần trăm ván thắng",
+        "B": "Đổi ngôn ngữ giao diện",
+        "C": "Chỉ đặt tên bộ dữ liệu",
+        "D": "Chọn cách biểu diễn hàm mục tiêu"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Cây quyết định, tập luật và mạng neural là các biểu diễn hàm mục tiêu được nêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_3c039227cbcf35c2e7dd1d83"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Đã chọn biểu diễn cây quyết định, nhóm cần quyết định cách học từ dữ liệu. Bước kế tiếp là gì?",
+      "options": {
+        "A": "Giải thuật học có thể học hoặc xấp xỉ hàm mục tiêu",
+        "B": "Màu của các nút cây",
+        "C": "Số lượng trang tài liệu",
+        "D": "Chỉ tên tệp xuất"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "GD4 lựa chọn giải thuật học hoặc xấp xỉ hàm mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_703ae7cff1a07e9a3f69903d"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Bạn có tập email đã có nhãn để bộ lọc rút ra quy tắc. Vai trò của tập này là gì?",
+      "options": {
+        "A": "Các số ngẫu nhiên không liên quan",
+        "B": "Chỉ danh sách route",
+        "C": "Chỉ giao diện nhận thư",
+        "D": "Các ví dụ huấn luyện"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tập email đã đánh dấu là training examples.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_e2ed66a22a2eb0691db1d30b"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Sau khi học từ email có nhãn, hệ thống gặp thư mới. Công việc của prediction rule là gì?",
+      "options": {
+        "A": "Tạo ngôn ngữ mới",
+        "B": "Đổi địa chỉ máy chủ",
+        "C": "Chỉ chấm lại tên file",
+        "D": "Lọc thư tương lai vào spam folder hoặc inbox"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Bộ luật được dùng để tự động phân loại các email tương lai.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_9c28dca61efd9153ea43e984"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Bạn có ít ví dụ gắn nhãn cùng nhiều ví dụ chưa nhãn. Loại học nào được nêu cho cách kết hợp này?",
+      "options": {
+        "A": "Chỉ dùng reward của hành động",
+        "B": "Kết hợp ví dụ có nhãn và không nhãn",
+        "C": "Chỉ dùng quy tắc viết tay",
+        "D": "Không dùng ví dụ nào"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Semi-supervised learning kết hợp dữ liệu có nhãn và không nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_85b9500f25c01c4ebb810757"
+    },
+    {
+      "topic_id": "ML01",
+      "stem": "Thuật toán điều chỉnh thiên kiến quy nạp của chính nó từ kinh nghiệm đã gặp. Đây là mô tả nào trong slide?",
+      "options": {
+        "A": "Chỉ tải thêm dữ liệu",
+        "B": "Học cách học",
+        "C": "Chỉ đổi cách lưu tệp",
+        "D": "Chỉ lọc email bằng luật cố định"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide mô tả Learning to Learn là học thiên kiến quy nạp dựa trên kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH01",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_60454e397ce73671989994d3"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Hồi quy trong bài hướng đến kiểu mục tiêu nào?",
+      "options": {
+        "A": "Giá trị số thực",
+        "B": "Chỉ mã người dùng",
+        "C": "Chỉ tên tệp",
+        "D": "Chỉ nhãn chữ không thứ tự"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Hồi quy xây quan hệ giữa x và mục tiêu số thực y.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 6
+        }
+      ],
+      "id": "XLSX_c9550ce3ddf592d9a65a82f2"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Mô hình forward(x)=x*w phụ thuộc những yếu tố nào?",
+      "options": {
+        "A": "Đầu vào x nhân trọng số w",
+        "B": "Chỉ tên tập dữ liệu",
+        "C": "Chỉ số epoch",
+        "D": "Chỉ nhãn không dùng x"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Ví dụ định nghĩa forward(x) = x*w.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_a566c64337bc7f7eb59323d0"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Với ŷ=w×x, w=2 và x=4 thì dự đoán là bao nhiêu?",
+      "options": {
+        "A": "4",
+        "B": "6",
+        "C": "2",
+        "D": "8"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Dự đoán = 2×4 = 8.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_e0dd7f0f83ed5957bc5d2f05"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Loss một mẫu trong ví dụ được tính thế nào?",
+      "options": {
+        "A": "L=ŷ+y",
+        "B": "L=(ŷ-y)²",
+        "C": "L=ŷ-y",
+        "D": "L=ŷ×y"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Hàm loss trong mã là bình phương chênh lệch dự đoán và mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_84654ada3a963430287616dc"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Dự đoán 3, thực tế 2 thì sai số bình phương bằng bao nhiêu?",
+      "options": {
+        "A": "1",
+        "B": "2",
+        "C": "4",
+        "D": "3"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Dự đoán 3 nên loss = (3-2)² = 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_32cff6c3fbe880ebd72c9586"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Dự đoán 6, thực tế 4 thì sai số bình phương bằng bao nhiêu?",
+      "options": {
+        "A": "10",
+        "B": "2",
+        "C": "4",
+        "D": "6"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Loss = (6-4)² = 4.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_17ff8b5d127f439de249be57"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Các loss 1, 4, 9 có MSE bằng bao nhiêu?",
+      "options": {
+        "A": "3/14",
+        "B": "7",
+        "C": "14",
+        "D": "14/3"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "MSE là trung bình các loss, bằng (1+4+9)/3.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_e3bb60b87022e495ebc577b7"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Với dữ liệu (1,2),(2,4),(3,6), trọng số nào cho MSE bằng 0?",
+      "options": {
+        "A": "0",
+        "B": "2",
+        "C": "3",
+        "D": "1"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "w=2 tạo dự đoán 2,4,6 đúng cả ba điểm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 15
+        }
+      ],
+      "id": "XLSX_4eeec5ba16c453816a78aee0"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Với w=0 trong ví dụ ba mẫu, tổng loss bằng bao nhiêu?",
+      "options": {
+        "A": "14",
+        "B": "0",
+        "C": "56",
+        "D": "12"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tổng loss = 2²+4²+6² = 56.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_3f1bc91c0e34ca9e2a3c0dda"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Vì sao dùng trung bình loss thay vì chỉ một mẫu?",
+      "options": {
+        "A": "Chỉ mẫu đầu tiên",
+        "B": "Chỉ số thứ tự epoch",
+        "C": "MSE trên cả tập mẫu",
+        "D": "Chỉ tên trọng số"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "MSE tổng hợp sai số bình phương trên các mẫu bằng trung bình.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_2d1249465aa9e8693474f9c7"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Gradient Descent trong hồi quy tìm gì?",
+      "options": {
+        "A": "Số trang PDF lớn nhất",
+        "B": "Trọng số làm loss nhỏ hơn",
+        "C": "Trọng số có tên ngắn nhất",
+        "D": "Mã nguồn dài nhất"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Gradient descent tối ưu trọng số để giảm loss.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_65f1e807aef550b82c2a1a9c"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Với L=(wx-y)², đạo hàm theo w là gì?",
+      "options": {
+        "A": "w+x",
+        "B": "2x(wx-y)",
+        "C": "2(wx-y)",
+        "D": "x+y"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Dùng quy tắc hàm hợp thu được dL/dw = 2x(wx-y).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_0168d5e441dafe3735200692"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Với x=1, y=2, w=1, gradient của loss bằng bao nhiêu?",
+      "options": {
+        "A": "0",
+        "B": "-2",
+        "C": "4",
+        "D": "2"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "2×1×(1×1-2) = -2.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_17bfbf9145840b905e2bef66"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Một bước w'=w-ηg với w=1, η=0,1, g=-2 cho kết quả gì?",
+      "options": {
+        "A": "-1,2",
+        "B": "1,2",
+        "C": "0,8",
+        "D": "3"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "w' = 1-0,1×(-2) = 1,2.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_d13606e7caeadeb70bf3fb5e"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Epoch trong vòng lặp huấn luyện ví dụ biểu thị gì?",
+      "options": {
+        "A": "Một nhãn mục tiêu mới",
+        "B": "Một mô hình ngôn ngữ mới",
+        "C": "Một tệp PDF mới",
+        "D": "Một lượt duyệt các mẫu train"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Trong ví dụ, mỗi epoch chứa vòng lặp qua các cặp x,y của tập huấn luyện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_da742cab365b6492712ba9ad"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Nhóm dự đoán một đại lượng số thực từ đặc trưng đầu vào. Loại bài toán nào phù hợp?",
+      "options": {
+        "A": "Chỉ tên tệp",
+        "B": "Chỉ mã người dùng",
+        "C": "Giá trị số thực",
+        "D": "Chỉ nhãn chữ không thứ tự"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Hồi quy xây quan hệ giữa x và mục tiêu số thực y.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 6
+        }
+      ],
+      "id": "XLSX_fab91cc6850b4a052c61c415"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Trong hàm dự đoán của ví dụ, đầu ra được tính từ gì?",
+      "options": {
+        "A": "Chỉ tên tập dữ liệu",
+        "B": "Chỉ nhãn không dùng x",
+        "C": "Chỉ số epoch",
+        "D": "Đầu vào x nhân trọng số w"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Ví dụ định nghĩa forward(x) = x*w.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_c4860162d18cd4690644f2e2"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Một mô hình cho 2 điểm mỗi giờ học. Với 4 giờ, ŷ bằng bao nhiêu?",
+      "options": {
+        "A": "2",
+        "B": "8",
+        "C": "4",
+        "D": "6"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Dự đoán = 2×4 = 8.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_d6996ff0a88f8e51732d7fad"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Bạn có dự đoán ŷ và giá trị thật y. Biểu thức sai số bình phương nào đúng?",
+      "options": {
+        "A": "L=ŷ-y",
+        "B": "L=ŷ+y",
+        "C": "L=(ŷ-y)²",
+        "D": "L=ŷ×y"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Hàm loss trong mã là bình phương chênh lệch dự đoán và mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_5fce6dc3221c802a653d682a"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Ở mẫu x=1, y=2 với w=3, loss bằng bao nhiêu?",
+      "options": {
+        "A": "1",
+        "B": "4",
+        "C": "2",
+        "D": "3"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Dự đoán 3 nên loss = (3-2)² = 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_66e577d02a7738ff28dfd3a9"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Ở mẫu x=2, y=4 với w=3, loss bằng bao nhiêu?",
+      "options": {
+        "A": "6",
+        "B": "4",
+        "C": "10",
+        "D": "2"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Loss = (6-4)² = 4.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_47956e2d9bcc0c0bfd4b319b"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Ba mẫu trong ví dụ w=3 có tổng loss 14. Trung bình sai số bình phương là gì?",
+      "options": {
+        "A": "14/3",
+        "B": "3/14",
+        "C": "14",
+        "D": "7"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "MSE là trung bình các loss, bằng (1+4+9)/3.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_ca70a3239034553dc051e00e"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Mô hình không có bias ŷ=w×x phải khớp ba điểm trong ví dụ. Chọn w nào?",
+      "options": {
+        "A": "3",
+        "B": "1",
+        "C": "2",
+        "D": "0"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "w=2 tạo dự đoán 2,4,6 đúng cả ba điểm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 15
+        }
+      ],
+      "id": "XLSX_614f0ba5ddef01f0d3ed1981"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Dự đoán cả ba giá trị đều bằng 0 trong khi y là 2,4,6. Tổng bình phương sai số là gì?",
+      "options": {
+        "A": "0",
+        "B": "14",
+        "C": "56",
+        "D": "12"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tổng loss = 2²+4²+6² = 56.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_180ad4040b315471539a80bf"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Bạn cần so sánh w dựa trên toàn bộ ba điểm thay vì chỉ x=1. Đại lượng nào phù hợp?",
+      "options": {
+        "A": "MSE trên cả tập mẫu",
+        "B": "Chỉ số thứ tự epoch",
+        "C": "Chỉ tên trọng số",
+        "D": "Chỉ mẫu đầu tiên"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "MSE tổng hợp sai số bình phương trên các mẫu bằng trung bình.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_4c3e87ababd2f760e21bf2b1"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Bạn cập nhật w nhiều lần theo loss. Mục tiêu được nêu là gì?",
+      "options": {
+        "A": "Số trang PDF lớn nhất",
+        "B": "Trọng số có tên ngắn nhất",
+        "C": "Mã nguồn dài nhất",
+        "D": "Trọng số làm loss nhỏ hơn"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Gradient descent tối ưu trọng số để giảm loss.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_bf76960635b15034b85286ca"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Bạn cần hàm gradient cho forward(x)=wx. Chọn biểu thức nào?",
+      "options": {
+        "A": "2x(wx-y)",
+        "B": "x+y",
+        "C": "2(wx-y)",
+        "D": "w+x"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Dùng quy tắc hàm hợp thu được dL/dw = 2x(wx-y).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_f33a00165b2d873f5dc4feac"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Áp dụng gradient 2x(wx-y) cho mẫu đầu của ví dụ. Kết quả là gì?",
+      "options": {
+        "A": "0",
+        "B": "4",
+        "C": "2",
+        "D": "-2"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "2×1×(1×1-2) = -2.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_ad66cf819e2cf1ce0f0338b5"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Gradient âm -2 và bước học 0,1 được dùng cập nhật từ w=1. Trọng số mới là bao nhiêu?",
+      "options": {
+        "A": "1,2",
+        "B": "3",
+        "C": "0,8",
+        "D": "-1,2"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "w' = 1-0,1×(-2) = 1,2.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_8d2348ea1b01b23bb2406649"
+    },
+    {
+      "topic_id": "ML02",
+      "stem": "Mã đi qua x_data và y_data trong mỗi lần lặp ngoài. Một lần lặp ngoài tương ứng điều gì?",
+      "options": {
+        "A": "Một tệp PDF mới",
+        "B": "Một mô hình ngôn ngữ mới",
+        "C": "Một nhãn mục tiêu mới",
+        "D": "Một lượt duyệt các mẫu train"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Trong ví dụ, mỗi epoch chứa vòng lặp qua các cặp x,y của tập huấn luyện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_afc367fc64c858f310fd778d"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Đường suy luận của cây quyết định đi theo hướng nào?",
+      "options": {
+        "A": "Từ nhãn test tới tên tệp",
+        "B": "Từ gốc tới lá",
+        "C": "Từ mọi nút cùng lúc không theo nhánh",
+        "D": "Từ lá bất kỳ tới lá khác"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu mô tả phân lớp bằng duyệt cây từ gốc đến lá.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_b768b58f739b3df837292216"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Nút kiểm tra trong cây thường ứng với điều gì?",
+      "options": {
+        "A": "Tên tệp mô hình",
+        "B": "Một thuộc tính",
+        "C": "Toàn bộ tập test",
+        "D": "Số trang PDF"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Các nút kiểm tra ứng với thuộc tính của đối tượng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_24bd9642f15124e5c422c8f6"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Nhánh của cây quyết định biểu diễn điều gì trong mô tả?",
+      "options": {
+        "A": "Ba ngôn ngữ lập trình",
+        "B": "Ba learning rate",
+        "C": "Ba tập trọng số mạng",
+        "D": "Các giá trị có thể của thuộc tính"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Nhánh tương ứng với giá trị của thuộc tính được kiểm tra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_a5f02c344ecc93e624729578"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Lớp dự đoán được rút ra tại đâu?",
+      "options": {
+        "A": "Tên biến đầu vào",
+        "B": "Tên file ảnh",
+        "C": "Nút lá",
+        "D": "Mọi nhánh không đi qua"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Lá cung cấp lớp của đối tượng sau khi duyệt.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_89d0acab3827dc453bcb533d"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Hướng xây cây được nêu là gì?",
+      "options": {
+        "A": "Top-down",
+        "B": "Chỉ nhân ma trận",
+        "C": "Chỉ bottom-up từ lá có sẵn",
+        "D": "Chỉ chọn lá ngẫu nhiên"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide mô tả cách học cây từ trên xuống.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_4db1f56a32ffceb3d6cde0fb"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Greedy search trong bài được dịch là gì?",
+      "options": {
+        "A": "Chỉ lấy mẫu ảnh",
+        "B": "Chỉ tìm kiếm văn bản",
+        "C": "Tìm kiếm tham lam",
+        "D": "Tìm kiếm vét cạn mọi cây bắt buộc"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu gọi cách học thường gặp là top-down greedy search.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_a3d3d09ab9a43542157b9d30"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Các mẫu huấn luyện ban đầu nằm ở đâu khi xây cây?",
+      "options": {
+        "A": "Nút gốc",
+        "B": "Chỉ tập test riêng",
+        "C": "Chỉ tên thuật toán",
+        "D": "Mọi lá chưa tồn tại"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide nêu các mẫu huấn luyện nằm ở gốc cây.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_c58db5b4b86ca46394291664"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Thuộc tính chia nhánh được chọn theo loại tiêu chí nào?",
+      "options": {
+        "A": "Tên người chạy thuật toán",
+        "B": "Độ dài tên sinh viên",
+        "C": "Màu của tệp dữ liệu",
+        "D": "Độ đo thống kê hoặc heuristic"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Việc chọn thuộc tính dựa trên độ đo thống kê hoặc heuristic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_a3e64de8eef69608be461f25"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Sau khi tạo các nhánh, quá trình xây cây diễn ra thế nào?",
+      "options": {
+        "A": "Xóa toàn bộ dữ liệu",
+        "B": "Tiếp tục xây trên từng nhánh",
+        "C": "Chuyển mọi nhánh thành cùng một nhãn",
+        "D": "Luôn dừng ngay ở gốc"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Giải thuật tiếp tục lặp việc xây dựng cây cho các nhánh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_60e15e06277211c0438cbee2"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Nếu gốc hỏi trời mưa và đối tượng có mưa, chọn nhánh nào?",
+      "options": {
+        "A": "Chọn lá có tên đầu tiên",
+        "B": "Đi cả ba nhánh rồi bỏ lớp",
+        "C": "Theo nhánh nắng bất kể dữ liệu",
+        "D": "Theo nhánh ứng với mưa"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Duyệt nhánh phù hợp với giá trị thuộc tính của mẫu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_93b032722c03beb42289ae1a"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cây gốc A có A=có → lá Đạt. Mẫu A=có được dự đoán gì?",
+      "options": {
+        "A": "Cần ôn",
+        "B": "Tự chọn lớp ngẫu nhiên",
+        "C": "Đạt",
+        "D": "Không có kết quả dù tới lá"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Theo nhánh có, đường suy luận kết thúc tại lá Đạt.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_21462dc930f9e7121d540e30"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cây gốc A có A=không → lá Cần ôn. Mẫu A=không được dự đoán gì?",
+      "options": {
+        "A": "Cả hai lớp cùng lúc",
+        "B": "Tên thuộc tính A",
+        "C": "Cần ôn",
+        "D": "Đạt"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Theo nhánh không, cây đến lá Cần ôn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_8cf640380d0be3d9892b3fc0"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Trong cây hai phép kiểm tra, có cần xét các nhánh không nằm trên đường mẫu đi qua không?",
+      "options": {
+        "A": "Có, thay bằng nhãn ngẫu nhiên",
+        "B": "Có, luôn duyệt mọi lá",
+        "C": "Có, lấy trung bình tên lớp",
+        "D": "Không, lấy lớp tại lá đã đến"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Dự đoán theo đường từ gốc tới lá phù hợp với mẫu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_6c8d193fb62de80485eb0be4"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Giá trị của thuộc tính và lớp dự đoán giữ vai trò gì khác nhau?",
+      "options": {
+        "A": "Thời tiết quyết định nhánh, lá cho lớp",
+        "B": "Thời tiết luôn là tên lớp dự đoán",
+        "C": "Lá luôn chỉ chứa giá trị learning rate",
+        "D": "Nhánh thay thế toàn bộ tập train"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Thuộc tính điều khiển đường duyệt; lá cho nhãn phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_ce5c37cc0bd4bf70c1daf1c0"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Độ đo chọn thuộc tính được dùng ở bước nào?",
+      "options": {
+        "A": "Lựa chọn thuộc tính phân chia",
+        "B": "Chỉ đổi thứ tự chữ của nhãn",
+        "C": "Chỉ mở file PDF",
+        "D": "Chỉ đặt tên nút lá"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Độ đo dùng để chọn thuộc tính chia thành các nhánh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_947427acad640cd1b8d78068"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cần gán lớp cho đối tượng bằng cây đã học. Bạn bắt đầu và kết thúc ở đâu?",
+      "options": {
+        "A": "Từ gốc tới lá",
+        "B": "Từ mọi nút cùng lúc không theo nhánh",
+        "C": "Từ lá bất kỳ tới lá khác",
+        "D": "Từ nhãn test tới tên tệp"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu mô tả phân lớp bằng duyệt cây từ gốc đến lá.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_bf704fb21889400b62875ea8"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cây có một nút kiểm tra thuộc tính thời tiết. Thành phần nào của đối tượng đang được xét?",
+      "options": {
+        "A": "Toàn bộ tập test",
+        "B": "Tên tệp mô hình",
+        "C": "Số trang PDF",
+        "D": "Một thuộc tính"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Các nút kiểm tra ứng với thuộc tính của đối tượng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_f4319172b8128a8956fefebf"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Sau nút thời tiết, cây có các nhánh nắng, mưa và âm u. Chúng biểu diễn gì?",
+      "options": {
+        "A": "Ba ngôn ngữ lập trình",
+        "B": "Các giá trị có thể của thuộc tính",
+        "C": "Ba learning rate",
+        "D": "Ba tập trọng số mạng"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Nhánh tương ứng với giá trị của thuộc tính được kiểm tra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_8741ba1bb99f3fc635addff4"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Đối tượng đã đi hết các phép kiểm tra và tới điểm kết thúc của đường duyệt. Lấy lớp ở đâu?",
+      "options": {
+        "A": "Tên file ảnh",
+        "B": "Nút lá",
+        "C": "Tên biến đầu vào",
+        "D": "Mọi nhánh không đi qua"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Lá cung cấp lớp của đối tượng sau khi duyệt.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_58cab303aba9107025e341d5"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Một giải thuật khởi tạo ở gốc rồi lần lượt tạo các nhánh sâu hơn. Đây là cách nào?",
+      "options": {
+        "A": "Chỉ chọn lá ngẫu nhiên",
+        "B": "Chỉ nhân ma trận",
+        "C": "Top-down",
+        "D": "Chỉ bottom-up từ lá có sẵn"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide mô tả cách học cây từ trên xuống.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_e011c528e44fe96e97159a5e"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Giải thuật lựa chọn phép chia theo độ đo tại từng bước. Kiểu tìm kiếm được nêu là gì?",
+      "options": {
+        "A": "Tìm kiếm vét cạn mọi cây bắt buộc",
+        "B": "Chỉ lấy mẫu ảnh",
+        "C": "Chỉ tìm kiếm văn bản",
+        "D": "Tìm kiếm tham lam"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu gọi cách học thường gặp là top-down greedy search.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_5c8f0bc6b69360dd24fad8a9"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Trước phép chia đầu tiên, tập train được đặt ở vị trí nào?",
+      "options": {
+        "A": "Chỉ tập test riêng",
+        "B": "Nút gốc",
+        "C": "Chỉ tên thuật toán",
+        "D": "Mọi lá chưa tồn tại"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide nêu các mẫu huấn luyện nằm ở gốc cây.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_d3613ed573f87ed2c3dc13a5"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cần quyết định phép kiểm tra tiếp theo khi xây cây. Căn cứ nào được nêu?",
+      "options": {
+        "A": "Tên người chạy thuật toán",
+        "B": "Độ dài tên sinh viên",
+        "C": "Độ đo thống kê hoặc heuristic",
+        "D": "Màu của tệp dữ liệu"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Việc chọn thuộc tính dựa trên độ đo thống kê hoặc heuristic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_7ffa095b6d6ae81e543811f9"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Phép chia ở gốc đã xong nhưng nhánh còn cần phân tách. Bước được nêu là gì?",
+      "options": {
+        "A": "Luôn dừng ngay ở gốc",
+        "B": "Chuyển mọi nhánh thành cùng một nhãn",
+        "C": "Xóa toàn bộ dữ liệu",
+        "D": "Tiếp tục xây trên từng nhánh"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Giải thuật tiếp tục lặp việc xây dựng cây cho các nhánh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_95e81381d5e96fa052bd739a"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cây thử thuộc tính thời tiết; giá trị của mẫu là mưa. Bước duyệt phù hợp là gì?",
+      "options": {
+        "A": "Theo nhánh ứng với mưa",
+        "B": "Đi cả ba nhánh rồi bỏ lớp",
+        "C": "Chọn lá có tên đầu tiên",
+        "D": "Theo nhánh nắng bất kể dữ liệu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Duyệt nhánh phù hợp với giá trị thuộc tính của mẫu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_650bda5f2ca4489ec345f723"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Một cây chỉ kiểm tra đã nộp bài: có → Đạt, không → Cần ôn. Mẫu có được gán lớp nào?",
+      "options": {
+        "A": "Tự chọn lớp ngẫu nhiên",
+        "B": "Không có kết quả dù tới lá",
+        "C": "Đạt",
+        "D": "Cần ôn"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Theo nhánh có, đường suy luận kết thúc tại lá Đạt.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_111bd729ac55840cc4a5755f"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Cây kiểm tra nộp bài: có → Đạt, không → Cần ôn. Người chưa nộp được gán lớp nào trong cây này?",
+      "options": {
+        "A": "Tên thuộc tính A",
+        "B": "Cần ôn",
+        "C": "Cả hai lớp cùng lúc",
+        "D": "Đạt"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Theo nhánh không, cây đến lá Cần ôn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_452c7b0c820f0d1a4cb4b638"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Mẫu rẽ sang trái ở gốc và đã tới lá. Có cần tiếp tục kiểm tra cây con bên phải để lấy dự đoán của cây này?",
+      "options": {
+        "A": "Không, lấy lớp tại lá đã đến",
+        "B": "Có, luôn duyệt mọi lá",
+        "C": "Có, lấy trung bình tên lớp",
+        "D": "Có, thay bằng nhãn ngẫu nhiên"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Dự đoán theo đường từ gốc tới lá phù hợp với mẫu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_0b43509cb67dec2f21b6e84b"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Một cây kiểm tra thời tiết và dự đoán có chơi hay không. Đâu là mô tả đúng?",
+      "options": {
+        "A": "Nhánh thay thế toàn bộ tập train",
+        "B": "Thời tiết quyết định nhánh, lá cho lớp",
+        "C": "Lá luôn chỉ chứa giá trị learning rate",
+        "D": "Thời tiết luôn là tên lớp dự đoán"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Thuộc tính điều khiển đường duyệt; lá cho nhãn phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 43
+        }
+      ],
+      "id": "XLSX_ee68e8cd017b10c2457b0304"
+    },
+    {
+      "topic_id": "ML03",
+      "stem": "Nhóm đã đặt mẫu ở gốc và đang chọn điều kiện để tách. Độ đo thống kê hỗ trợ công việc gì?",
+      "options": {
+        "A": "Lựa chọn thuộc tính phân chia",
+        "B": "Chỉ đổi thứ tự chữ của nhãn",
+        "C": "Chỉ mở file PDF",
+        "D": "Chỉ đặt tên nút lá"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Độ đo dùng để chọn thuộc tính chia thành các nhánh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_161d69ce8c288632c33458ee"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "K trong KNN có ý nghĩa gì?",
+      "options": {
+        "A": "5 láng giềng gần nhất",
+        "B": "5 thuộc tính bắt buộc",
+        "C": "5 lớp bắt buộc",
+        "D": "5 tập test"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "K là số láng giềng dùng để phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_53dc7cbf1e0e84380c724753"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Kiểu giá trị K được mô tả trong slide là gì?",
+      "options": {
+        "A": "Số âm bất kỳ",
+        "B": "Số nguyên dương",
+        "C": "Chuỗi văn bản",
+        "D": "Luôn là số vô tỉ"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu mô tả K là số nguyên dương xác định trước khi thực hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_177b9c3569ef3b3352d7e7c0"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Query Point là gì trong KNN?",
+      "options": {
+        "A": "Tên tập train",
+        "B": "Tệp cấu hình",
+        "C": "Số lớp trong hệ thống",
+        "D": "Mẫu mới cần phân lớp"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Query Point là đối tượng cần được phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_23f46bb9161328efea1705fd"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "KNN sử dụng thông tin gì từ mẫu sẵn có?",
+      "options": {
+        "A": "Chỉ màu của bảng",
+        "B": "Chỉ số thứ tự tệp",
+        "C": "Thuộc tính và lớp",
+        "D": "Chỉ tên tác giả"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "KNN dựa trên thuộc tính và lớp của các mẫu đã biết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_7021cdea5b966de0a9b88c8b"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Sau khi chọn K, thuật toán tính gì?",
+      "options": {
+        "A": "Chỉ số lần đăng nhập",
+        "B": "Khoảng cách tới các đối tượng train",
+        "C": "Trọng số nơ-ron mới",
+        "D": "Chỉ độ dài tên lớp"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "B2 tính khoảng cách giữa query và các mẫu train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_f288a61473f41d8c04cce31d"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Khoảng cách được sắp theo thứ tự nào để lấy láng giềng gần?",
+      "options": {
+        "A": "Tăng dần",
+        "B": "Không cần quan tâm khoảng cách",
+        "C": "Theo thứ tự tên tệp",
+        "D": "Giảm dần"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "B3 sắp khoảng cách tăng dần để chọn các láng giềng gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_b6f6c79b593c096b8a07c886"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Quy tắc phân lớp cơ bản sau khi lấy K láng giềng là gì?",
+      "options": {
+        "A": "Không dùng các nhãn",
+        "B": "Một lớp C chưa có",
+        "C": "Lớp A",
+        "D": "Lớp B"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Đa số trong ba láng giềng là A.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_e097fa7b4553f4b8e1861acc"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Với K=5 và nhãn B,B,A,B,A, dự đoán là gì?",
+      "options": {
+        "A": "B",
+        "B": "A",
+        "C": "Không thể có đa số",
+        "D": "C"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "B xuất hiện 3/5 nên thắng theo bỏ phiếu đa số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_8cb4696a6705022c4bef7f9e"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Nếu K=1 thì nhãn dự đoán lấy từ đâu?",
+      "options": {
+        "A": "Lớp C",
+        "B": "Lớp xa nhất",
+        "C": "Tất cả lớp cùng lúc",
+        "D": "Không dùng nhãn train"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "K=1 sử dụng một láng giềng gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_007bcb60016b272ffe570366"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Thước đo khoảng cách nào được nêu thường dùng trong KNN?",
+      "options": {
+        "A": "Euclidean",
+        "B": "Mã sinh viên",
+        "C": "Số nhãn đếm được",
+        "D": "Tên lớp"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu khoảng cách Euclidean.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_e19743196205db070c1f9fc5"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Khoảng cách Euclidean giữa (0,0) và (3,4) bằng bao nhiêu?",
+      "options": {
+        "A": "7",
+        "B": "25",
+        "C": "1",
+        "D": "5"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Khoảng cách = căn(3²+4²) = 5.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_ba6954db8d866983bd358e0b"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Khoảng cách Euclidean giữa (1,2) và (1,5) bằng bao nhiêu?",
+      "options": {
+        "A": "9",
+        "B": "6",
+        "C": "3",
+        "D": "0"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Khoảng cách = căn(0²+3²) = 3.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_e35857004e53253d5f6e0d6f"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Cách phá hòa K=4 trong ví dụ Iris của slide là gì?",
+      "options": {
+        "A": "Đổi mọi nhãn thành một nhãn mới",
+        "B": "Luôn chọn nhãn đứng đầu bảng chữ cái",
+        "C": "Xóa query point",
+        "D": "Khoảng cách trung bình của từng lớp láng giềng"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Ví dụ phá hòa bằng chọn lớp có khoảng cách trung bình nhỏ hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 71
+        }
+      ],
+      "id": "XLSX_3a8f0de128d55e5474ce4f65"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Theo quy trình đánh giá cơ bản, mô hình được chấm trên tập nào?",
+      "options": {
+        "A": "Chỉ tập đã học",
+        "B": "Tập kiểm tra",
+        "C": "Chỉ tên dataset",
+        "D": "Chỉ tập dự đoán đúng được chọn lại"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide hướng dẫn tách tập luyện và tập kiểm tra, đánh giá trên kiểm tra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 72
+        }
+      ],
+      "id": "XLSX_15433d9c024cd919e29a99c6"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Trong cùng tập kiểm tra, tỷ lệ lỗi thấp hơn thường gắn với điều gì?",
+      "options": {
+        "A": "Độ chính xác thấp hơn trên tập đó",
+        "B": "Chắc chắn không cần train",
+        "C": "Độ chính xác cao hơn trên tập đó",
+        "D": "Không thể so sánh trên cùng test"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tỷ lệ lỗi thấp hơn tương ứng độ chính xác cao hơn khi cùng cách chấm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 73
+        }
+      ],
+      "id": "XLSX_2e38bf286c8a8c4254966e81"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Bạn chạy KNN với K=5. Giá trị này yêu cầu xét gì?",
+      "options": {
+        "A": "5 lớp bắt buộc",
+        "B": "5 thuộc tính bắt buộc",
+        "C": "5 láng giềng gần nhất",
+        "D": "5 tập test"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "K là số láng giềng dùng để phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_33bf44fbcee46d91ad84ba40"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Bạn cần chọn K hợp lệ theo định nghĩa cơ bản của bài. Chọn gì?",
+      "options": {
+        "A": "Chuỗi văn bản",
+        "B": "Số nguyên dương",
+        "C": "Số âm bất kỳ",
+        "D": "Luôn là số vô tỉ"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu mô tả K là số nguyên dương xác định trước khi thực hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_fe60884afc316ee1dd3414b4"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Một bông hoa mới chưa biết lớp cần được phân loại. Nó giữ vai trò nào?",
+      "options": {
+        "A": "Tên tập train",
+        "B": "Mẫu mới cần phân lớp",
+        "C": "Số lớp trong hệ thống",
+        "D": "Tệp cấu hình"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Query Point là đối tượng cần được phân lớp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_14c39a339cef7581913ed4d4"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Bạn muốn phân lớp hoa mới từ dữ liệu hoa cũ. Những thông tin nào cần từ các mẫu train?",
+      "options": {
+        "A": "Chỉ tên tác giả",
+        "B": "Chỉ màu của bảng",
+        "C": "Chỉ số thứ tự tệp",
+        "D": "Thuộc tính và lớp"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "KNN dựa trên thuộc tính và lớp của các mẫu đã biết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_3eb78ec75aef4871cd7721c5"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Bạn đã đặt K=3 nhưng chưa biết các láng giềng. Bước tiếp theo theo slide là gì?",
+      "options": {
+        "A": "Chỉ độ dài tên lớp",
+        "B": "Chỉ số lần đăng nhập",
+        "C": "Khoảng cách tới các đối tượng train",
+        "D": "Trọng số nơ-ron mới"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "B2 tính khoảng cách giữa query và các mẫu train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_585318f4f5be3179d98fcd82"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Các khoảng cách là 0,9; 0,1; 0,5. Cách sắp phục vụ chọn KNN là gì?",
+      "options": {
+        "A": "Tăng dần",
+        "B": "Không cần quan tâm khoảng cách",
+        "C": "Giảm dần",
+        "D": "Theo thứ tự tên tệp"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "B3 sắp khoảng cách tăng dần để chọn các láng giềng gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_6844bd508437a6808beb3fb0"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Ba láng giềng có nhãn A, A, B. Quy tắc đa số chọn gì?",
+      "options": {
+        "A": "Lớp A",
+        "B": "Lớp B",
+        "C": "Một lớp C chưa có",
+        "D": "Không dùng các nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Đa số trong ba láng giềng là A.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_93893db1a434f3ca99a91a7a"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Năm láng giềng có ba mẫu B và hai mẫu A. Lấy đa số thu được lớp nào?",
+      "options": {
+        "A": "B",
+        "B": "Không thể có đa số",
+        "C": "C",
+        "D": "A"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "B xuất hiện 3/5 nên thắng theo bỏ phiếu đa số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_3f4d6f2a023d9120df629d31"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Mẫu gần nhất thuộc lớp C và dùng K=1. Dự đoán phù hợp là gì?",
+      "options": {
+        "A": "Không dùng nhãn train",
+        "B": "Lớp C",
+        "C": "Tất cả lớp cùng lúc",
+        "D": "Lớp xa nhất"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "K=1 sử dụng một láng giềng gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_8b4b309a176965acac8455ba"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Cần tính khoảng cách hình học giữa các vector đặc trưng. Slide nêu thước đo nào?",
+      "options": {
+        "A": "Mã sinh viên",
+        "B": "Euclidean",
+        "C": "Tên lớp",
+        "D": "Số nhãn đếm được"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu khoảng cách Euclidean.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_8fdf9bdcd64359174c682807"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Hai điểm đặc trưng chênh 3 ở trục thứ nhất và 4 ở trục thứ hai. Khoảng cách là gì?",
+      "options": {
+        "A": "7",
+        "B": "1",
+        "C": "5",
+        "D": "25"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Khoảng cách = căn(3²+4²) = 5.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_4f6596191504504a15e56a61"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Hai vector chỉ khác nhau 3 đơn vị ở tọa độ thứ hai. Khoảng cách là gì?",
+      "options": {
+        "A": "6",
+        "B": "0",
+        "C": "9",
+        "D": "3"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Khoảng cách = căn(0²+3²) = 3.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 65
+        }
+      ],
+      "id": "XLSX_ae9fa93b2919d7e58521b145"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Hai nhãn đều có hai láng giềng. Theo riêng ví dụ tài liệu, cần xét thêm gì?",
+      "options": {
+        "A": "Đổi mọi nhãn thành một nhãn mới",
+        "B": "Khoảng cách trung bình của từng lớp láng giềng",
+        "C": "Luôn chọn nhãn đứng đầu bảng chữ cái",
+        "D": "Xóa query point"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Ví dụ phá hòa bằng chọn lớp có khoảng cách trung bình nhỏ hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 71
+        }
+      ],
+      "id": "XLSX_ccb27555eb1c6ebafc10a636"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Sau khi học từ train, cần ước lượng độ chính xác trên dữ liệu chưa dùng để học. Chọn tập nào?",
+      "options": {
+        "A": "Chỉ tên dataset",
+        "B": "Chỉ tập đã học",
+        "C": "Chỉ tập dự đoán đúng được chọn lại",
+        "D": "Tập kiểm tra"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Slide hướng dẫn tách tập luyện và tập kiểm tra, đánh giá trên kiểm tra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 72
+        }
+      ],
+      "id": "XLSX_13751db777f8d26330a86042"
+    },
+    {
+      "topic_id": "ML04",
+      "stem": "Hai bộ phân lớp được chấm cùng tập test; một có ít lỗi hơn. Nhận định nào phù hợp theo slide?",
+      "options": {
+        "A": "Chắc chắn không cần train",
+        "B": "Không thể so sánh trên cùng test",
+        "C": "Độ chính xác thấp hơn trên tập đó",
+        "D": "Độ chính xác cao hơn trên tập đó"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tỷ lệ lỗi thấp hơn tương ứng độ chính xác cao hơn khi cùng cách chấm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 73
+        }
+      ],
+      "id": "XLSX_25ee353f16ddd73eed5fffe1"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Trong mô tả SVM, xᵢ thể hiện gì?",
+      "options": {
+        "A": "Số lần chạy",
+        "B": "Nhãn dự đoán cuối cùng",
+        "C": "Tên thuật toán",
+        "D": "Vector đầu vào của mẫu"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "xᵢ là đầu vào trong không gian d chiều.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_bbff2250b03ee7f847b9ab73"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Trong bài toán SVM nhị phân, nhãn được ký hiệu như thế nào?",
+      "options": {
+        "A": "Chiều rộng và chiều cao",
+        "B": "Tên tệp và thư mục",
+        "C": "+2 và +3",
+        "D": "+1 và -1"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Slide dùng yᵢ=1 hoặc yᵢ=-1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_79f9d849b1231829d8efc732"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Các hệ số nào cần tìm trong mô tả SVM?",
+      "options": {
+        "A": "w và b",
+        "B": "Epoch và tên tệp",
+        "C": "K và số trang",
+        "D": "Tên hai lớp"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Bài toán SVM trong slide cần tìm w và b.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_56af90b3321e9796a3a6af60"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Margin được mô tả liên quan khoảng cách nào?",
+      "options": {
+        "A": "Số dòng mã nguồn",
+        "B": "Khoảng cách giữa hai tệp",
+        "C": "Khoảng cách giữa tên hai lớp",
+        "D": "Khoảng cách gần nhất từ điểm tới mặt phân chia"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Slide mô tả margin theo khoảng cách gần nhất tới mặt phân chia.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_e0f33946efe2bbc3d04a1a07"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Kernel SVM nhằm hỗ trợ tình huống dữ liệu nào?",
+      "options": {
+        "A": "Chỉ sắp xếp theo mã mẫu",
+        "B": "Chỉ đổi tên lớp",
+        "C": "Kernel SVM",
+        "D": "Chỉ bỏ mọi nhãn"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Kernel SVM xử lý trường hợp phi tuyến tính trong không gian ban đầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 81
+        }
+      ],
+      "id": "XLSX_d88cd448c51d05c5974674aa"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Kernel trick hỗ trợ phân tách bằng cách nào?",
+      "options": {
+        "A": "Chỉ tăng số tên lớp",
+        "B": "Chỉ đảo nhãn test",
+        "C": "Dùng kernel tương ứng không gian đặc trưng khác",
+        "D": "Xóa mọi đặc trưng"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Kernel hỗ trợ cách biểu diễn để phân tách tuyến tính trong không gian đặc trưng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 83
+        }
+      ],
+      "id": "XLSX_2076fb0cb9786c7c658c531c"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Tính đối xứng của kernel được viết thế nào?",
+      "options": {
+        "A": "k(x,z)=-k(z,x)",
+        "B": "k(x,z)=k(z,x)",
+        "C": "k(x,z)=0 với mọi x,z",
+        "D": "k(x,z)=x+1 bất kể z"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Đối xứng là tính chất được nêu trong tài liệu; đây chưa phải điều kiện duy nhất đủ cho mọi kernel.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 84
+        }
+      ],
+      "id": "XLSX_695f6c7fe855af9fdd64897b"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Linear kernel cơ bản được mô tả bằng phép toán nào?",
+      "options": {
+        "A": "Tổng số lớp",
+        "B": "Chỉ lấy tên vector",
+        "C": "Mã hóa chuỗi",
+        "D": "Tích vô hướng"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Linear kernel là tích vô hướng hai vector.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 85
+        }
+      ],
+      "id": "XLSX_ac6c81426f263c9bbc83f15e"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Linear kernel của x=(1,2), z=(3,4) bằng bao nhiêu?",
+      "options": {
+        "A": "10",
+        "B": "7",
+        "C": "21",
+        "D": "11"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tích vô hướng = 1×3+2×4 = 11.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 85
+        }
+      ],
+      "id": "XLSX_b0d2e6f650084021f58756c4"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "P(H given X) biểu thị xác suất nào?",
+      "options": {
+        "A": "Số chiều vector",
+        "B": "Chỉ xác suất H trước khi biết X",
+        "C": "Xác suất hậu định của H khi biết X",
+        "D": "Số lượng lớp"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "P(H given X) là posterior probability.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 90
+        }
+      ],
+      "id": "XLSX_f069f16f5ba8ad37869c9b0f"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "P(H) biểu thị loại xác suất nào?",
+      "options": {
+        "A": "Hàm mất mát",
+        "B": "Khoảng cách Euclidean",
+        "C": "Xác suất tiền định",
+        "D": "Xác suất hậu định khi biết X"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "P(H) là prior probability.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 91
+        }
+      ],
+      "id": "XLSX_c7f7005ae905c1e3272f613f"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Định lý Bayes tính hậu định theo công thức nào?",
+      "options": {
+        "A": "P(X)×P(H)/P(X given H)",
+        "B": "P(X given H)×P(H)/P(X)",
+        "C": "P(H)-P(X)",
+        "D": "P(H)+P(X)"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Bayes liên hệ hậu định với likelihood, prior và xác suất bằng chứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 92
+        }
+      ],
+      "id": "XLSX_e3d9e6f76c6e835c99886893"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bộ phân loại Bayes chọn lớp theo nguyên tắc nào?",
+      "options": {
+        "A": "Chọn lớp theo tên file",
+        "B": "Lớp B vì hậu định nhỏ nhất",
+        "C": "Lớp A vì hậu định lớn nhất",
+        "D": "Luôn bỏ cả hai lớp"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Quy tắc chọn lớp tối đa hóa P(Cᵢ given X).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 93
+        }
+      ],
+      "id": "XLSX_8e9cdea0566544938f3c6c55"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Naive Bayes sử dụng giả định nào để phân rã likelihood?",
+      "options": {
+        "A": "Độc lập có điều kiện theo lớp",
+        "B": "Mọi lớp có xác suất bằng 0",
+        "C": "Mọi đặc trưng luôn bằng nhau",
+        "D": "Độc lập vô điều kiện của mọi nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Naive Bayes dùng giả định class conditional independence.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 94
+        }
+      ],
+      "id": "XLSX_57a25a8a34f189a10b67a65f"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Làm trơn Laplace giúp xử lý vấn đề nào?",
+      "options": {
+        "A": "Làm trơn Laplace",
+        "B": "Chỉ đổi tên lớp",
+        "C": "Chỉ tăng kích thước biểu đồ",
+        "D": "Chỉ xóa nhãn test"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Laplace cộng lượng làm trơn để tránh xác suất bằng 0 do tần suất quan sát.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 95
+        }
+      ],
+      "id": "XLSX_3c2c386165ee1ac207533f61"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Một mẫu huấn luyện SVM gồm (xᵢ,yᵢ). Thành phần chứa đặc trưng đầu vào là gì?",
+      "options": {
+        "A": "Nhãn dự đoán cuối cùng",
+        "B": "Số lần chạy",
+        "C": "Vector đầu vào của mẫu",
+        "D": "Tên thuật toán"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "xᵢ là đầu vào trong không gian d chiều.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_121467c28ca3960f33119ef6"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bạn cần mã hóa hai lớp theo ví dụ trong slide. Cặp giá trị nào được dùng?",
+      "options": {
+        "A": "Chiều rộng và chiều cao",
+        "B": "+1 và -1",
+        "C": "+2 và +3",
+        "D": "Tên tệp và thư mục"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide dùng yᵢ=1 hoặc yᵢ=-1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_92df0dfe059a5af8d5f5a762"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Mô hình cần xác định mặt phân chia theo bài toán tuyến tính. Những hệ số nào được nêu?",
+      "options": {
+        "A": "Tên hai lớp",
+        "B": "w và b",
+        "C": "Epoch và tên tệp",
+        "D": "K và số trang"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Bài toán SVM trong slide cần tìm w và b.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_b114fa66985dec7ef28aeb76"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bạn xét các điểm gần mặt phân chia nhất. Khái niệm khoảng cách nào được nêu trong bài?",
+      "options": {
+        "A": "Khoảng cách gần nhất từ điểm tới mặt phân chia",
+        "B": "Khoảng cách giữa hai tệp",
+        "C": "Số dòng mã nguồn",
+        "D": "Khoảng cách giữa tên hai lớp"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Slide mô tả margin theo khoảng cách gần nhất tới mặt phân chia.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 77
+        }
+      ],
+      "id": "XLSX_81d6bcf550b842f2d9688bab"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Hai lớp không thể tách rõ bằng đường tuyến tính trong không gian đầu vào. Cách tiếp cận nào được nêu?",
+      "options": {
+        "A": "Chỉ bỏ mọi nhãn",
+        "B": "Kernel SVM",
+        "C": "Chỉ đổi tên lớp",
+        "D": "Chỉ sắp xếp theo mã mẫu"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Kernel SVM xử lý trường hợp phi tuyến tính trong không gian ban đầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 81
+        }
+      ],
+      "id": "XLSX_3fadd0324c6731ebeeaedc91"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bạn muốn biểu diễn dữ liệu phi tuyến ở không gian đặc trưng phù hợp hơn. Chọn cách mô tả nào?",
+      "options": {
+        "A": "Chỉ đảo nhãn test",
+        "B": "Dùng kernel tương ứng không gian đặc trưng khác",
+        "C": "Chỉ tăng số tên lớp",
+        "D": "Xóa mọi đặc trưng"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Kernel hỗ trợ cách biểu diễn để phân tách tuyến tính trong không gian đặc trưng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 83
+        }
+      ],
+      "id": "XLSX_2a42f3cae0eeb369e7dda77a"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bạn kiểm tra một hàm k trước khi xét làm kernel. Đẳng thức đối xứng nào đúng?",
+      "options": {
+        "A": "k(x,z)=0 với mọi x,z",
+        "B": "k(x,z)=k(z,x)",
+        "C": "k(x,z)=x+1 bất kể z",
+        "D": "k(x,z)=-k(z,x)"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Đối xứng là tính chất được nêu trong tài liệu; đây chưa phải điều kiện duy nhất đủ cho mọi kernel.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 84
+        }
+      ],
+      "id": "XLSX_59202caf8be680168e45fa15"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Cần tính linear kernel của hai vector. Phép toán nào được nêu?",
+      "options": {
+        "A": "Mã hóa chuỗi",
+        "B": "Tổng số lớp",
+        "C": "Tích vô hướng",
+        "D": "Chỉ lấy tên vector"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Linear kernel là tích vô hướng hai vector.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 85
+        }
+      ],
+      "id": "XLSX_94b7a57c4ce9f59fa5c49647"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Tính x·z cho hai vector (1,2) và (3,4). Kết quả là gì?",
+      "options": {
+        "A": "11",
+        "B": "7",
+        "C": "21",
+        "D": "10"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tích vô hướng = 1×3+2×4 = 11.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 85
+        }
+      ],
+      "id": "XLSX_e11c152ed3660e39d295f7e6"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Đã quan sát dữ liệu X, bạn cần xác suất giả thuyết H. Khái niệm nào phù hợp?",
+      "options": {
+        "A": "Số lượng lớp",
+        "B": "Số chiều vector",
+        "C": "Chỉ xác suất H trước khi biết X",
+        "D": "Xác suất hậu định của H khi biết X"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "P(H given X) là posterior probability.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 90
+        }
+      ],
+      "id": "XLSX_11ba57c5051991ee82090e62"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Bạn chưa xét bằng chứng X và chỉ nhìn xác suất ban đầu của lớp H. Chọn thuật ngữ nào?",
+      "options": {
+        "A": "Xác suất tiền định",
+        "B": "Hàm mất mát",
+        "C": "Xác suất hậu định khi biết X",
+        "D": "Khoảng cách Euclidean"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "P(H) là prior probability.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 91
+        }
+      ],
+      "id": "XLSX_48a541689f8902635a999fd1"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Biết P(X given H), P(H) và P(X)>0, chọn biểu thức tính P(H given X).",
+      "options": {
+        "A": "P(X)×P(H)/P(X given H)",
+        "B": "P(X given H)×P(H)/P(X)",
+        "C": "P(H)+P(X)",
+        "D": "P(H)-P(X)"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Bayes liên hệ hậu định với likelihood, prior và xác suất bằng chứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 92
+        }
+      ],
+      "id": "XLSX_db876f617a3c5682b6761523"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Một mẫu có hậu định lớp A=0,7 và lớp B=0,3. Theo quy tắc chấm trong bài, chọn gì?",
+      "options": {
+        "A": "Lớp A vì hậu định lớn nhất",
+        "B": "Chọn lớp theo tên file",
+        "C": "Luôn bỏ cả hai lớp",
+        "D": "Lớp B vì hậu định nhỏ nhất"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Quy tắc chọn lớp tối đa hóa P(Cᵢ given X).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 93
+        }
+      ],
+      "id": "XLSX_de6207e8172adfc0d487b8ed"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Khi đã biết lớp C, mô hình nhân các xác suất của từng đặc trưng. Giả định nào cho phép cách làm đó?",
+      "options": {
+        "A": "Độc lập có điều kiện theo lớp",
+        "B": "Mọi đặc trưng luôn bằng nhau",
+        "C": "Mọi lớp có xác suất bằng 0",
+        "D": "Độc lập vô điều kiện của mọi nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Naive Bayes dùng giả định class conditional independence.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 94
+        }
+      ],
+      "id": "XLSX_2c5abdd818795a2d9843197b"
+    },
+    {
+      "topic_id": "ML05",
+      "stem": "Một giá trị đặc trưng chưa xuất hiện trong lớp làm tích likelihood bằng 0. Kỹ thuật nào được nêu để xử lý?",
+      "options": {
+        "A": "Chỉ tăng kích thước biểu đồ",
+        "B": "Chỉ đổi tên lớp",
+        "C": "Chỉ xóa nhãn test",
+        "D": "Làm trơn Laplace"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Laplace cộng lượng làm trơn để tránh xác suất bằng 0 do tần suất quan sát.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "ML_CH02",
+          "pdf_page": 95
+        }
+      ],
+      "id": "XLSX_338c64a3a0d11a345b3b346f"
+    }
+  ]
+}

@@ -370,6 +370,14 @@ Mục tiêu nâng cấp: ánh xạ kỹ năng với `Topic`, `QuestionVersion` v
 
 ## Adaptive Learning v2 — mã nguồn và vận hành
 
+Cấu hình được chuẩn bị cho các học phần trong `content/*/adaptive_skills.json`, kèm ngân hàng `adaptive_question_bank.json`. Sau khi sao lưu database, chạy `docker compose exec -T backend python -m app.configure_adaptive` để kiểm tra toàn bộ trong giao dịch rollback. Thêm `--apply` khi được phép ghi cấu hình. CLI bổ sung câu hỏi, kỹ năng, trang PDF và tiên quyết theo mã, kiểm tra chu trình và chạy lại an toàn. Các quiz còn thiếu được tạo ở trạng thái nháp để giảng viên xem lại và công bố.
+
+Bài luyện ba câu ưu tiên câu từng sai, tiếp đến câu chưa có bằng chứng và sau đó các câu đúng đã đánh giá lâu hơn. Tính năng chỉ dùng câu của quiz đang công bố. Màn hình lộ trình hiển thị thứ tự đề xuất và giữ kết quả luyện tập trong workspace, hỗ trợ mở lượt luyện tiếp theo.
+
+Nếu quiz đang công bố chưa đủ ba câu cho từng kỹ năng, CLI chuẩn bị một phiên bản nháp từ ngân hàng cấu hình; không thay quiz công bố hoặc sửa bản nháp có sẵn. Giảng viên cần xem lại nội dung và công bố phiên bản phù hợp trước khi sinh viên luyện các kỹ năng đó.
+
+Đánh giá học tập hiện tại sử dụng kết quả quiz và kỹ năng. Dự báo rủi ro hiển thị điểm gốc và giải thích mô hình, dùng dữ liệu đọc đến hết hôm trước trong phạm vi ngày được artifact hỗ trợ. GET `/api/v1/course-runs/{id}/prediction-history` trả tối đa 20 bản dự báo của enrollment hiện tại. Giao diện chỉ so sánh các mốc dùng cùng model.
+
 Migration `0013_adaptive_skills` thêm kỹ năng, quan hệ tiên quyết, mapping câu hỏi/PDF theo phiên bản và lịch sử mastery. Học phần cũ giữ dữ liệu và lộ trình v1 cho đến khi được cấu hình kỹ năng. Nhiệm vụ phát triển chỉ nâng cấp database `_test`. Trước khi áp dụng bản này vào database đang dùng, cần người vận hành phê duyệt và sao lưu PostgreSQL + PDF tương ứng. Downgrade chặn khi đã có dữ liệu kỹ năng/mastery.
 
 Giảng viên vào **Chủ đề → Biên soạn quiz → Kỹ năng của chủ đề** để tạo/sửa kỹ năng, chọn kỹ năng cần học trước, gắn QuestionVersion và khoảng trang DocumentVersion. Mapping câu hỏi cùng chủ đề; tài liệu cùng học phần; trang bắt đầu từ 1. Phiên bản câu hỏi/PDF mới cần mapping riêng. API kiểm tra quyền chủ học phần, CSRF, chu trình và giới hạn trang. Kỹ năng được tạo trước bước lưu mapping, nên khi mapping lỗi có thể sửa và lưu lại cùng kỹ năng.

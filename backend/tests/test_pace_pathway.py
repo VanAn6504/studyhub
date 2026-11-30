@@ -26,6 +26,20 @@ def test_tier_empty_evidence_baseline():
     assert result['tiers'][1]['skills'][0]['skill_id']=='b'
     assert result['tiers'][2]['skills']==[]
 
+
+def test_practice_prioritizes_errors_then_new_questions_and_old_reviews():
+    from types import SimpleNamespace
+    from app.skill_practice import select_practice_questions
+    questions = [SimpleNamespace(id=str(i), question_id=str(i)) for i in range(6)]
+    evidence = [
+        dict(question_id='0', correct=True, graded_at='2026-10-02'),
+        dict(question_id='1', correct=True, graded_at='2026-10-01'),
+        dict(question_id='2', correct=False, graded_at='2026-10-03'),
+    ]
+    assert select_practice_questions(questions, evidence) == ['2', '3', '4']
+    complete = evidence + [dict(question_id=str(i), correct=True, graded_at='2026-10-04') for i in range(3, 6)]
+    assert select_practice_questions(questions, complete) == ['2', '1', '0']
+
 def test_practice_server_grade_retry_mastery_acl(client,seeded):
     _,run,topics,_,_,questions,skill=mapped_content(client,seeded)
     h=login(client,seeded,'student')
@@ -69,6 +83,43 @@ def test_practice_concurrency_and_no_duplicate_evidence(client,seeded):
         assert result.status_code==200,result.text
     state=client.get(f"{P}/course-runs/{run['id']}/mastery").json()['skill_states'][0]
     assert state['evidence_count']==3
+
+
+def test_next_practice_uses_wrong_and_unseen_questions_without_changing_official_results(client, seeded):
+    from test_adaptive import mapping
+    teacher, run, topics, doc, _, questions, skill = mapped_content(client, seeded)
+    ids = [q['id'] for q in questions]
+    for index in range(3):
+        response = client.post(f"{P}/topics/{topics[0]['id']}/questions", headers=teacher, json={
+            'code': 'EXTRA_' + str(index), 'stem': 'Câu bổ sung ' + str(index),
+            'options': dict(A='Một', B='Hai', C='Ba', D='Bốn'), 'correct_option': 'B',
+            'explanation': 'Giải thích', 'sources': [{'document_version_id': doc['versions'][0]['id'], 'pdf_page': 1}],
+        })
+        assert response.status_code == 201
+        ids.append(response.json()['id'])
+    quiz = client.post(f"{P}/topics/{topics[0]['id']}/quiz-versions", headers=teacher,
+                       json={'question_version_ids': ids}).json()
+    assert client.post(f"{P}/quiz-versions/{quiz['id']}/publish", headers=teacher).status_code == 200
+    assert client.put(f"{P}/skills/{skill['id']}/mapping", headers=teacher,
+                      json=mapping(ids, [{'document_version_id': doc['versions'][0]['id'], 'page_start': 1, 'page_end': 2}])).status_code == 200
+    headers = login(client, seeded, 'student')
+    prefix = f"{P}/course-runs/{run['id']}"
+    url = f"{prefix}/skills/{skill['id']}/practice"
+    first = client.post(url, headers=headers, json={'request_key': str(uuid4())}).json()
+    assert [item['id'] for item in first['items']] == ids[:3]
+    answers = {key: 'B' for key in ids[:3]}
+    answers[ids[2]] = 'A'
+    assert client.post(f"{prefix}/skill-practices/{first['id']}/submit", headers=headers, json={'answers': answers}).json()['correct_count'] == 2
+    retry_key = {'request_key': str(uuid4())}
+    second = client.post(url, headers=headers, json=retry_key).json()
+    assert [item['id'] for item in second['items']] == [ids[2], ids[3], ids[4]]
+    assert client.post(url, headers=headers, json=retry_key).json() == second
+    submit = f"{prefix}/skill-practices/{second['id']}/submit"
+    answers = {item['id']: 'B' for item in second['items']}
+    result = client.post(submit, headers=headers, json={'answers': answers}).json()
+    assert client.post(submit, headers=headers, json={'answers': answers}).json() == result
+    assert client.get(f"{prefix}/mastery").json()['skill_states'][0]['evidence_count'] == 5
+    assert client.get(f"{prefix}/results").json()['total'] == 0
 
 
 def test_practice_migration_refuses_loss(client,seeded,database):

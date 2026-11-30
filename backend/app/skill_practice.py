@@ -14,6 +14,21 @@ from app.skill_models import Skill, SkillPractice, SkillQuestion
 from app.learning_models import QuestionVersion
 
 router = APIRouter(tags=['skill practice'])
+
+
+def select_practice_questions(questions, evidence):
+    """Prioritize errors, unseen logical questions, then older correct evidence."""
+    latest = {item['question_id']: item for item in evidence}
+    positions = {q.id: index for index, q in enumerate(questions)}
+
+    def priority(question):
+        item = latest.get(str(question.question_id))
+        if item is None:
+            return (1, '', positions[question.id])
+        return (2 if item['correct'] else 0, item['graded_at'], positions[question.id])
+
+    return [str(q.id) for q in sorted(questions, key=priority)[:3]]
+
 class Start(BaseModel):
     model_config = ConfigDict(extra='forbid')
     request_key: UUID
@@ -52,10 +67,14 @@ def start(run_id: UUID, skill_id: UUID, body: Start, context: AuthContext=Depend
     for _, q in quiz_items(db, quiz.id) if quiz else []:
         if q.id in mapped and q.question_id not in seen:
             seen.add(q.question_id)
-            questions.append(str(q.id))
+            questions.append(q)
     if len(questions) < 3:
         raise ApiError(409, 'PRACTICE_NOT_AVAILABLE', 'Cần ít nhất 3 câu hỏi khác nhau gắn với kỹ năng trong quiz đang công bố.')
-    row = SkillPractice(enrollment_id=enrollment.id, skill_id=skill_id, request_key=body.request_key, question_ids=questions[:3], answers={})
+    from app.mastery import ensure_mastery
+    mastery = ensure_mastery(db, run, enrollment)
+    evidence = next(item['evidence'] for item in mastery['skill_states'] if item['skill_id'] == str(skill_id))
+    row = SkillPractice(enrollment_id=enrollment.id, skill_id=skill_id, request_key=body.request_key,
+                        question_ids=select_practice_questions(questions, evidence), answers={})
     db.add(row); db.flush()
     result = output(db, row)
     db.commit()

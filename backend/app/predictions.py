@@ -73,6 +73,15 @@ def prediction_output(row):
             'computed_at': row.computed_at, 'cutoff_end_at': row.cutoff_end_at}
 
 
+@router.get('/course-runs/{run_id}/prediction-history')
+def prediction_history(run_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
+    _, enrollment = student_enrollment(db, run_id, context)
+    rows = db.scalars(select(Prediction).where(Prediction.enrollment_id == enrollment.id)
+                      .order_by(Prediction.cutoff_end_at.desc(), Prediction.computed_at.desc(), Prediction.id)
+                      .limit(20))
+    return {'items': [prediction_output(row) for row in rows]}
+
+
 @router.get('/course-runs/{run_id}/prediction')
 def saved_prediction(run_id: UUID, context: AuthContext = Depends(get_auth), db: Session = Depends(get_db)):
     run, enrollment = student_enrollment(db, run_id, context)

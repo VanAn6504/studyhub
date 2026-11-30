@@ -1,0 +1,760 @@
+{
+  "schema_version": 1,
+  "course_code": "MOBILE_MULTIPLATFORM",
+  "question_bank": "adaptive_question_bank.json",
+  "skills": [
+    {
+      "code": "FL01_OVERVIEW",
+      "topic_code": "FL01",
+      "title": "Nhận biết Flutter và khả năng đa nền tảng",
+      "prerequisites": [],
+      "question_codes": [
+        "XLSX_d51b5b0c75cd9b9a4417f57b",
+        "XLSX_cbb4065ca88d9d424d05b4f5",
+        "XLSX_af7060bbb2a228e7ca9b9447",
+        "XLSX_aa7caed46549104f7ad9e1ec",
+        "XLSX_8778e04fc904628a733a4c5a",
+        "XLSX_96ccaa7a5a69c7f8caa8cb36",
+        "XLSX_a5c07406c5c604563ce8e9cb",
+        "XLSX_5d3eb6c92e6e91d611038552",
+        "XLSX_0fc105e6ae8f1a637db137bb",
+        "XLSX_be36d16a463f6ca15a262497",
+        "XLSX_907d31f03f3c7269cad837f8",
+        "XLSX_f180453be49724ace1e55b22"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 14,
+          "page_end": 14
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 16,
+          "page_end": 16
+        }
+      ],
+      "legacy_code": "FL02"
+    },
+    {
+      "code": "FL01_DART",
+      "topic_code": "FL01",
+      "title": "Nhận biết Dart, biên dịch và null safety",
+      "prerequisites": [
+        "FL01_OVERVIEW"
+      ],
+      "question_codes": [
+        "XLSX_b835212287f950d5207181a3",
+        "XLSX_a0fcfce94a6cd7558ad78a19",
+        "XLSX_f86a7d492db3dcb9359a861e",
+        "XLSX_0ff3ff223f1a022741f0d513",
+        "XLSX_b8acf974d232a4763222125d",
+        "XLSX_d85d5a9a956d06a41969a92b",
+        "XLSX_ccc9925a43d6bf19a4db8163",
+        "XLSX_50f0668f2e15e05d8c4d5fbc",
+        "XLSX_9860437b44086d30d27b3812",
+        "XLSX_ac7402a34a4e5bee3bd0fae5"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 8,
+          "page_end": 9
+        }
+      ],
+      "legacy_code": "FL01"
+    },
+    {
+      "code": "FL01_OOP",
+      "topic_code": "FL01",
+      "title": "Giải thích hệ kiểu và lập trình hướng đối tượng Dart",
+      "prerequisites": [
+        "FL01_DART"
+      ],
+      "question_codes": [
+        "XLSX_083464fc64bec5857669329d",
+        "XLSX_8db37c864f3e61c12c0a3954",
+        "XLSX_7709f545e08b9c79aa3c6017",
+        "XLSX_d85d32306b70d27931fe203b",
+        "XLSX_d81265bb26f089a774c24b74",
+        "XLSX_40aa20d6e6d36300833d66fe",
+        "XLSX_e87507314e99a7f4a571ca61",
+        "XLSX_339b613108dcc6fffed9d1aa"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 14,
+          "page_end": 14
+        }
+      ]
+    },
+    {
+      "code": "FL02_SETUP",
+      "topic_code": "FL02",
+      "title": "Thiết lập môi trường và tạo project Flutter",
+      "prerequisites": [
+        "FL01_OVERVIEW"
+      ],
+      "question_codes": [
+        "XLSX_06109454768b6a24e3165841",
+        "XLSX_f9f5a84a1f1d897afed86c2d",
+        "XLSX_797cd85c055dabbe54237cea",
+        "XLSX_ffcf50df816a916ffe7ed946",
+        "XLSX_efc03f3bf61cb8751a46a161",
+        "XLSX_fb30476fd6106c1f85487675"
+      ],
+      "materials": [
+        {
+          "document_code": "CH02",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 21,
+          "page_end": 21
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 33,
+          "page_end": 33
+        }
+      ],
+      "legacy_code": "Fl02"
+    },
+    {
+      "code": "FL02_STRUCTURE",
+      "topic_code": "FL02",
+      "title": "Tổ chức mã theo lớp và theo tính năng",
+      "prerequisites": [
+        "FL02_SETUP"
+      ],
+      "question_codes": [
+        "XLSX_6c2f14fab8a8179ed3f19900",
+        "XLSX_dbca86b28770f4834b2c1ef8",
+        "XLSX_d85199e1d21f25ce6ec7e26d",
+        "XLSX_8303d4e28c4bab1917f9db99",
+        "XLSX_6ff2111fde166eed4d86c6a0",
+        "XLSX_101cd8a9dd915abe70796eac",
+        "XLSX_304e6af5b98780f87225ca3e",
+        "XLSX_c22fc7db3e9278c9d0f92337",
+        "XLSX_1f3332ad22d8dcc200d6e4ae",
+        "XLSX_a5bf96aaaa0ee41c6e7775a0",
+        "XLSX_bc750149b797998db5e1a156",
+        "XLSX_2ba496cc69546c88739b80b3"
+      ],
+      "materials": [
+        {
+          "document_code": "CH02",
+          "page_start": 36,
+          "page_end": 36
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 41,
+          "page_end": 41
+        }
+      ]
+    },
+    {
+      "code": "FL02_CLEAN",
+      "topic_code": "FL02",
+      "title": "Áp dụng quy ước đặt tên và clean code",
+      "prerequisites": [
+        "FL01_OOP",
+        "FL02_STRUCTURE"
+      ],
+      "question_codes": [
+        "XLSX_473a1323388c06d8fa5a791e",
+        "XLSX_1c16fc735bdc2d7f4f5257d1",
+        "XLSX_d4b677e7bb422b046f2f0c71",
+        "XLSX_26e9d2eaf73d8d0e88c9e3d5",
+        "XLSX_7a7be262c03dab409b605eb8",
+        "XLSX_302034f15c89f67b4b450015",
+        "XLSX_5c2fd65b5ec7294c9eb140c9",
+        "XLSX_9283c778323ebd15ace92fad",
+        "XLSX_8f28436caf0d71413a609876",
+        "XLSX_12a1fb3642e13e23de610088",
+        "XLSX_dfee5649b605ffbf2fad3236",
+        "XLSX_5c49d06a0a5a76a7ddfa848f"
+      ],
+      "materials": [
+        {
+          "document_code": "CH02",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document_code": "CH02",
+          "page_start": 61,
+          "page_end": 61
+        }
+      ]
+    },
+    {
+      "code": "FL03_TREE",
+      "topic_code": "FL03",
+      "title": "Phân biệt cây widget và các loại widget",
+      "prerequisites": [
+        "FL01_OVERVIEW"
+      ],
+      "question_codes": [
+        "XLSX_84e3822234f7f2d0c0e43dab",
+        "XLSX_f2e5f6e1d85f203f6b5f573e",
+        "XLSX_48db539a91ecda858d967308",
+        "XLSX_2303aa9831656d0fe218b06a",
+        "XLSX_6ab41b52fa5b8f6ab9a3a8ee",
+        "XLSX_16c449219b59b8235fb38812",
+        "XLSX_be8dc0ee5e423493a1a8f43b",
+        "XLSX_d61ba317950c19fd837eb8f3",
+        "XLSX_58a489ab4ef44e5c14189e35",
+        "XLSX_82d2b3230c28308cea993cb4",
+        "XLSX_cb687347fa5c29204873eb07",
+        "XLSX_44430bce0966cfb6c7857d75"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 19,
+          "page_end": 19
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 27,
+          "page_end": 29
+        }
+      ]
+    },
+    {
+      "code": "FL03_LIFECYCLE",
+      "topic_code": "FL03",
+      "title": "Giải thích vòng đời và giải phóng tài nguyên State",
+      "prerequisites": [
+        "FL03_TREE"
+      ],
+      "question_codes": [
+        "XLSX_afed405203a8de9fb0f56b48",
+        "XLSX_b63389ba87602f94a74d4a12",
+        "XLSX_232935e100f06e35909bf083",
+        "XLSX_97be9ef5001d8833314cf3e9",
+        "XLSX_e858c8265555ac0b84555387",
+        "XLSX_8cd44676c28b2313da146ccd",
+        "XLSX_ad28d510ba9833505147c85d",
+        "XLSX_7adfa7504979d46d3fefc741",
+        "XLSX_55ac2a8eceee5533b4efb68e",
+        "XLSX_54dabaa9ce082e11a47e50c2",
+        "XLSX_b966ab9bbcaf5fe3d281c756",
+        "XLSX_ea59ee0954d668a4d3c3f3ff"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 31,
+          "page_end": 35
+        },
+        {
+          "document_code": "CH01",
+          "page_start": 37,
+          "page_end": 37
+        }
+      ],
+      "legacy_code": "FL03"
+    },
+    {
+      "code": "FL03_ARCHITECTURE",
+      "topic_code": "FL03",
+      "title": "Phân biệt Framework, Engine và Embedder",
+      "prerequisites": [
+        "FL03_TREE"
+      ],
+      "question_codes": [
+        "XLSX_903a78ad6ff5daa2218d6466",
+        "XLSX_409e640f4f1f9cc49c65fc10",
+        "XLSX_98f1351ae3323c0ad2bb3d28",
+        "XLSX_91e6a3a719f342469a50a9b5",
+        "XLSX_ebcc2e26bdf9befd6a6bb6e0",
+        "XLSX_32e083037b6780f2a9c014b0"
+      ],
+      "materials": [
+        {
+          "document_code": "CH01",
+          "page_start": 38,
+          "page_end": 40
+        }
+      ]
+    },
+    {
+      "code": "FL04_SCAFFOLD",
+      "topic_code": "FL04",
+      "title": "Chọn các thành phần của trang Material",
+      "prerequisites": [
+        "FL03_TREE",
+        "FL02_STRUCTURE"
+      ],
+      "question_codes": [
+        "XLSX_2b814e605a276aaa6f0b3811",
+        "XLSX_8b3a0e07940a3e312a404834",
+        "XLSX_900d677807537a03aac81112",
+        "XLSX_e5767a843af627767896f828",
+        "XLSX_755e528cba04de749bfa69f0",
+        "XLSX_928aae8c9ef47fbc0c4fdb43",
+        "XLSX_c0334c00c6670a39aedfa2f2",
+        "XLSX_357c4de8f66d6d816ab0c599",
+        "XLSX_4f69a730fa373b6b50b8f0f7",
+        "XLSX_679921febf793c7fea5a4049",
+        "XLSX_d657e607b094c3db779a3234",
+        "XLSX_a7520b45edb6aa8d730ca3d8",
+        "XLSX_3d3e23981857373af7a0410e",
+        "XLSX_5546190b69523aca289c972d"
+      ],
+      "materials": [
+        {
+          "document_code": "CH03",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 10,
+          "page_end": 14
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 17,
+          "page_end": 17
+        }
+      ]
+    },
+    {
+      "code": "FL04_LAYOUT",
+      "topic_code": "FL04",
+      "title": "Lựa chọn bố cục và điều hướng Flutter",
+      "prerequisites": [
+        "FL04_SCAFFOLD"
+      ],
+      "question_codes": [
+        "XLSX_bb162e177daa8287f74fe192",
+        "XLSX_986fbbe9d3a9b245cd74460f",
+        "XLSX_06481be23606c79dcf6f948b",
+        "XLSX_12e741ca2ecbee291e372917",
+        "XLSX_2acf04ba60e6f4e8a809dccb",
+        "XLSX_4ca09fac522338c1c9af6399",
+        "XLSX_4d60739361b1a9130254c663",
+        "XLSX_fcace7913e831fa90e7c96dd",
+        "XLSX_a7c1a77c1ed351819a3ab21e",
+        "XLSX_8d5838cc7788232d1a7451cc",
+        "XLSX_f3a201207eeb5553deb5c40b",
+        "XLSX_c565aa7a77dd366d4d56163a",
+        "XLSX_9198f8b6d9c3447214f6e1cd",
+        "XLSX_7f36189628fb9245e1e6e8dc",
+        "XLSX_1c35a55f03cde831f23032f3",
+        "XLSX_38dff43364c2fcdce3d32196"
+      ],
+      "materials": [
+        {
+          "document_code": "CH03",
+          "page_start": 22,
+          "page_end": 23
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 39,
+          "page_end": 40
+        }
+      ],
+      "legacy_code": "FL04"
+    },
+    {
+      "code": "FL05_ANIMATION",
+      "topic_code": "FL05",
+      "title": "Giải thích tween và animation dựa trên vật lý",
+      "prerequisites": [
+        "FL03_LIFECYCLE"
+      ],
+      "question_codes": [
+        "XLSX_44fd4046712d61ff3e376627",
+        "XLSX_3cf87e4fac7cb7ce714d24cb",
+        "XLSX_0b71eee43945165a16395ae8",
+        "XLSX_2adc42b59c62f3fd278bfc20",
+        "XLSX_6d10bd3373ca162a191d34c2",
+        "XLSX_b0a88dbc9e68d7dd324837b0",
+        "XLSX_d9f66845fc9ba1516e7d56eb",
+        "XLSX_996d8366f7539a717d1d8000",
+        "XLSX_b00e8a8a1374fe4f0723b3cd",
+        "XLSX_b1ad0116f1d2b34633437a97"
+      ],
+      "materials": [
+        {
+          "document_code": "CH03",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 53,
+          "page_end": 53
+        }
+      ]
+    },
+    {
+      "code": "FL05_RESPONSIVE",
+      "topic_code": "FL05",
+      "title": "Chọn bố cục theo kích thước và constraints",
+      "prerequisites": [
+        "FL04_LAYOUT"
+      ],
+      "question_codes": [
+        "XLSX_5e7b3d1963e6b9ac044334c0",
+        "XLSX_03f1693f8768d30da6e5809f",
+        "XLSX_7b343417fef1b532632803c9",
+        "XLSX_581b5dbe7984acdc32fa1eb5",
+        "XLSX_abbc558beada4549e03d5469",
+        "XLSX_88ca8f567e2e1c64dcb1d5d3",
+        "XLSX_dfcd9b880ef3197e2b659752",
+        "XLSX_1c0d4336762c77fda2763ecb",
+        "XLSX_f3a5d3b86d67c6c2f3220797",
+        "XLSX_5e427f45ef12bee81156a90b",
+        "XLSX_d02f7efbe0dd541fdba10c26",
+        "XLSX_79768ebe14e471ebb10ff194",
+        "XLSX_d29eced8dab8a8e850742935",
+        "XLSX_7ed11b72bd9a365ef7576aaa"
+      ],
+      "materials": [
+        {
+          "document_code": "CH03",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 62,
+          "page_end": 63
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 66,
+          "page_end": 66
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 68,
+          "page_end": 69
+        }
+      ]
+    },
+    {
+      "code": "FL05_SAFEAREA",
+      "topic_code": "FL05",
+      "title": "Thiết kế vùng hiển thị an toàn và màn hình rộng",
+      "prerequisites": [
+        "FL05_RESPONSIVE"
+      ],
+      "question_codes": [
+        "XLSX_2a8b86ccdfa3b9b44588ec23",
+        "XLSX_61aa3d507a5fd05846bfae5e",
+        "XLSX_70627e53c3542cee2f84201d",
+        "XLSX_1098a132c042e72a6598aca0",
+        "XLSX_a0d0a0fdb0bf191743a386d7",
+        "XLSX_f72e63f459c74e502de3a17e"
+      ],
+      "materials": [
+        {
+          "document_code": "CH03",
+          "page_start": 71,
+          "page_end": 71
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 74,
+          "page_end": 74
+        },
+        {
+          "document_code": "CH03",
+          "page_start": 78,
+          "page_end": 78
+        }
+      ]
+    },
+    {
+      "code": "FL06_LIST",
+      "topic_code": "FL06",
+      "title": "Xây dựng danh sách động và phần ngăn cách",
+      "prerequisites": [
+        "FL04_LAYOUT"
+      ],
+      "question_codes": [
+        "XLSX_a8f60a6d0157d68fe94ca898",
+        "XLSX_d6bcecc2695283a2ab5a7aa4",
+        "XLSX_34fa38dd17fbba1a672204ec",
+        "XLSX_48870daad50f9532db03791a",
+        "XLSX_c80c0e402a210ae1c26ae986",
+        "XLSX_6ddb0dbdc28f85af667a2391",
+        "XLSX_964365db52221583f1484790",
+        "XLSX_06cba60ec942f171f4105477",
+        "XLSX_31d4703de08be1c259e66486",
+        "XLSX_76ed6c549a732a4e080d8434",
+        "XLSX_c936d0cd80f2efdc6b0c92bd",
+        "XLSX_e3dbff8fd551a35ca2c9c0a8",
+        "XLSX_79ab707fb5d0fff4c4fc0070",
+        "XLSX_1e016f0f8bc6cc1ca08b086d",
+        "XLSX_02e48ccc3a719fce62ef5f54",
+        "XLSX_c9478e7f7908bb57f0dd4db9",
+        "XLSX_391f748a1e323a991754c169",
+        "XLSX_16b6560a33c1b64e688701d1",
+        "XLSX_15c9985446eca4d7e1da872a",
+        "XLSX_6c999fa972ebd196d06ea74f"
+      ],
+      "materials": [
+        {
+          "document_code": "CH04",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 8,
+          "page_end": 9
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 13,
+          "page_end": 13
+        }
+      ]
+    },
+    {
+      "code": "FL06_GRID",
+      "topic_code": "FL06",
+      "title": "Cấu hình lưới và khoảng cách các ô",
+      "prerequisites": [
+        "FL06_LIST"
+      ],
+      "question_codes": [
+        "XLSX_4d02b004f0e9f3190e3e310f",
+        "XLSX_e12d405f64393c2a06775efb",
+        "XLSX_46660537e17840c939849a63",
+        "XLSX_656c79890f64191f695d0329",
+        "XLSX_06739699a5334f145826e63b",
+        "XLSX_1a09c40045e036c024243202",
+        "XLSX_1f5d99260a77322cc885b51a",
+        "XLSX_6b0d84ae659baba70ccab76d",
+        "XLSX_8c3cde73bfd967cf3677bc66",
+        "XLSX_684f5304d5550d562d400955"
+      ],
+      "materials": [
+        {
+          "document_code": "CH04",
+          "page_start": 19,
+          "page_end": 19
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 22,
+          "page_end": 23
+        }
+      ]
+    },
+    {
+      "code": "FL07_LOCAL",
+      "topic_code": "FL07",
+      "title": "Cập nhật state cục bộ đúng vòng đời widget",
+      "prerequisites": [
+        "FL03_LIFECYCLE"
+      ],
+      "question_codes": [
+        "XLSX_8ec11d8b5833a9d37f525b39",
+        "XLSX_8e3736b1ad496b4bd5521772",
+        "XLSX_42bdce5531b3369aa490f86a",
+        "XLSX_427e39ec053ac131abd6f425",
+        "XLSX_d53f660d6aeced5bc0ed730c",
+        "XLSX_12de03a58f175fd582faf92a",
+        "XLSX_b59d045b13ddfccf7ce6e9f6",
+        "XLSX_e24487a96bc225224c9ee15b",
+        "XLSX_078f462ad7d42c126c5c7bc6",
+        "XLSX_b0204fc1c2b055e1920ee668",
+        "XLSX_6bc81e92871ff122e97de7bd",
+        "XLSX_58d00a62f813b4380f4b0acd",
+        "XLSX_cc99cfe1bdf96301f0fa17e4",
+        "XLSX_98a7cc916b206da14c1de813"
+      ],
+      "materials": [
+        {
+          "document_code": "CH04",
+          "page_start": 31,
+          "page_end": 33
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 35,
+          "page_end": 35
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 37,
+          "page_end": 37
+        }
+      ]
+    },
+    {
+      "code": "FL07_BLOC",
+      "topic_code": "FL07",
+      "title": "Tách logic giao diện bằng BLoC",
+      "prerequisites": [
+        "FL07_LOCAL"
+      ],
+      "question_codes": [
+        "XLSX_9a156a56ac7e85afa6e2abd4",
+        "XLSX_57d379dd9cff06ab3bd12f9f",
+        "XLSX_4574eb7207700388a2711504",
+        "XLSX_6e0627c6a4b12d2d76173bf0",
+        "XLSX_389f4f14c420697c0201e8dd",
+        "XLSX_95d5c05f6ae595f47d0daec2",
+        "XLSX_f3006914b1f702098806015c",
+        "XLSX_1f3b0c91fa05d2feddf46c59",
+        "XLSX_91689f5d1eb743e2c5d42779",
+        "XLSX_ff658e04dd746cf9ac967074"
+      ],
+      "materials": [
+        {
+          "document_code": "CH04",
+          "page_start": 38,
+          "page_end": 39
+        },
+        {
+          "document_code": "CH04",
+          "page_start": 45,
+          "page_end": 46
+        }
+      ]
+    },
+    {
+      "code": "FL07_PROVIDER",
+      "topic_code": "FL07",
+      "title": "Chia sẻ trạng thái bằng Provider và ChangeNotifier",
+      "prerequisites": [
+        "FL07_LOCAL"
+      ],
+      "question_codes": [
+        "XLSX_b9a940b042aae335f7946c16",
+        "XLSX_0248dac562ae456734fdf90e",
+        "XLSX_957dfd736c0b04d0329972fd",
+        "XLSX_f43572dce914b909f722e670",
+        "XLSX_629d536d367dddfd37e086ca",
+        "XLSX_a85f248417b5dec8c53badd9"
+      ],
+      "materials": [
+        {
+          "document_code": "CH04",
+          "page_start": 48,
+          "page_end": 49
+        }
+      ]
+    },
+    {
+      "code": "FL08_PACKAGES",
+      "topic_code": "FL08",
+      "title": "Khai báo và quản lý package Flutter",
+      "prerequisites": [
+        "FL02_STRUCTURE"
+      ],
+      "question_codes": [
+        "XLSX_ac9bd9e09fd19ac39ea5312b",
+        "XLSX_49b593aa604e091185e20f14",
+        "XLSX_666793cb9804c430e940e47e",
+        "XLSX_1e8fc69d92ca2e3ad5caf5d8",
+        "XLSX_745b28b0bc2ca6c76208bebc",
+        "XLSX_0d27fad65209c608b65e7c87",
+        "XLSX_d6e57caaa1db7e5d685cd522",
+        "XLSX_a0d6e744244a664dc67f7204",
+        "XLSX_c7612c1e1f80b39e33a7c526",
+        "XLSX_59874e9d98de408ae36dcc21",
+        "XLSX_dd31e8b134f204bd4abbb5ba",
+        "XLSX_d0b69f9d619efdba750c1a56",
+        "XLSX_7fdac8dda2c4745bdf65ba78",
+        "XLSX_aa2c8793487814b43040e0e9",
+        "XLSX_940b47c0be3e196e28c63bb1",
+        "XLSX_691b99d7a192fa35fc23e01e"
+      ],
+      "materials": [
+        {
+          "document_code": "CH05",
+          "page_start": 5,
+          "page_end": 6
+        },
+        {
+          "document_code": "CH05",
+          "page_start": 9,
+          "page_end": 9
+        },
+        {
+          "document_code": "CH05",
+          "page_start": 11,
+          "page_end": 13
+        }
+      ]
+    },
+    {
+      "code": "FL08_HTTP",
+      "topic_code": "FL08",
+      "title": "Thực hiện và xử lý yêu cầu HTTP bất đồng bộ",
+      "prerequisites": [
+        "FL08_PACKAGES",
+        "FL01_DART"
+      ],
+      "question_codes": [
+        "XLSX_dff4fd3d3f370a858711d55f",
+        "XLSX_650ecbaeb415407b7b85a2ee",
+        "XLSX_45a4f7111ed3dea35aed3863",
+        "XLSX_ef0043109ca7d066c155cbac",
+        "XLSX_05a96d681875516d906d1ae2",
+        "XLSX_ef653f96e5e0d184af111c60",
+        "XLSX_2e91e2d9728884a833b7cc28",
+        "XLSX_6592d76c345e07105b4e6056",
+        "XLSX_89fcf34559205ffba926cc34",
+        "XLSX_89fd79ef3d0d89aab18e0896",
+        "XLSX_949ea9b5717cf351b9c3ca6a",
+        "XLSX_2facfa635ca582e89f3e0c71",
+        "XLSX_b45ab5421a1e20b4b01bb3e3",
+        "XLSX_044b91b0ae83697428e6c85c"
+      ],
+      "materials": [
+        {
+          "document_code": "CH05",
+          "page_start": 16,
+          "page_end": 21
+        }
+      ]
+    }
+  ]
+}

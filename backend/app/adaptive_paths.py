@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 
 from app.guidance_models import LearningPath
-from app.learning_models import Document, DocumentVersion, QuizItem
+from app.learning_models import Document, DocumentVersion, QuestionVersion, QuizItem
 from app.models import TopicPrerequisite
 from app.skill_models import SkillMaterial, SkillPrerequisite, SkillQuestion
 
@@ -18,7 +18,8 @@ def ensure_adaptive_path(db, run, enrollment, topic_path, mastery):
     states = {item['skill_id']: item for item in mastery['skill_states']}
     if not states:
         return topic_path
-    inputs = dict(rules_version=RULES, topic_path_id=str(topic_path['id']), mastery_id=str(mastery['id']))
+    inputs = dict(rules_version=RULES, topic_path_id=str(topic_path['id']), mastery_id=str(mastery['id']),
+                  practice_policy='adaptive_practice_v2')
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
     cached = db.scalar(select(LearningPath).where(LearningPath.enrollment_id == enrollment.id, LearningPath.input_hash == digest))
     if cached:
@@ -37,15 +38,21 @@ def ensure_adaptive_path(db, run, enrollment, topic_path, mastery):
         skill_materials[str(mapping.skill_id)].append(dict(document_version_id=str(version.id), title=document.title,
             document_code=document.code, page_start=mapping.page_start, page_end=mapping.page_end))
     question_ids = {key: set() for key in states}
-    for skill, question in db.execute(select(SkillQuestion.skill_id, SkillQuestion.question_version_id).where(
-            SkillQuestion.skill_id.in_(ids))):
+    logical_questions = {}
+    for skill, question, logical in db.execute(select(SkillQuestion.skill_id, SkillQuestion.question_version_id,
+            QuestionVersion.question_id).join(QuestionVersion).where(SkillQuestion.skill_id.in_(ids))):
         question_ids[str(skill)].add(question)
+        logical_questions[question] = logical
     quiz_ids = [UUID(item['quiz_version_id']) for item in topic_states.values() if item['quiz_version_id']]
     quiz_questions = {}
     if quiz_ids:
         for quiz, question in db.execute(select(QuizItem.quiz_version_id, QuizItem.question_version_id).where(
                 QuizItem.quiz_version_id.in_(quiz_ids))):
             quiz_questions.setdefault(str(quiz), set()).add(question)
+    for key, item in states.items():
+        quiz = topic_states[item['topic_id']]['quiz_version_id']
+        available = {logical_questions[q] for q in question_ids[key] & quiz_questions.get(quiz, set())}
+        states[key] = {**item, 'practice_question_count': len(available), 'practice_available': len(available) >= 3}
     visited, steps = set(), []
     def visit(key, prerequisite=False):
         if key in visited:
@@ -94,7 +101,7 @@ def ensure_adaptive_path(db, run, enrollment, topic_path, mastery):
     for item in topic_path['steps']:
         add_topic(item['topic_id'])
     snapshot = {key: value for key, value in topic_path.items() if key not in ('id', 'revision', 'generated_at')}
-    snapshot.update(inputs, steps=ordered, skill_steps=steps, skill_states=mastery['skill_states'],
+    snapshot.update(inputs, steps=ordered, skill_steps=steps, skill_states=list(states.values()),
                     mastery_revision=mastery['revision'], mastery_algorithm=mastery['algorithm_version'])
     revision = (db.scalar(select(func.max(LearningPath.revision)).where(
         LearningPath.enrollment_id == enrollment.id)) or 0) + 1

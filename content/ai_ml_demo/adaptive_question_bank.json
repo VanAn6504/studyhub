@@ -1,0 +1,3785 @@
+{
+  "course_code": "AI_ML_DEMO",
+  "questions": [
+    {
+      "topic_id": "AI01",
+      "stem": "AI là lĩnh vực hướng đến mục tiêu nào?",
+      "options": {
+        "A": "Chỉ lưu trữ dữ liệu",
+        "B": "Trí tuệ nhân tạo",
+        "C": "Chỉ nén ảnh",
+        "D": "Chỉ truyền dữ liệu"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "AI xây dựng hệ thống thực hiện các nhiệm vụ thường cần trí thông minh của con người.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_ed523ae0dfbfb123457a2588"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Machine Learning thuộc lĩnh vực nào?",
+      "options": {
+        "A": "Chỉ thiết kế cơ sở dữ liệu",
+        "B": "Machine Learning",
+        "C": "Chỉ lập trình giao diện",
+        "D": "Chỉ quản trị mạng"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "ML là nhánh của AI học mẫu từ dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_5f82732829a8536b293e242c"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Deep Learning được mô tả bằng đặc điểm nào?",
+      "options": {
+        "A": "Học sâu",
+        "B": "Hệ chuyên gia chỉ dùng luật",
+        "C": "Công cụ nén tệp",
+        "D": "Trình quản lý phiên bản"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Deep Learning dùng mạng nơ-ron nhiều lớp để học biểu diễn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_64ffdaf1380fd7b0f9eea788"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Quan hệ bao hàm nào đúng?",
+      "options": {
+        "A": "DL → AI → ML",
+        "B": "DL → ML → AI",
+        "C": "ML → AI → DL",
+        "D": "AI → ML → DL"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "DL nằm trong ML và ML nằm trong AI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4fc68ea9f82b3c7c48645575"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Nhận định nào đúng về hệ thống AI?",
+      "options": {
+        "A": "Mọi AI bắt buộc là DL",
+        "B": "AI có thể hoạt động mà không dùng ML",
+        "C": "Mọi AI bắt buộc là ML",
+        "D": "AI bắt buộc học từ email"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu hệ chuyên gia dùng luật có thể là AI mà không dùng ML.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_cecc22cb1ced5bf7eb8bac21"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Bộ lọc spam huấn luyện từ email có nhãn là ví dụ của gì?",
+      "options": {
+        "A": "Học máy từ dữ liệu",
+        "B": "Chỉ hiển thị giao diện",
+        "C": "Chỉ tra luật thủ công cố định",
+        "D": "Chỉ giải nén email"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Ví dụ bộ lọc spam dùng dữ liệu có nhãn thuộc ML.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_8fd2a165a219f737e33a5fdc"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Điểm khác biệt được nhấn mạnh của ML là gì?",
+      "options": {
+        "A": "Học mẫu từ dữ liệu",
+        "B": "Luôn không có tham số",
+        "C": "Không cần dữ liệu nào",
+        "D": "Chỉ dùng luật thủ công"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "ML học từ dữ liệu thay vì chỉ dùng quy tắc lập trình thủ công.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_26ba7c9a46efe9776828f2f5"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "T trong mô tả T/E/P có nghĩa là gì?",
+      "options": {
+        "A": "Ngôn ngữ lập trình",
+        "B": "Thước đo hiệu năng",
+        "C": "Kinh nghiệm huấn luyện",
+        "D": "Nhiệm vụ cần thực hiện"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "T là Task, tức nhiệm vụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_342f0860f2d51ff1c047f230"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "E trong mô tả T/E/P có nghĩa là gì?",
+      "options": {
+        "A": "Kinh nghiệm dùng để học",
+        "B": "Tên nhiệm vụ",
+        "C": "Số lớp mạng",
+        "D": "Thước đo hiệu năng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "E là Experience, kinh nghiệm được cung cấp cho quá trình học.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_cbdbf6cd7693f4f93ca5aaa8"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "P trong mô tả T/E/P có nghĩa là gì?",
+      "options": {
+        "A": "Thước đo hiệu năng",
+        "B": "Nhiệm vụ phân loại",
+        "C": "Ngôn ngữ lập trình",
+        "D": "Tập email huấn luyện"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "P là Performance measure, đo chất lượng thực hiện nhiệm vụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_3a137466b20ecf85c6565276"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Điều kiện nào thể hiện một chương trình học từ E?",
+      "options": {
+        "A": "Chỉ thay giao diện",
+        "B": "Chỉ đổi tên chương trình",
+        "C": "Hiệu năng cải thiện nhờ kinh nghiệm",
+        "D": "Chỉ tăng dung lượng tệp"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Định nghĩa học gắn việc cải thiện hiệu năng với kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_f00a30329621b792e6094c76"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Trong ví dụ email, T cụ thể là gì?",
+      "options": {
+        "A": "F1-score trên tập kiểm tra",
+        "B": "Một nghìn email có nhãn",
+        "C": "Số tham số của mô hình",
+        "D": "Dự đoán email spam/ham"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Phân loại spam/ham là nhiệm vụ T trong ví dụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_41667b9b296fcead14cc2fc4"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Trong ví dụ email, tập 1.000 email đã gắn nhãn là thành phần nào?",
+      "options": {
+        "A": "T",
+        "B": "Tên ngôn ngữ",
+        "C": "P",
+        "D": "E"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Thay đổi tập kinh nghiệm huấn luyện là thay đổi E.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_ffa67fd8679e917b7e591400"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "F1-score trong ví dụ email được tính trên tập nào?",
+      "options": {
+        "A": "Chỉ tên lớp",
+        "B": "Tập kiểm tra",
+        "C": "Danh sách thư viện",
+        "D": "Danh sách thư mục"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Ví dụ dùng F1-score trên tập kiểm tra làm P.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_d5957d4628a686f8912cfc31"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Việc chọn độ đo P phụ thuộc vào yếu tố nào?",
+      "options": {
+        "A": "Đặc điểm bài toán và chi phí sai lầm",
+        "B": "Độ dài tên mô hình",
+        "C": "Màu giao diện ứng dụng",
+        "D": "Vị trí lưu tệp"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "P cần phản ánh chất lượng nhiệm vụ và chi phí sai lầm của bài toán.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_36f6b8fba512d8079c4d31be"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Một hệ thống cần suy luận và nhận dạng như con người. Lĩnh vực bao quát nhiệm vụ này là gì?",
+      "options": {
+        "A": "Chỉ nén ảnh",
+        "B": "Trí tuệ nhân tạo",
+        "C": "Chỉ truyền dữ liệu",
+        "D": "Chỉ lưu trữ dữ liệu"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "AI xây dựng hệ thống thực hiện các nhiệm vụ thường cần trí thông minh của con người.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_f1348649de30ce56f21cf4c7"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Một nhóm phát triển mô hình học mẫu từ dữ liệu. Theo quan hệ tập hợp trong bài, nhóm đang làm việc trong nhánh nào của AI?",
+      "options": {
+        "A": "Chỉ thiết kế cơ sở dữ liệu",
+        "B": "Chỉ quản trị mạng",
+        "C": "Chỉ lập trình giao diện",
+        "D": "Machine Learning"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "ML là nhánh của AI học mẫu từ dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_f02cd18f64919c699baec059"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Mô hình học biểu diễn bằng mạng nơ-ron nhiều lớp phù hợp với khái niệm nào?",
+      "options": {
+        "A": "Học sâu",
+        "B": "Trình quản lý phiên bản",
+        "C": "Công cụ nén tệp",
+        "D": "Hệ chuyên gia chỉ dùng luật"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Deep Learning dùng mạng nơ-ron nhiều lớp để học biểu diễn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_cf9028a0afdca10f811f42b7"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Khi vẽ ba vòng biểu diễn AI, ML và DL, thứ tự từ vòng trong ra ngoài là gì?",
+      "options": {
+        "A": "ML → AI → DL",
+        "B": "AI → ML → DL",
+        "C": "DL → ML → AI",
+        "D": "DL → AI → ML"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "DL nằm trong ML và ML nằm trong AI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_2516ec01718fcb5710a9fc2f"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Một hệ chuyên gia chỉ dùng luật nếu-thì do người viết có thể được xem là gì?",
+      "options": {
+        "A": "AI bắt buộc học từ email",
+        "B": "Mọi AI bắt buộc là ML",
+        "C": "Mọi AI bắt buộc là DL",
+        "D": "AI có thể hoạt động mà không dùng ML"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu hệ chuyên gia dùng luật có thể là AI mà không dùng ML.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_53f228457eef009c6aeb370e"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Bạn cung cấp email kèm nhãn để hệ thống học phân loại thư mới. Cách xây dựng này là gì?",
+      "options": {
+        "A": "Chỉ tra luật thủ công cố định",
+        "B": "Chỉ hiển thị giao diện",
+        "C": "Học máy từ dữ liệu",
+        "D": "Chỉ giải nén email"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Ví dụ bộ lọc spam dùng dữ liệu có nhãn thuộc ML.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_9b4b97619ffd8ebafe92c34e"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Hai hệ thống cùng phân loại, một học mẫu từ dữ liệu và một chỉ chạy luật thủ công. Đặc điểm nhận diện hệ ML là gì?",
+      "options": {
+        "A": "Chỉ dùng luật thủ công",
+        "B": "Luôn không có tham số",
+        "C": "Không cần dữ liệu nào",
+        "D": "Học mẫu từ dữ liệu"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "ML học từ dữ liệu thay vì chỉ dùng quy tắc lập trình thủ công.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_20785ca4dae7e0ebd9a791c4"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Với bộ lọc thư, thành phần nào mô tả việc dự đoán spam/ham cần thực hiện?",
+      "options": {
+        "A": "Kinh nghiệm huấn luyện",
+        "B": "Ngôn ngữ lập trình",
+        "C": "Nhiệm vụ cần thực hiện",
+        "D": "Thước đo hiệu năng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "T là Task, tức nhiệm vụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_8777f540867ecf4cf27dc505"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Một nghìn email đã gắn nhãn được dùng để học. Chúng đóng vai trò nào trong T/E/P?",
+      "options": {
+        "A": "Số lớp mạng",
+        "B": "Tên nhiệm vụ",
+        "C": "Kinh nghiệm dùng để học",
+        "D": "Thước đo hiệu năng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "E là Experience, kinh nghiệm được cung cấp cho quá trình học.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_70a13416adef39e6badf772a"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "F1-score trên tập kiểm tra được dùng để chấm chất lượng lọc thư. Nó đóng vai trò gì?",
+      "options": {
+        "A": "Nhiệm vụ phân loại",
+        "B": "Ngôn ngữ lập trình",
+        "C": "Thước đo hiệu năng",
+        "D": "Tập email huấn luyện"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "P là Performance measure, đo chất lượng thực hiện nhiệm vụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_58b7a218245209730102faed"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Sau khi nhận thêm kinh nghiệm, chất lượng thực hiện T đo bằng P tăng lên. Điều này minh họa điều gì?",
+      "options": {
+        "A": "Chỉ thay giao diện",
+        "B": "Hiệu năng cải thiện nhờ kinh nghiệm",
+        "C": "Chỉ đổi tên chương trình",
+        "D": "Chỉ tăng dung lượng tệp"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Định nghĩa học gắn việc cải thiện hiệu năng với kinh nghiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_b692d736a98c4eef9469f555"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Bạn phải điền phần nhiệm vụ cho ví dụ có E là email có nhãn và P là F1. Điền gì?",
+      "options": {
+        "A": "Một nghìn email có nhãn",
+        "B": "F1-score trên tập kiểm tra",
+        "C": "Dự đoán email spam/ham",
+        "D": "Số tham số của mô hình"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Phân loại spam/ham là nhiệm vụ T trong ví dụ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_e2507e6497750a1106dab434"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Khi thay tập huấn luyện từ 1.000 email thành 2.000 email, thành phần T/E/P nào thay đổi trực tiếp?",
+      "options": {
+        "A": "Tên ngôn ngữ",
+        "B": "P",
+        "C": "T",
+        "D": "E"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Thay đổi tập kinh nghiệm huấn luyện là thay đổi E.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_c59fad4b35aabd2b0441058f"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Để hoàn thành đúng mô tả P của ví dụ, bạn nên đo F1 trên tập nào?",
+      "options": {
+        "A": "Tập kiểm tra",
+        "B": "Danh sách thư viện",
+        "C": "Danh sách thư mục",
+        "D": "Chỉ tên lớp"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Ví dụ dùng F1-score trên tập kiểm tra làm P.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_13a012843af40c79642ab940"
+    },
+    {
+      "topic_id": "AI01",
+      "stem": "Hai bài toán có chi phí sai lầm khác nhau. Khi lựa chọn độ đo, điều gì cần được cân nhắc?",
+      "options": {
+        "A": "Vị trí lưu tệp",
+        "B": "Đặc điểm bài toán và chi phí sai lầm",
+        "C": "Màu giao diện ứng dụng",
+        "D": "Độ dài tên mô hình"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "P cần phản ánh chất lượng nhiệm vụ và chi phí sai lầm của bài toán.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI01",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_e322f604d655f4145456eae1"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Dữ liệu có nhãn gồm những thành phần nào?",
+      "options": {
+        "A": "Đầu vào kèm nhãn mục tiêu",
+        "B": "Chỉ số thứ tự hàng",
+        "C": "Chỉ tên thư mục",
+        "D": "Chỉ đầu vào không nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Labeled data có cả đầu vào và nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_8d034b6fc6c489b5b6d39a22"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Dữ liệu không nhãn có đặc điểm gì?",
+      "options": {
+        "A": "Chỉ chứa điểm kiểm tra",
+        "B": "Chỉ có đầu vào, chưa có nhãn mục tiêu",
+        "C": "Đã biết mọi đáp án mục tiêu",
+        "D": "Không thể chứa văn bản"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Unlabeled data chưa có nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_a5f9747d1c100e1b1183a45f"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Học có giám sát sử dụng loại dữ liệu nào?",
+      "options": {
+        "A": "Chỉ dữ liệu không nhãn",
+        "B": "Các cặp đầu vào–nhãn",
+        "C": "Chỉ tên sinh viên",
+        "D": "Chỉ số phiên bản phần mềm"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Học có giám sát dùng các cặp dữ liệu và nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_2ebe71d1573be48355c74d9e"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Học không giám sát tìm kiếm điều gì?",
+      "options": {
+        "A": "Tên thuật toán từ nhãn",
+        "B": "Mật khẩu của người dùng",
+        "C": "Cấu trúc trong dữ liệu không nhãn",
+        "D": "Đáp án từ test để học"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Học không giám sát tìm cấu trúc của dữ liệu chưa gắn nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_5015af2502ed64a675a0db7d"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Nhãn trong dữ liệu được xác định theo vai trò nào?",
+      "options": {
+        "A": "Chỉ số thứ tự dòng",
+        "B": "Tên tệp dữ liệu",
+        "C": "Kết quả đậu/trượt",
+        "D": "Mọi cột đều là nhãn"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Nhãn là biến mục tiêu muốn dự đoán.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4c24e7f949cb9b4454ab4579"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Ví dụ nào thuộc học có giám sát?",
+      "options": {
+        "A": "Gom email chưa phân loại",
+        "B": "Tìm cụm từ dữ liệu không nhãn",
+        "C": "Phân loại ảnh từ ảnh có nhãn",
+        "D": "Gom nhóm khách hàng chưa nhãn"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Ảnh kèm tên lớp là dữ liệu có nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_b91baac984024297af20fd3a"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Ví dụ nào thuộc học không giám sát?",
+      "options": {
+        "A": "Chép nhãn test vào train",
+        "B": "Dự đoán nhãn đã biết từ train có nhãn",
+        "C": "Phân nhóm từ dữ liệu chưa có nhãn mục tiêu",
+        "D": "Tính điểm trên đáp án test"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Gom nhóm khách hàng chưa có nhãn là ví dụ học không giám sát.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_e7d7b213261e1a5fe7029f14"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Tập train dùng để làm gì?",
+      "options": {
+        "A": "Chỉ đặt tên đặc trưng",
+        "B": "Học tham số mô hình",
+        "C": "Chỉ lưu kết quả triển khai",
+        "D": "Đánh giá cuối cùng sau mọi lựa chọn"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Train dùng để học các tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_ba6df0e6ac93cfd58ccd7350"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Tập validation có vai trò gì?",
+      "options": {
+        "A": "Chỉ báo cáo cuối cùng độc lập",
+        "B": "Chọn mô hình và siêu tham số",
+        "C": "Thay toàn bộ dữ liệu train",
+        "D": "Lưu mật khẩu đăng nhập"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Validation phục vụ lựa chọn mô hình và siêu tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_887662f227e69ca0d7a7ba73"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Tập test nên được sử dụng khi nào?",
+      "options": {
+        "A": "Dữ liệu chưa dùng để điều chỉnh mô hình",
+        "B": "Dữ liệu đã dùng để chỉnh mọi tham số",
+        "C": "Chỉ các hàng có dự đoán đúng",
+        "D": "Chỉ các hàng dễ nhất"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Test dành cho đánh giá cuối trên dữ liệu chưa dùng để điều chỉnh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_ba064753f70adcc36a1784d5"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Data leakage là hiện tượng gì?",
+      "options": {
+        "A": "Rò rỉ dữ liệu",
+        "B": "Nén dữ liệu",
+        "C": "Tăng cường độ tương phản",
+        "D": "Mã hóa nhãn hợp lệ"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Leakage xảy ra khi thông tin không hợp lệ lọt vào huấn luyện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_6b23714cf2579f0c3ff30cfa"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Bộ tiền xử lý nên được fit trên tập nào?",
+      "options": {
+        "A": "Toàn bộ dữ liệu gồm test",
+        "B": "Chỉ tập test",
+        "C": "Gộp test với validation",
+        "D": "Chỉ tập train"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu yêu cầu fit tiền xử lý trên train rồi áp dụng sang các tập khác.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_3299959c40d3df542525627c"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Cách xử lý giá trị thiếu nào có nguy cơ leakage?",
+      "options": {
+        "A": "Chỉ ảnh hưởng tên cột",
+        "B": "Bảo đảm không có leakage",
+        "C": "Luôn là quy trình độc lập test",
+        "D": "Có nguy cơ rò rỉ thông tin từ test"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Thống kê tiền xử lý lấy từ toàn bộ dữ liệu có thể dùng thông tin test.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_c4df96e944fdd161e6404503"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Nhiều bản ghi cùng một sinh viên nên được chia tập theo gì?",
+      "options": {
+        "A": "Theo sinh viên",
+        "B": "Theo tên thuật toán",
+        "C": "Ngẫu nhiên từng dòng bất kể người",
+        "D": "Theo màu giao diện"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Chia theo sinh viên giúp ngăn cùng người nằm ở hai tập.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_bfe96f96d30a6b5952874e91"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Có nên dùng test để chọn threshold không?",
+      "options": {
+        "A": "Bảo đảm tổng quát hóa",
+        "B": "Kết quả đánh giá dễ lạc quan",
+        "C": "Đã loại hết overfitting",
+        "D": "Test vẫn độc lập với mọi lựa chọn"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Test không nên được dùng để chọn ngưỡng hay siêu tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_3774d81c8cb98627709f58ad"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Một ảnh đi kèm nhãn mèo hoặc chó thuộc kiểu dữ liệu nào?",
+      "options": {
+        "A": "Chỉ số thứ tự hàng",
+        "B": "Chỉ tên thư mục",
+        "C": "Chỉ đầu vào không nhãn",
+        "D": "Đầu vào kèm nhãn mục tiêu"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Labeled data có cả đầu vào và nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_3b8677ceca62f64f7ca74878"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Một tập email chưa được phân loại phù hợp mô tả nào?",
+      "options": {
+        "A": "Không thể chứa văn bản",
+        "B": "Chỉ có đầu vào, chưa có nhãn mục tiêu",
+        "C": "Đã biết mọi đáp án mục tiêu",
+        "D": "Chỉ chứa điểm kiểm tra"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Unlabeled data chưa có nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_a37f4db33547a2a841718a47"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Nhóm nghiên cứu có cặp ảnh và nhãn đã biết để học dự đoán. Họ đang dùng gì?",
+      "options": {
+        "A": "Các cặp đầu vào–nhãn",
+        "B": "Chỉ tên sinh viên",
+        "C": "Chỉ số phiên bản phần mềm",
+        "D": "Chỉ dữ liệu không nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Học có giám sát dùng các cặp dữ liệu và nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_b6f556015904f06fad62195b"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Bạn có dữ liệu khách hàng chưa gắn nhãn và muốn tìm cấu trúc nhóm. Mục tiêu phù hợp là gì?",
+      "options": {
+        "A": "Cấu trúc trong dữ liệu không nhãn",
+        "B": "Đáp án từ test để học",
+        "C": "Mật khẩu của người dùng",
+        "D": "Tên thuật toán từ nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Học không giám sát tìm cấu trúc của dữ liệu chưa gắn nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_97b23fb28d1fdabd89153e01"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Bảng có tuổi, số giờ học và kết quả đậu/trượt; mục tiêu là dự đoán đậu/trượt. Cột nào là nhãn?",
+      "options": {
+        "A": "Tên tệp dữ liệu",
+        "B": "Chỉ số thứ tự dòng",
+        "C": "Mọi cột đều là nhãn",
+        "D": "Kết quả đậu/trượt"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Nhãn là biến mục tiêu muốn dự đoán.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_d4894782f8c45abfa3a374c5"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Một bài toán đã có ảnh và tên loài mèo/chó để huấn luyện nên được xếp vào nhóm nào?",
+      "options": {
+        "A": "Phân loại ảnh từ ảnh có nhãn",
+        "B": "Gom nhóm khách hàng chưa nhãn",
+        "C": "Gom email chưa phân loại",
+        "D": "Tìm cụm từ dữ liệu không nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Ảnh kèm tên lớp là dữ liệu có nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_146f5da3e0c407909f6d5408"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Muốn gom khách hàng chưa có nhóm gán sẵn, bạn nên chọn mô tả nào?",
+      "options": {
+        "A": "Phân nhóm từ dữ liệu chưa có nhãn mục tiêu",
+        "B": "Dự đoán nhãn đã biết từ train có nhãn",
+        "C": "Tính điểm trên đáp án test",
+        "D": "Chép nhãn test vào train"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Gom nhóm khách hàng chưa có nhãn là ví dụ học không giám sát.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_c276af96e4e9b44a11df6a9c"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Bạn đang cập nhật trọng số của mô hình. Tập dữ liệu nào được dùng cho công việc đó?",
+      "options": {
+        "A": "Đánh giá cuối cùng sau mọi lựa chọn",
+        "B": "Học tham số mô hình",
+        "C": "Chỉ đặt tên đặc trưng",
+        "D": "Chỉ lưu kết quả triển khai"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Train dùng để học các tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_354e8d778539fab78bdb5487"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Cần so sánh các lựa chọn siêu tham số trước khi đánh giá cuối. Bạn dùng tập nào?",
+      "options": {
+        "A": "Lưu mật khẩu đăng nhập",
+        "B": "Chỉ báo cáo cuối cùng độc lập",
+        "C": "Chọn mô hình và siêu tham số",
+        "D": "Thay toàn bộ dữ liệu train"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Validation phục vụ lựa chọn mô hình và siêu tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_15446b44eb7128093a26116b"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Sau khi đã chốt các lựa chọn mô hình, bạn cần đánh giá cuối cùng. Chọn nguồn nào?",
+      "options": {
+        "A": "Chỉ các hàng có dự đoán đúng",
+        "B": "Dữ liệu đã dùng để chỉnh mọi tham số",
+        "C": "Chỉ các hàng dễ nhất",
+        "D": "Dữ liệu chưa dùng để điều chỉnh mô hình"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Test dành cho đánh giá cuối trên dữ liệu chưa dùng để điều chỉnh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_42af75711410416bb68ebd61"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Thông tin của tương lai hoặc của test được đưa vào huấn luyện. Đây là tình huống nào?",
+      "options": {
+        "A": "Tăng cường độ tương phản",
+        "B": "Nén dữ liệu",
+        "C": "Rò rỉ dữ liệu",
+        "D": "Mã hóa nhãn hợp lệ"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Leakage xảy ra khi thông tin không hợp lệ lọt vào huấn luyện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_9b15514be54a6f2b203d3954"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Cần tính giá trị trung bình để điền ô trống mà vẫn tránh rò rỉ. Bạn fit trên đâu?",
+      "options": {
+        "A": "Chỉ tập test",
+        "B": "Toàn bộ dữ liệu gồm test",
+        "C": "Gộp test với validation",
+        "D": "Chỉ tập train"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu yêu cầu fit tiền xử lý trên train rồi áp dụng sang các tập khác.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_3255f472195c70a1cc4103b3"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Trước khi chia train/test, một người tính trung bình trên toàn bộ bảng để điền giá trị thiếu. Nhận xét nào đúng?",
+      "options": {
+        "A": "Bảo đảm không có leakage",
+        "B": "Chỉ ảnh hưởng tên cột",
+        "C": "Có nguy cơ rò rỉ thông tin từ test",
+        "D": "Luôn là quy trình độc lập test"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Thống kê tiền xử lý lấy từ toàn bộ dữ liệu có thể dùng thông tin test.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_53d9d21c6a38c413b8af1a31"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Một sinh viên có 20 bản ghi. Cách chia nào giúp tránh người đó xuất hiện cả ở train và test?",
+      "options": {
+        "A": "Theo tên thuật toán",
+        "B": "Theo sinh viên",
+        "C": "Ngẫu nhiên từng dòng bất kể người",
+        "D": "Theo màu giao diện"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Chia theo sinh viên giúp ngăn cùng người nằm ở hai tập.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_923a4d744f41b0365d869447"
+    },
+    {
+      "topic_id": "AI02",
+      "stem": "Nhóm thử nhiều ngưỡng trên test rồi báo ngưỡng có kết quả tốt nhất. Rủi ro chính là gì?",
+      "options": {
+        "A": "Test vẫn độc lập với mọi lựa chọn",
+        "B": "Đã loại hết overfitting",
+        "C": "Bảo đảm tổng quát hóa",
+        "D": "Kết quả đánh giá dễ lạc quan"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Test không nên được dùng để chọn ngưỡng hay siêu tham số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI02",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_2c57ee6baab624b50dbc6868"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Phân loại dự đoán kiểu đầu ra nào?",
+      "options": {
+        "A": "Giá trị nhiệt độ liên tục",
+        "B": "Nhãn rời rạc",
+        "C": "Danh sách trọng số mạng",
+        "D": "Khoảng cách giữa hai điểm"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Classification dự đoán nhãn rời rạc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_88215ac8cf0bfa3534b1ede2"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Hồi quy dự đoán kiểu đầu ra nào?",
+      "options": {
+        "A": "Mã cụm không có thứ tự",
+        "B": "Nhãn spam/ham",
+        "C": "Giá trị số liên tục",
+        "D": "Nhãn đậu/trượt"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Regression dự đoán giá trị số liên tục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_c2b231bab2e6a0ce8ee7178d"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Logistic Regression thường được dùng cho việc gì?",
+      "options": {
+        "A": "Phân loại nhị phân",
+        "B": "Chỉ mã hóa định danh",
+        "C": "Chỉ phân cụm không nhãn",
+        "D": "Chỉ tạo ảnh"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Logistic Regression thường được dùng cho phân loại nhị phân.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_6fb61c4875a5570ba0520be0"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Chọn loại bài toán nên dựa trên yếu tố nào?",
+      "options": {
+        "A": "Tên người lập trình",
+        "B": "Ý nghĩa biến mục tiêu",
+        "C": "Chỉ tên thuật toán",
+        "D": "Số chữ trong tên file"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Loại bài toán được xác định từ ý nghĩa của biến đích.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_281b43371e4c64f9b7112710"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Ngưỡng được dùng làm gì với điểm dự đoán?",
+      "options": {
+        "A": "Xóa nhãn train",
+        "B": "So sánh điểm với ngưỡng",
+        "C": "Chỉ tăng số cột",
+        "D": "Đổi tên biến mục tiêu"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Ngưỡng có thể chuyển đầu ra xác suất hoặc điểm thành nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_f0a9fd88bf7f55882f7218d1"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Một xác suất dự đoán chưa hiệu chỉnh nên được hiểu thế nào?",
+      "options": {
+        "A": "Chưa thể coi là xác suất thực tế đã được xác thực",
+        "B": "Không cần đánh giá nữa",
+        "C": "Chắc chắn đúng 80% trong mọi nhóm",
+        "D": "Chắc chắn người đó thuộc lớp dương"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Điểm chưa hiệu chỉnh không đồng nghĩa xác suất thực tế.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_a6a0c688172d303cfae5c586"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "TP biểu thị trường hợp nào?",
+      "options": {
+        "A": "Không có nhãn để chấm",
+        "B": "Bỏ sót dương",
+        "C": "Dự đoán dương sai",
+        "D": "Dự đoán dương đúng"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "TP là dự đoán dương đúng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_abca56981e9f1b7831a44950"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "FP biểu thị trường hợp nào?",
+      "options": {
+        "A": "Dự đoán dương đúng",
+        "B": "Dự đoán dương sai",
+        "C": "Bỏ sót dương",
+        "D": "Mẫu không dùng được"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "FP là dự đoán dương sai.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_a2717dd8c435cf07883a5d64"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "FN biểu thị trường hợp nào?",
+      "options": {
+        "A": "Không có sai lầm",
+        "B": "Bỏ sót trường hợp dương",
+        "C": "Dự đoán dương sai",
+        "D": "Dự đoán dương đúng"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "FN là trường hợp dương thật bị bỏ sót.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_bb262aed01e49b7d7ea9225b"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Công thức precision là gì?",
+      "options": {
+        "A": "FN/(TP+FP)",
+        "B": "TP/(TP+FN)",
+        "C": "FP/(TP+FN)",
+        "D": "TP/(TP+FP)"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Precision đo độ đúng trong các dự đoán dương.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_04de18b01d19c3c7721a77fd"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Công thức recall là gì?",
+      "options": {
+        "A": "FP/(TP+FP)",
+        "B": "TP/(TP+FP)",
+        "C": "FN/(TP+FN)",
+        "D": "TP/(TP+FN)"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Recall đo tỷ lệ tìm ra các trường hợp dương thật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_f643605241fffb2b0be21b24"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "F1-score kết hợp precision và recall theo cách nào?",
+      "options": {
+        "A": "2PR/(P+R)",
+        "B": "P+R",
+        "C": "P-R",
+        "D": "(P+R)/2"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "F1 là trung bình điều hòa của precision và recall.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_487de50c393c2c734c12352c"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Với TP=8 và FP=2, precision bằng bao nhiêu?",
+      "options": {
+        "A": "60%",
+        "B": "80%",
+        "C": "20%",
+        "D": "100%"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Precision = 8/(8+2) = 0,8.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_39923a6b840f06c5e87cd58d"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Với TP=6 và FN=4, recall bằng bao nhiêu?",
+      "options": {
+        "A": "40%",
+        "B": "80%",
+        "C": "100%",
+        "D": "60%"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Recall = 6/(6+4) = 0,6.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_2fb90257f6651cf92da6ddb6"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Nếu P=R=0,5 thì F1 bằng bao nhiêu?",
+      "options": {
+        "A": "100%",
+        "B": "75%",
+        "C": "50%",
+        "D": "25%"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "F1 = 2×0,5×0,5/(0,5+0,5) = 0,5.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_fb0bd2cc018c6c0247d59ee6"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Một bộ lọc phải trả spam hoặc ham. Mục tiêu đầu ra này thuộc loại nào?",
+      "options": {
+        "A": "Danh sách trọng số mạng",
+        "B": "Khoảng cách giữa hai điểm",
+        "C": "Nhãn rời rạc",
+        "D": "Giá trị nhiệt độ liên tục"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Classification dự đoán nhãn rời rạc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_576ca0ba0a352f813f92d6b5"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Dự đoán giá nhà bằng một số tiền là ví dụ của gì?",
+      "options": {
+        "A": "Mã cụm không có thứ tự",
+        "B": "Giá trị số liên tục",
+        "C": "Nhãn spam/ham",
+        "D": "Nhãn đậu/trượt"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Regression dự đoán giá trị số liên tục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_a88fb4f604896000af953149"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Tên thuật toán có chữ Regression nhưng bài toán cần nhãn nhị phân. Thuật toán được nêu nào phù hợp?",
+      "options": {
+        "A": "Chỉ mã hóa định danh",
+        "B": "Chỉ tạo ảnh",
+        "C": "Phân loại nhị phân",
+        "D": "Chỉ phân cụm không nhãn"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Logistic Regression thường được dùng cho phân loại nhị phân.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4486e696cf7f31b4ce475fc6"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Biến đích là đậu/trượt dù thuật toán có tên phức tạp. Yếu tố quyết định cách xếp bài toán là gì?",
+      "options": {
+        "A": "Chỉ tên thuật toán",
+        "B": "Số chữ trong tên file",
+        "C": "Ý nghĩa biến mục tiêu",
+        "D": "Tên người lập trình"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Loại bài toán được xác định từ ý nghĩa của biến đích.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_99dfcdd5a47e362b4bf29984"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Mô hình cho điểm và ứng dụng cần nhãn có/không. Bước nào có thể chuyển điểm thành nhãn?",
+      "options": {
+        "A": "Đổi tên biến mục tiêu",
+        "B": "Xóa nhãn train",
+        "C": "Chỉ tăng số cột",
+        "D": "So sánh điểm với ngưỡng"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Ngưỡng có thể chuyển đầu ra xác suất hoặc điểm thành nhãn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_1c87abdd3ac6412614d66f7f"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Ứng dụng hiển thị 0,8 từ mô hình chưa calibration. Kết luận nào phù hợp?",
+      "options": {
+        "A": "Chưa thể coi là xác suất thực tế đã được xác thực",
+        "B": "Chắc chắn đúng 80% trong mọi nhóm",
+        "C": "Không cần đánh giá nữa",
+        "D": "Chắc chắn người đó thuộc lớp dương"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Điểm chưa hiệu chỉnh không đồng nghĩa xác suất thực tế.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4cebe6eee3d88d1be5ea3fad"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Email thực sự là spam và mô hình cũng dự đoán spam. Trường hợp này là gì?",
+      "options": {
+        "A": "Dự đoán dương sai",
+        "B": "Bỏ sót dương",
+        "C": "Dự đoán dương đúng",
+        "D": "Không có nhãn để chấm"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "TP là dự đoán dương đúng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_cf91696f7b0b2073f8be30ae"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Email quan trọng không phải spam nhưng bị đánh dấu spam. Đây là gì khi chọn spam là lớp dương?",
+      "options": {
+        "A": "Bỏ sót dương",
+        "B": "Mẫu không dùng được",
+        "C": "Dự đoán dương sai",
+        "D": "Dự đoán dương đúng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "FP là dự đoán dương sai.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_181c0149779b613adaa4d448"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Email thực sự là spam nhưng bộ lọc bỏ qua và trả ham. Đây là gì?",
+      "options": {
+        "A": "Dự đoán dương đúng",
+        "B": "Không có sai lầm",
+        "C": "Dự đoán dương sai",
+        "D": "Bỏ sót trường hợp dương"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "FN là trường hợp dương thật bị bỏ sót.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_a5d39d7bf3e3bb9d830bfc93"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Muốn đo trong các thư bị gắn cờ spam có bao nhiêu thư thật sự spam, bạn dùng công thức nào?",
+      "options": {
+        "A": "TP/(TP+FP)",
+        "B": "FN/(TP+FP)",
+        "C": "TP/(TP+FN)",
+        "D": "FP/(TP+FN)"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Precision đo độ đúng trong các dự đoán dương.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_13b3f48411f075634c8a2d11"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Muốn đo trong tất cả thư spam thật đã tìm được bao nhiêu thư, bạn dùng công thức nào?",
+      "options": {
+        "A": "TP/(TP+FN)",
+        "B": "FP/(TP+FP)",
+        "C": "TP/(TP+FP)",
+        "D": "FN/(TP+FN)"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Recall đo tỷ lệ tìm ra các trường hợp dương thật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_10f25042172014ed40437ad0"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Bạn cần một chỉ số kết hợp P và R bằng trung bình điều hòa. Chọn biểu thức nào khi P+R khác 0?",
+      "options": {
+        "A": "2PR/(P+R)",
+        "B": "(P+R)/2",
+        "C": "P+R",
+        "D": "P-R"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "F1 là trung bình điều hòa của precision và recall.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_9ea13e02f27afc8a3e305023"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Bộ lọc đánh dấu 10 thư là spam và 8 thư trong đó đúng. Precision là bao nhiêu?",
+      "options": {
+        "A": "20%",
+        "B": "80%",
+        "C": "60%",
+        "D": "100%"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Precision = 8/(8+2) = 0,8.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_4996d85f90edab913e054c39"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Trong 10 thư spam thật, bộ lọc tìm được 6. Recall là bao nhiêu?",
+      "options": {
+        "A": "100%",
+        "B": "80%",
+        "C": "40%",
+        "D": "60%"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Recall = 6/(6+4) = 0,6.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_a5512a519c5331c2c577e3a7"
+    },
+    {
+      "topic_id": "AI03",
+      "stem": "Một bộ phân loại có precision và recall đều bằng 50%. F1 là bao nhiêu?",
+      "options": {
+        "A": "50%",
+        "B": "25%",
+        "C": "100%",
+        "D": "75%"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "F1 = 2×0,5×0,5/(0,5+0,5) = 0,5.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI03",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_af070592906b4f281afad43b"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Phân cụm tìm kiếm điều gì?",
+      "options": {
+        "A": "Mật khẩu của đối tượng",
+        "B": "Luật gán nhãn do test cung cấp",
+        "C": "Nhãn đúng có sẵn trong test",
+        "D": "Các nhóm đối tượng tương tự nhau"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Clustering tìm nhóm tương tự khi chưa có nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_ba5a618ad1c5fef990daf158"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Dữ liệu đầu vào của phân cụm trong bài có đặc điểm nào?",
+      "options": {
+        "A": "Chỉ có tên thuật toán",
+        "B": "Chưa có nhãn mục tiêu được cung cấp",
+        "C": "Chỉ có đáp án bài thi",
+        "D": "Đã có mọi nhãn đúng bắt buộc"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Phân cụm không cần nhãn mục tiêu được cung cấp sẵn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_616fbb9d5819216b05073fc4"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "K trong K-means biểu thị điều gì?",
+      "options": {
+        "A": "4 lượt test",
+        "B": "4 cột định danh",
+        "C": "4 nhãn giám sát bắt buộc",
+        "D": "4 tâm cụm"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "K-means tìm K tâm cụm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_68ab4565ffc9ce3dff4abf91"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "K-means gán một điểm vào tâm nào?",
+      "options": {
+        "A": "Tâm gần nhất theo thước đo khoảng cách",
+        "B": "Tâm có số thứ tự nhỏ nhất bất kể khoảng cách",
+        "C": "Tâm có tên ngắn nhất",
+        "D": "Tâm xa nhất"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "K-means gán mỗi điểm cho tâm gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_25f8b47977c73530c0b66505"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Tham số nào phải được chọn cho K-means?",
+      "options": {
+        "A": "Tên sinh viên",
+        "B": "Số nhãn đúng trong test",
+        "C": "K",
+        "D": "Mã trang PDF"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "K-means cần chọn số cụm K.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_5f5fb8a6b6864c2daa682ab8"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Có thể chấm phân cụm như phân loại có nhãn ngay lập tức không?",
+      "options": {
+        "A": "Không có nhãn đúng được cung cấp sẵn",
+        "B": "Mọi cụm đều là một lớp đúng",
+        "C": "Không thể tính khoảng cách",
+        "D": "K-means không trả kết quả"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu phân biệt phân cụm với phân loại có nhãn để chấm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_1e31bbc4b95321b84fed8a0f"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Nhóm tương tác của người học có tự động mang ý nghĩa sư phạm không?",
+      "options": {
+        "A": "Mọi nhóm đều là chuẩn đầu ra",
+        "B": "Nhóm đầu chắc chắn học giỏi nhất",
+        "C": "Cần diễn giải, chưa tự động có ý nghĩa sư phạm",
+        "D": "Nhóm cuối chắc chắn trượt"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Cụm tìm được không tự động có giá trị hay ý nghĩa sư phạm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_bb8b92a7314a401ade141edd"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Ví dụ nào không phải phân cụm trong bài?",
+      "options": {
+        "A": "Phân loại có giám sát",
+        "B": "Phân cụm không nhãn",
+        "C": "Gom nhóm khách chưa phân loại",
+        "D": "K-means tìm tâm chưa nhãn"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Spam/ham từ dữ liệu đã gắn nhãn là bài toán phân loại.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_7a13066161f9a844a021f50e"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "K-means thường dùng thước đo khoảng cách nào?",
+      "options": {
+        "A": "Tên sinh viên",
+        "B": "Số phiên bản",
+        "C": "Euclid",
+        "D": "Màu giao diện"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu K-means thường dựa trên khoảng cách Euclid.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_e58dc0196c802bfcd903f145"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Độ lớn đặc trưng ảnh hưởng gì tới khoảng cách?",
+      "options": {
+        "A": "Thu nhập có thể lấn át khoảng cách",
+        "B": "Khoảng cách luôn bằng 0",
+        "C": "Tuổi chắc chắn luôn lấn át",
+        "D": "Mọi cột tự động ngang nhau"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Các thang đo khác nhau có thể làm đặc trưng trị số lớn chi phối khoảng cách.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_28388d7da730dda0693246fa"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Chuẩn hóa trong ví dụ tuổi và thu nhập nhằm giải quyết vấn đề nào?",
+      "options": {
+        "A": "Thay K bằng số hàng",
+        "B": "Tạo nhãn đúng từ test",
+        "C": "Giảm ảnh hưởng chênh lệch thang đo",
+        "D": "Bảo đảm cụm có ý nghĩa sư phạm"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Chuẩn hóa giúp giảm sự chi phối do thang đo.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_d90df94436bd7ad4dca82677"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Standardization thường hướng tới đặc điểm nào?",
+      "options": {
+        "A": "Trung bình 100, độ lệch chuẩn 100",
+        "B": "Trung bình 1, độ lệch chuẩn 0",
+        "C": "Mọi giá trị đều bằng 1",
+        "D": "Trung bình 0, độ lệch chuẩn 1"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu mô tả standardization về trung bình 0 và độ lệch chuẩn 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_b261a01fc4531d2a1d5ea79a"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Thống kê dùng cho chuẩn hóa nên lấy từ đâu?",
+      "options": {
+        "A": "Train cộng test trước chia",
+        "B": "Chỉ những hàng dự đoán đúng",
+        "C": "Train",
+        "D": "Toàn bộ test"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu yêu cầu dùng thống kê của train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_56fc800a38898460de4747b5"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Vì sao không nên chuẩn hóa student_id tùy tiện?",
+      "options": {
+        "A": "Không, mã định danh không mang nghĩa khoảng cách học tập",
+        "B": "Có, chuẩn hóa tự tạo ý nghĩa cho ID",
+        "C": "Có, ID gần nhau luôn học giống nhau",
+        "D": "Có, ID nhỏ luôn rủi ro thấp"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Mã định danh không có ngữ nghĩa khoảng cách phù hợp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_6419cd9b658a42062c1b2b2e"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Silhouette score cho biết điều gì trong bài?",
+      "options": {
+        "A": "Không cần đánh giá thêm",
+        "B": "Độ tách biệt cụm là một tín hiệu tham khảo",
+        "C": "Cụm chắc chắn có giá trị thực tế",
+        "D": "Mọi người trong cụm có cùng năng lực"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Silhouette là thước đo nội bộ và không chứng minh giá trị thực tế của cụm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_161e229b9cf43d934af47794"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Bạn có các bản ghi chưa được gán nhóm và muốn tìm nhóm tương tự. Mục tiêu phù hợp là gì?",
+      "options": {
+        "A": "Các nhóm đối tượng tương tự nhau",
+        "B": "Nhãn đúng có sẵn trong test",
+        "C": "Luật gán nhãn do test cung cấp",
+        "D": "Mật khẩu của đối tượng"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Clustering tìm nhóm tương tự khi chưa có nhãn mục tiêu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_9f43009fcbc60b9f790e1012"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Tập người học chưa được gán loại học tập từ trước. Điều kiện nào phù hợp với phân cụm?",
+      "options": {
+        "A": "Chưa có nhãn mục tiêu được cung cấp",
+        "B": "Chỉ có đáp án bài thi",
+        "C": "Chỉ có tên thuật toán",
+        "D": "Đã có mọi nhãn đúng bắt buộc"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Phân cụm không cần nhãn mục tiêu được cung cấp sẵn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_39e07c6b4b4f2da1267053b4"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Bạn đặt K=4 khi chạy K-means. Cấu hình này yêu cầu tìm bao nhiêu tâm cụm?",
+      "options": {
+        "A": "4 lượt test",
+        "B": "4 tâm cụm",
+        "C": "4 cột định danh",
+        "D": "4 nhãn giám sát bắt buộc"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "K-means tìm K tâm cụm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_cacf11ed082bf05a8d21f9f0"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Một điểm gần tâm B nhất trong các tâm hiện có. Theo bước gán cụm, nó được đưa vào đâu?",
+      "options": {
+        "A": "Tâm có tên ngắn nhất",
+        "B": "Tâm có số thứ tự nhỏ nhất bất kể khoảng cách",
+        "C": "Tâm xa nhất",
+        "D": "Tâm gần nhất theo thước đo khoảng cách"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "K-means gán mỗi điểm cho tâm gần nhất.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_3178f4f83c1ae6a614b67436"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Trước khi chạy K-means, nhóm phải quyết định số cụm. Tham số cần đặt là gì?",
+      "options": {
+        "A": "Tên sinh viên",
+        "B": "Số nhãn đúng trong test",
+        "C": "K",
+        "D": "Mã trang PDF"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "K-means cần chọn số cụm K.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_ce66f88c6058f6227ad8895c"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Bạn vừa nhận các cụm từ dữ liệu không nhãn. Vì sao chưa thể so trực tiếp với nhãn đúng sẵn có?",
+      "options": {
+        "A": "Không có nhãn đúng được cung cấp sẵn",
+        "B": "Mọi cụm đều là một lớp đúng",
+        "C": "Không thể tính khoảng cách",
+        "D": "K-means không trả kết quả"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu phân biệt phân cụm với phân loại có nhãn để chấm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_2d6b6bba1c7f2086b93898d7"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "K-means tạo ba nhóm tương tác trên website. Kết luận nào phù hợp trước khi có đánh giá thêm?",
+      "options": {
+        "A": "Nhóm đầu chắc chắn học giỏi nhất",
+        "B": "Nhóm cuối chắc chắn trượt",
+        "C": "Mọi nhóm đều là chuẩn đầu ra",
+        "D": "Cần diễn giải, chưa tự động có ý nghĩa sư phạm"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Cụm tìm được không tự động có giá trị hay ý nghĩa sư phạm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_a9d1d5d8faa266071146b558"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Bạn huấn luyện dự đoán spam/ham từ email có nhãn. Công việc đó thuộc mô tả nào?",
+      "options": {
+        "A": "Gom nhóm khách chưa phân loại",
+        "B": "Phân loại có giám sát",
+        "C": "K-means tìm tâm chưa nhãn",
+        "D": "Phân cụm không nhãn"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Spam/ham từ dữ liệu đã gắn nhãn là bài toán phân loại.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_c24f72cd858fe8da41865df1"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Cần nhận diện thước đo phổ biến được nêu cho bước tìm tâm gần nhất. Chọn gì?",
+      "options": {
+        "A": "Màu giao diện",
+        "B": "Số phiên bản",
+        "C": "Tên sinh viên",
+        "D": "Euclid"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu K-means thường dựa trên khoảng cách Euclid.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_316440864bbc030f52b3fd84"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Một cột thu nhập có trị số hàng triệu, cột tuổi chỉ vài chục. Rủi ro nếu dùng trực tiếp là gì?",
+      "options": {
+        "A": "Mọi cột tự động ngang nhau",
+        "B": "Thu nhập có thể lấn át khoảng cách",
+        "C": "Tuổi chắc chắn luôn lấn át",
+        "D": "Khoảng cách luôn bằng 0"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Các thang đo khác nhau có thể làm đặc trưng trị số lớn chi phối khoảng cách.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_9de68aa6a527ca0dfbefb478"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Hai đặc trưng có độ lớn chênh lệch rất nhiều. Lý do cân nhắc chuẩn hóa là gì?",
+      "options": {
+        "A": "Bảo đảm cụm có ý nghĩa sư phạm",
+        "B": "Giảm ảnh hưởng chênh lệch thang đo",
+        "C": "Tạo nhãn đúng từ test",
+        "D": "Thay K bằng số hàng"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Chuẩn hóa giúp giảm sự chi phối do thang đo.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_1b3887dd7a06c34efa12ae54"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Một đặc trưng được chuẩn hóa theo z-score. Trung bình và độ lệch chuẩn mong muốn là gì?",
+      "options": {
+        "A": "Trung bình 1, độ lệch chuẩn 0",
+        "B": "Trung bình 100, độ lệch chuẩn 100",
+        "C": "Trung bình 0, độ lệch chuẩn 1",
+        "D": "Mọi giá trị đều bằng 1"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu mô tả standardization về trung bình 0 và độ lệch chuẩn 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_66ac377c3eeb632546bd8160"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Bạn có train và test. Muốn chuẩn hóa tránh dùng thông tin test, lấy thống kê từ tập nào?",
+      "options": {
+        "A": "Toàn bộ test",
+        "B": "Train",
+        "C": "Chỉ những hàng dự đoán đúng",
+        "D": "Train cộng test trước chia"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu yêu cầu dùng thống kê của train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_b8166eed50d2cc864ea7ce3e"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Mã sinh viên tăng từ 1001 lên 1002. Có nên coi chênh lệch đó là khoảng cách học tập để chuẩn hóa?",
+      "options": {
+        "A": "Có, chuẩn hóa tự tạo ý nghĩa cho ID",
+        "B": "Không, mã định danh không mang nghĩa khoảng cách học tập",
+        "C": "Có, ID nhỏ luôn rủi ro thấp",
+        "D": "Có, ID gần nhau luôn học giống nhau"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Mã định danh không có ngữ nghĩa khoảng cách phù hợp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_68d7a4337eeeba9eb72eea01"
+    },
+    {
+      "topic_id": "AI04",
+      "stem": "Một phép phân cụm có silhouette tốt. Kết luận nào phù hợp?",
+      "options": {
+        "A": "Không cần đánh giá thêm",
+        "B": "Mọi người trong cụm có cùng năng lực",
+        "C": "Cụm chắc chắn có giá trị thực tế",
+        "D": "Độ tách biệt cụm là một tín hiệu tham khảo"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Silhouette là thước đo nội bộ và không chứng minh giá trị thực tế của cụm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI04",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_1b55d96b1d985ce5f8a89a5b"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Cấu trúc mạng nơ-ron gồm những loại lớp nào?",
+      "options": {
+        "A": "Đầu ra → nhãn test → tệp",
+        "B": "Chỉ đầu ra, không có đầu vào",
+        "C": "Mã lớp → tên tệp → mật khẩu",
+        "D": "Đầu vào → lớp ẩn → đầu ra"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Mạng có lớp đầu vào, một hoặc nhiều lớp ẩn và lớp đầu ra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_d1cfe420e9fd4b92b2e26d03"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Một nút nơ-ron thường tính gì trước kích hoạt?",
+      "options": {
+        "A": "Chỉ đếm tên cột",
+        "B": "Chỉ chọn nhãn test",
+        "C": "Tổng có trọng số cộng bias",
+        "D": "Chỉ lấy số thứ tự mẫu"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Một nút thường tổng hợp đầu vào bằng trọng số và bias.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_30b6b72193dae74a2eac57ed"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Hàm kích hoạt thường được dùng để làm gì?",
+      "options": {
+        "A": "Thư mục dữ liệu",
+        "B": "Hàm kích hoạt",
+        "C": "Mã sinh viên",
+        "D": "Tên tệp mô hình"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Hàm kích hoạt tạo tính phi tuyến.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_c6a9dc920120834703b3b563"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Công thức ReLU là gì?",
+      "options": {
+        "A": "-x",
+        "B": "max(0,x)",
+        "C": "min(0,x)",
+        "D": "x²"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "ReLU(x) = max(0,x).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_efa097385d2dc81754e917af"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "ReLU(-3) bằng bao nhiêu?",
+      "options": {
+        "A": "1",
+        "B": "-3",
+        "C": "3",
+        "D": "0"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "max(0,-3) = 0.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_9a9cb74af8778c1547f9a158"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "ReLU(4) bằng bao nhiêu?",
+      "options": {
+        "A": "1",
+        "B": "4",
+        "C": "0",
+        "D": "-4"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "max(0,4) = 4.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_c50d50b2561a263c8c3dda3e"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Softmax thường được dùng cho mục đích nào?",
+      "options": {
+        "A": "Chia ngẫu nhiên nhãn",
+        "B": "Nén mô hình",
+        "C": "Đổi tên cột",
+        "D": "Softmax"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Softmax chuyển logits thành phân phối giá trị không âm có tổng bằng 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_dc88322a0a4d8172e4aa36f6"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Tổng các thành phần đầu ra softmax bằng bao nhiêu?",
+      "options": {
+        "A": "Số lớp",
+        "B": "Không có ràng buộc",
+        "C": "1",
+        "D": "0"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Phân phối softmax có tổng bằng 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_e20564b6a774bc4b9bf4a6f9"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Thêm nhiều lớp có tự động làm mô hình tốt hơn không?",
+      "options": {
+        "A": "Cần dữ liệu, kiến trúc và đánh giá phù hợp",
+        "B": "Số lớp thay thế được đánh giá",
+        "C": "Mô hình sâu không cần dữ liệu",
+        "D": "Mọi lớp thêm đều bảo đảm tăng độ đúng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu cảnh báo nhiều lớp không tự bảo đảm mô hình tốt hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_03ae47683bdf8421e8fffcc9"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Hàm loss đo điều gì?",
+      "options": {
+        "A": "Tên mô hình",
+        "B": "Mã người học",
+        "C": "Hàm mất mát",
+        "D": "Số ký tự trong mã nguồn"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Loss đo mức sai lệch để phục vụ tối ưu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_364864ad465a330a2a006f5a"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Thuật toán tối ưu cập nhật gì khi huấn luyện?",
+      "options": {
+        "A": "Nhãn test theo dự đoán",
+        "B": "Tên tài liệu",
+        "C": "Trọng số mô hình",
+        "D": "Tên sinh viên"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Thuật toán tối ưu cập nhật trọng số để giảm loss trên train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_584d292dfea1ddd09341b72d"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Gradient descent cập nhật theo hướng nào?",
+      "options": {
+        "A": "Không phụ thuộc gradient",
+        "B": "Ngược hướng gradient",
+        "C": "Cùng hướng gradient",
+        "D": "Theo thứ tự tên cột"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Gradient descent cập nhật theo hướng ngược gradient.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_4c68640da3a8a0f640495625"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Learning rate kiểm soát điều gì?",
+      "options": {
+        "A": "Kích thước bước cập nhật",
+        "B": "Tên lớp đầu ra",
+        "C": "Tỷ lệ ký tự trong tệp",
+        "D": "Số nhãn mục tiêu"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Learning rate kiểm soát độ lớn bước cập nhật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_44a44d25cf42bba331f16429"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Overfitting được mô tả như thế nào?",
+      "options": {
+        "A": "Không cần tập validation",
+        "B": "Bảo đảm mô hình tối ưu thực tế",
+        "C": "Học quá sát train, tổng quát hóa kém",
+        "D": "Đã loại mọi sai lệch"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Overfitting làm mô hình khớp train nhưng tổng quát hóa kém.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_0198d3b3304eb3b6a1ec43b5"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Cặp diễn biến loss nào là dấu hiệu overfitting?",
+      "options": {
+        "A": "Train giảm, validation tăng",
+        "B": "Không có validation loss",
+        "C": "Train và validation đều luôn bằng 0",
+        "D": "Chỉ đổi tên biểu đồ"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu train loss giảm trong khi validation loss tăng là dấu hiệu thường gặp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_056a59c75fdf595091ff0bc7"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Bạn cần vẽ sơ đồ mạng có xử lý trung gian. Chọn thứ tự lớp phù hợp.",
+      "options": {
+        "A": "Đầu vào → lớp ẩn → đầu ra",
+        "B": "Chỉ đầu ra, không có đầu vào",
+        "C": "Đầu ra → nhãn test → tệp",
+        "D": "Mã lớp → tên tệp → mật khẩu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Mạng có lớp đầu vào, một hoặc nhiều lớp ẩn và lớp đầu ra.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_02171dfcc242eb272ce773b8"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Nút nhận nhiều đầu vào và trọng số. Phép tổng hợp trước hàm kích hoạt là gì?",
+      "options": {
+        "A": "Chỉ chọn nhãn test",
+        "B": "Chỉ đếm tên cột",
+        "C": "Tổng có trọng số cộng bias",
+        "D": "Chỉ lấy số thứ tự mẫu"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Một nút thường tổng hợp đầu vào bằng trọng số và bias.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_cb50f5087f7d8a2729f6e421"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Mạng cần biểu diễn quan hệ phi tuyến. Thành phần nào trong nút được nêu cho vai trò đó?",
+      "options": {
+        "A": "Hàm kích hoạt",
+        "B": "Mã sinh viên",
+        "C": "Tên tệp mô hình",
+        "D": "Thư mục dữ liệu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Hàm kích hoạt tạo tính phi tuyến.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_315b6c30b9f67dd27ed92e0e"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Bạn cần cài một hàm trả 0 với đầu vào âm và giữ đầu vào dương. Chọn công thức nào?",
+      "options": {
+        "A": "min(0,x)",
+        "B": "max(0,x)",
+        "C": "-x",
+        "D": "x²"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "ReLU(x) = max(0,x).",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_6509d8a14ffc4da845b4d899"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Một nút dùng ReLU nhận giá trị trước kích hoạt -3. Đầu ra là gì?",
+      "options": {
+        "A": "1",
+        "B": "3",
+        "C": "-3",
+        "D": "0"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "max(0,-3) = 0.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_764fcd86aefaf743fdf069ef"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Một nút dùng ReLU nhận giá trị 4 trước kích hoạt. Đầu ra là gì?",
+      "options": {
+        "A": "4",
+        "B": "1",
+        "C": "-4",
+        "D": "0"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "max(0,4) = 4.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_5ddd613856d1e934e7184bbb"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Mạng phân loại nhiều lớp trả logits. Phép biến đổi nào có thể tạo phân phối trên các lớp?",
+      "options": {
+        "A": "Đổi tên cột",
+        "B": "Softmax",
+        "C": "Nén mô hình",
+        "D": "Chia ngẫu nhiên nhãn"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Softmax chuyển logits thành phân phối giá trị không âm có tổng bằng 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_37240aa2d8d9199f83b10df7"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Ứng dụng cộng tất cả giá trị softmax cho các lớp. Kết quả mong đợi là gì?",
+      "options": {
+        "A": "Không có ràng buộc",
+        "B": "Số lớp",
+        "C": "0",
+        "D": "1"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Phân phối softmax có tổng bằng 1.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_33e61b7e5469e91941825fe9"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Nhóm chỉ tăng độ sâu rồi tuyên bố chất lượng chắc chắn tăng. Nhận xét nào đúng?",
+      "options": {
+        "A": "Cần dữ liệu, kiến trúc và đánh giá phù hợp",
+        "B": "Mọi lớp thêm đều bảo đảm tăng độ đúng",
+        "C": "Số lớp thay thế được đánh giá",
+        "D": "Mô hình sâu không cần dữ liệu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu cảnh báo nhiều lớp không tự bảo đảm mô hình tốt hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4cf81f15a117b44dc5fb8fc3"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Trong huấn luyện, nhóm cần đo mức sai lệch của đầu ra. Thành phần nào làm việc này?",
+      "options": {
+        "A": "Mã người học",
+        "B": "Tên mô hình",
+        "C": "Số ký tự trong mã nguồn",
+        "D": "Hàm mất mát"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Loss đo mức sai lệch để phục vụ tối ưu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_71298e032f9b73aa60329a74"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Loss trên train được dùng để điều chỉnh thành phần nào của mạng?",
+      "options": {
+        "A": "Nhãn test theo dự đoán",
+        "B": "Trọng số mô hình",
+        "C": "Tên tài liệu",
+        "D": "Tên sinh viên"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Thuật toán tối ưu cập nhật trọng số để giảm loss trên train.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_e632c541dafe57b3b8119643"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Gradient tại tham số đang dương. Muốn đi theo bước gradient descent, hướng cập nhật là gì?",
+      "options": {
+        "A": "Ngược hướng gradient",
+        "B": "Không phụ thuộc gradient",
+        "C": "Cùng hướng gradient",
+        "D": "Theo thứ tự tên cột"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Gradient descent cập nhật theo hướng ngược gradient.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_29058b0efbc652fd0b00e508"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Muốn thay đổi độ lớn mỗi lần cập nhật trọng số, bạn điều chỉnh gì?",
+      "options": {
+        "A": "Tên lớp đầu ra",
+        "B": "Kích thước bước cập nhật",
+        "C": "Số nhãn mục tiêu",
+        "D": "Tỷ lệ ký tự trong tệp"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Learning rate kiểm soát độ lớn bước cập nhật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_03d6fe8ba82d1932108758c5"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Mạng dự đoán rất tốt trên train nhưng kém trên dữ liệu mới. Đây là dấu hiệu gì?",
+      "options": {
+        "A": "Đã loại mọi sai lệch",
+        "B": "Không cần tập validation",
+        "C": "Học quá sát train, tổng quát hóa kém",
+        "D": "Bảo đảm mô hình tối ưu thực tế"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Overfitting làm mô hình khớp train nhưng tổng quát hóa kém.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_b8c16b8f341b149429ea331a"
+    },
+    {
+      "topic_id": "AI05",
+      "stem": "Qua nhiều vòng huấn luyện, đường loss nào gợi ý cần xem xét regularization hoặc early stopping?",
+      "options": {
+        "A": "Train và validation đều luôn bằng 0",
+        "B": "Không có validation loss",
+        "C": "Chỉ đổi tên biểu đồ",
+        "D": "Train giảm, validation tăng"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu train loss giảm trong khi validation loss tăng là dấu hiệu thường gặp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI05",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_7d0f787b738bf0423f780baa"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Điểm dự báo rủi ro học tập nên được hiểu thế nào?",
+      "options": {
+        "A": "Quyết định kỷ luật tự động",
+        "B": "Kết luận chắc chắn sinh viên sẽ trượt",
+        "C": "Điểm thi chính thức",
+        "D": "Đầu ra tham khảo của mô hình"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Điểm dự báo không phải kết luận chắc chắn về kết quả học tập.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_55b759a71d2c45064bc16c3d"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Vì sao model từ bộ dữ liệu khác có thể giảm chất lượng trên StudyHub?",
+      "options": {
+        "A": "Màu giao diện khác",
+        "B": "Tên website dài hơn",
+        "C": "PDF có số trang khác",
+        "D": "Khác người học và cách thu thập dữ liệu"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Khác biệt dữ liệu và cách đo hoạt động có thể làm suy giảm chất lượng chuyển giao.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_4e5addd1ad6f63f6dca09122"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Calibration nhằm mục tiêu gì?",
+      "options": {
+        "A": "Kiểm tra và hiệu chỉnh xác suất",
+        "B": "Đổi ngôn ngữ giao diện",
+        "C": "Nén trọng số",
+        "D": "Tăng số nút mạng tự động"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Calibration liên hệ điểm dự đoán với tần suất thực tế.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_81c79a576917654d8208a432"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Điểm chưa calibration có thể gọi là xác suất thực tế đã xác thực không?",
+      "options": {
+        "A": "Chắc chắn trượt",
+        "B": "Đúng 70% cho mọi sinh viên",
+        "C": "Chưa đủ cơ sở gọi là xác suất đã xác thực",
+        "D": "Thay được điểm thi"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu cảnh báo cách diễn giải xác suất khi chưa calibration.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_f224484f2f0354f4b6930c64"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "SHAP mô tả điều gì?",
+      "options": {
+        "A": "Quan hệ nhân quả chắc chắn",
+        "B": "Mối liên hệ trong dự đoán của mô hình",
+        "C": "Đáp án quiz chính thức",
+        "D": "Hiệu quả can thiệp đã thử nghiệm"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Đóng góp đặc trưng giải thích dự đoán, không tự chứng minh nhân quả.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_0c97611d996f76f6208c32ad"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Có thể dùng SHAP để khẳng định tăng lượt xem chắc chắn làm đậu không?",
+      "options": {
+        "A": "Đã chứng minh can thiệp có hiệu quả",
+        "B": "Chưa chứng minh tác động nhân quả của việc tăng lượt xem",
+        "C": "Chắc chắn thêm một lượt xem sẽ đậu",
+        "D": "Không cần đánh giá độc lập"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "SHAP không chứng minh quan hệ nhân quả.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_fe9ecb555883e703258d72d0"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Dự báo chưa kiểm chứng nên được dùng ra sao?",
+      "options": {
+        "A": "Tự động đình chỉ mọi trường hợp rủi ro cao",
+        "B": "Ẩn mọi giới hạn khỏi người học",
+        "C": "Dùng như kết quả thi cuối kỳ",
+        "D": "Nêu giới hạn và tránh quyết định bất lợi tự động"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu yêu cầu thông báo giới hạn và tránh quyết định bất lợi từ dự báo chưa kiểm chứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_b959ba816920415a33670521"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "RAG thực hiện bước nào trước khi sinh câu trả lời?",
+      "options": {
+        "A": "Truy xuất đoạn tài liệu liên quan",
+        "B": "Chỉ đọc đáp án quiz chưa nộp",
+        "C": "Dùng mật khẩu người học",
+        "D": "Tự bịa nguồn từ tên môn"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "RAG truy xuất tài liệu rồi cung cấp ngữ cảnh cho mô hình sinh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_20ca93a34b8433519b7a7057"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Citation nên nhận diện những thông tin nào?",
+      "options": {
+        "A": "Tài liệu, phiên bản và trang",
+        "B": "Chỉ thời gian đăng nhập",
+        "C": "Chỉ mã sinh viên",
+        "D": "Chỉ tên mô hình AI"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Citation dẫn đến tài liệu, version và trang hỗ trợ câu trả lời.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_67de2098d127b2198ca76d77"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Có citation đã đủ chứng minh mọi suy luận đúng chưa?",
+      "options": {
+        "A": "Vẫn phải đối chiếu nội dung hỗ trợ kết luận",
+        "B": "Không cần đọc lại PDF",
+        "C": "Mọi câu có link đều đúng",
+        "D": "Tên tài liệu thay thế được bằng chứng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Citation không tự chứng minh mọi suy luận đều đúng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_130cb6bd900ee3a8094c6280"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Nguồn chưa được phép truy cập có được đưa vào RAG không?",
+      "options": {
+        "A": "Loại nguồn khỏi ngữ cảnh",
+        "B": "Dùng vì điểm tương đồng cao",
+        "C": "Dùng rồi giấu tên tài liệu",
+        "D": "Gửi toàn bộ PDF cho mô hình"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu không được phép không được dùng làm nguồn RAG.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_878ac1633eed75d03674f05e"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Tài liệu đã thu hồi có nên tiếp tục dùng cho câu trả lời mới không?",
+      "options": {
+        "A": "Dùng nếu câu hỏi ngắn",
+        "B": "Ngừng sử dụng nguồn đó",
+        "C": "Dùng rồi đổi số trang",
+        "D": "Dùng vì có trong lịch sử"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Nguồn đã thu hồi không còn hợp lệ cho RAG.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_2c5c70add0a46f3043cea0b2"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Trợ giảng nên làm gì khi thiếu chứng cứ?",
+      "options": {
+        "A": "Khẳng định đáp án theo trí nhớ",
+        "B": "Tạo số trang ngẫu nhiên",
+        "C": "Nêu giới hạn thay vì bịa câu trả lời",
+        "D": "Bịa một đoạn trích hợp lý"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Thiếu nguồn cần báo rõ giới hạn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_a60f768f12b06f1e4c4a9576"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Lượt xem PDF có tự chứng minh thành thạo kỹ năng không?",
+      "options": {
+        "A": "Chắc chắn đã thành thạo",
+        "B": "Cần bằng chứng học tập phù hợp khác",
+        "C": "Không cần chấm bài",
+        "D": "Tự động đạt mọi quiz"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Số lần mở trang không phải bằng chứng hiểu bài.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_057f50c4958a829a1003f1de"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Ví dụ nào phù hợp hơn để đánh giá hiểu kỹ năng?",
+      "options": {
+        "A": "Thời điểm đổi mật khẩu",
+        "B": "Số lần tải lại trang",
+        "C": "Tên hiển thị của người học",
+        "D": "Câu hỏi liên quan đã được chấm"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu câu hỏi được chấm là một loại bằng chứng học tập phù hợp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_12d53eefd98fdc72a8147d54"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Một sinh viên có điểm rủi ro cao. Kết luận nào phù hợp?",
+      "options": {
+        "A": "Điểm thi chính thức",
+        "B": "Kết luận chắc chắn sinh viên sẽ trượt",
+        "C": "Đầu ra tham khảo của mô hình",
+        "D": "Quyết định kỷ luật tự động"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Điểm dự báo không phải kết luận chắc chắn về kết quả học tập.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_b9d8b3785d02a4fdffcffbed"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Mô hình học từ nơi khác rồi dùng cho nhóm người học mới. Rủi ro chính là gì?",
+      "options": {
+        "A": "PDF có số trang khác",
+        "B": "Khác người học và cách thu thập dữ liệu",
+        "C": "Màu giao diện khác",
+        "D": "Tên website dài hơn"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Khác biệt dữ liệu và cách đo hoạt động có thể làm suy giảm chất lượng chuyển giao.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_21bf814245e041ae8ac9c1ef"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Nhóm muốn kiểm tra điểm dự đoán có tương ứng tần suất xảy ra thực tế không. Họ đang làm gì?",
+      "options": {
+        "A": "Đổi ngôn ngữ giao diện",
+        "B": "Kiểm tra và hiệu chỉnh xác suất",
+        "C": "Tăng số nút mạng tự động",
+        "D": "Nén trọng số"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Calibration liên hệ điểm dự đoán với tần suất thực tế.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_21edb894c3ec4a5019d681d4"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Dashboard có điểm 0,7 nhưng chưa hiệu chỉnh trên người học đích. Cách diễn giải nào đúng?",
+      "options": {
+        "A": "Chắc chắn trượt",
+        "B": "Đúng 70% cho mọi sinh viên",
+        "C": "Chưa đủ cơ sở gọi là xác suất đã xác thực",
+        "D": "Thay được điểm thi"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu cảnh báo cách diễn giải xác suất khi chưa calibration.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_ceb0c1fd624a9de20479b86e"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Đặc trưng hoạt động có đóng góp SHAP lớn. Bằng chứng này cho thấy điều gì?",
+      "options": {
+        "A": "Mối liên hệ trong dự đoán của mô hình",
+        "B": "Hiệu quả can thiệp đã thử nghiệm",
+        "C": "Quan hệ nhân quả chắc chắn",
+        "D": "Đáp án quiz chính thức"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Đóng góp đặc trưng giải thích dự đoán, không tự chứng minh nhân quả.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_081c8c54323525dc98c340a0"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Một biểu đồ SHAP cho thấy nhiều lượt xem liên hệ rủi ro thấp. Kết luận nào phù hợp?",
+      "options": {
+        "A": "Chắc chắn thêm một lượt xem sẽ đậu",
+        "B": "Đã chứng minh can thiệp có hiệu quả",
+        "C": "Không cần đánh giá độc lập",
+        "D": "Chưa chứng minh tác động nhân quả của việc tăng lượt xem"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "SHAP không chứng minh quan hệ nhân quả.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_042de6475069fecea2a95e5f"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Trường định tự động hạn chế quyền học vì điểm rủi ro chưa xác thực. Hướng xử lý phù hợp là gì?",
+      "options": {
+        "A": "Ẩn mọi giới hạn khỏi người học",
+        "B": "Tự động đình chỉ mọi trường hợp rủi ro cao",
+        "C": "Nêu giới hạn và tránh quyết định bất lợi tự động",
+        "D": "Dùng như kết quả thi cuối kỳ"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu yêu cầu thông báo giới hạn và tránh quyết định bất lợi từ dự báo chưa kiểm chứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 2
+        }
+      ],
+      "id": "XLSX_6d1f35e552050986cde168a3"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Trợ giảng cần trả lời theo học liệu. Nó nên lấy ngữ cảnh bằng cách nào?",
+      "options": {
+        "A": "Tự bịa nguồn từ tên môn",
+        "B": "Chỉ đọc đáp án quiz chưa nộp",
+        "C": "Truy xuất đoạn tài liệu liên quan",
+        "D": "Dùng mật khẩu người học"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "RAG truy xuất tài liệu rồi cung cấp ngữ cảnh cho mô hình sinh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_af25b632c8280f78f3bc6901"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Người học bấm nguồn để kiểm tra câu trả lời. Thông tin nào cần giúp họ mở đúng chỗ?",
+      "options": {
+        "A": "Chỉ thời gian đăng nhập",
+        "B": "Tài liệu, phiên bản và trang",
+        "C": "Chỉ mã sinh viên",
+        "D": "Chỉ tên mô hình AI"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Citation dẫn đến tài liệu, version và trang hỗ trợ câu trả lời.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_c1fb7d8a6948df62eeb1ae5f"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Câu trả lời có liên kết PDF nhưng kết luận khác nội dung trang. Nhận xét nào đúng?",
+      "options": {
+        "A": "Không cần đọc lại PDF",
+        "B": "Mọi câu có link đều đúng",
+        "C": "Tên tài liệu thay thế được bằng chứng",
+        "D": "Vẫn phải đối chiếu nội dung hỗ trợ kết luận"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Citation không tự chứng minh mọi suy luận đều đúng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_f27e6768fa92e4977d855d04"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Một PDF của lớp khác rất liên quan nhưng người học chưa có quyền. Trợ giảng nên làm gì?",
+      "options": {
+        "A": "Loại nguồn khỏi ngữ cảnh",
+        "B": "Dùng rồi giấu tên tài liệu",
+        "C": "Dùng vì điểm tương đồng cao",
+        "D": "Gửi toàn bộ PDF cho mô hình"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu không được phép không được dùng làm nguồn RAG.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_ed0986152db31fd6aa58ae1a"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Một PDF từng công bố nhưng hiện bị thu hồi. Cách xử lý đúng là gì?",
+      "options": {
+        "A": "Ngừng sử dụng nguồn đó",
+        "B": "Dùng vì có trong lịch sử",
+        "C": "Dùng nếu câu hỏi ngắn",
+        "D": "Dùng rồi đổi số trang"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Nguồn đã thu hồi không còn hợp lệ cho RAG.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_8e549e57c8c64a4cbecfc100"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Người học hỏi nội dung không có trong nguồn hiện tại. Phản hồi nào phù hợp?",
+      "options": {
+        "A": "Bịa một đoạn trích hợp lý",
+        "B": "Nêu giới hạn thay vì bịa câu trả lời",
+        "C": "Khẳng định đáp án theo trí nhớ",
+        "D": "Tạo số trang ngẫu nhiên"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Thiếu nguồn cần báo rõ giới hạn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_523eb63964a94268c4e13e9a"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Một người mở cùng trang nhiều lần. Kết luận nào phù hợp về năng lực?",
+      "options": {
+        "A": "Không cần chấm bài",
+        "B": "Chắc chắn đã thành thạo",
+        "C": "Tự động đạt mọi quiz",
+        "D": "Cần bằng chứng học tập phù hợp khác"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Số lần mở trang không phải bằng chứng hiểu bài.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_36d4a026b5a3e6ff6507601c"
+    },
+    {
+      "topic_id": "AI06",
+      "stem": "Cần phân biệt hoạt động truy cập với mức hiểu kiến thức. Chọn bằng chứng phù hợp hơn.",
+      "options": {
+        "A": "Tên hiển thị của người học",
+        "B": "Thời điểm đổi mật khẩu",
+        "C": "Câu hỏi liên quan đã được chấm",
+        "D": "Số lần tải lại trang"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu câu hỏi được chấm là một loại bằng chứng học tập phù hợp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "AI06",
+          "pdf_page": 3
+        }
+      ],
+      "id": "XLSX_722af53ef17c4b80c1cb8e5b"
+    }
+  ]
+}

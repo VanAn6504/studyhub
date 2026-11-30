@@ -1,0 +1,5045 @@
+{
+  "course_code": "MOBILE_MULTIPLATFORM",
+  "questions": [
+    {
+      "topic_id": "FL01",
+      "stem": "Flutter dùng ngôn ngữ nào để viết ứng dụng?",
+      "options": {
+        "A": "Kotlin",
+        "B": "Dart",
+        "C": "Swift",
+        "D": "C#"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide giới thiệu Flutter sử dụng Dart.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_d51b5b0c75cd9b9a4417f57b"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Flutter được giới thiệu là gì?",
+      "options": {
+        "A": "Máy chủ thư điện tử",
+        "B": "Công cụ chỉ nén ảnh",
+        "C": "Hệ quản trị SQL",
+        "D": "Flutter"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Flutter là UI SDK mã nguồn mở dùng cho nhiều nền tảng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_cbb4065ca88d9d424d05b4f5"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Điểm chính của single codebase trong Flutter là gì?",
+      "options": {
+        "A": "Một nền mã dùng để xây dựng ứng dụng cho nhiều nền tảng",
+        "B": "Không cần mã nguồn",
+        "C": "Mỗi màn hình bắt buộc một ngôn ngữ khác",
+        "D": "Chỉ chạy trên một hệ điều hành"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Flutter hỗ trợ xây dựng nhiều nền tảng từ một codebase.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_af7060bbb2a228e7ca9b9447"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Dart có định hướng lập trình nào được nêu trong bài?",
+      "options": {
+        "A": "Hướng đối tượng",
+        "B": "Chỉ truy vấn SQL",
+        "C": "Chỉ ngôn ngữ đánh dấu",
+        "D": "Chỉ mô tả stylesheet"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Dart được giới thiệu là ngôn ngữ đa dụng hướng đối tượng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_b835212287f950d5207181a3"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Đơn vị phát triển Dart được nêu là ai?",
+      "options": {
+        "A": "Adobe",
+        "B": "Oracle",
+        "C": "Google",
+        "D": "Mozilla"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide giới thiệu Dart do Google phát triển.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_a0fcfce94a6cd7558ad78a19"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Hai hình thức biên dịch được nêu của Dart là gì?",
+      "options": {
+        "A": "TCP và UDP",
+        "B": "JIT và AOT",
+        "C": "HTML và CSS",
+        "D": "SQL và HTTP"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Dart hỗ trợ JIT và AOT.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_f86a7d492db3dcb9359a861e"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Null safety nhằm hỗ trợ vấn đề nào?",
+      "options": {
+        "A": "Đổi màu widget",
+        "B": "Chia trang danh sách",
+        "C": "Null safety",
+        "D": "Nén tài nguyên"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu null safety và lợi ích giảm lỗi lúc chạy.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_0ff3ff223f1a022741f0d513"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Dart được mô tả có thể chạy ở những môi trường nào?",
+      "options": {
+        "A": "Dart chỉ chạy trong cơ sở dữ liệu",
+        "B": "Dart chỉ chạy trên iOS",
+        "C": "Dart hỗ trợ nhiều môi trường gồm web, mobile và desktop",
+        "D": "Dart chỉ chạy trên Android"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide liệt kê web, mobile, desktop và server.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_b8acf974d232a4763222125d"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Cặp khái niệm nào thuộc OOP của Dart trong slide?",
+      "options": {
+        "A": "Chỉ pixel và màu",
+        "B": "Chỉ bảng và khóa ngoại",
+        "C": "Lớp và kế thừa",
+        "D": "Chỉ route và HTTP"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu classes, inheritance và mixins.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_083464fc64bec5857669329d"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Mixins được nhắc tới trong nhóm tính năng nào của Dart?",
+      "options": {
+        "A": "Giao thức email",
+        "B": "Lập trình hướng đối tượng",
+        "C": "Nén tệp",
+        "D": "Cấu hình mạng"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Mixins được liệt kê cùng các tính năng OOP.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_8db37c864f3e61c12c0a3954"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Nhận định nào đúng về hệ kiểu Dart được nêu?",
+      "options": {
+        "A": "Không tồn tại kiểu dữ liệu",
+        "B": "Mọi biến bắt buộc là số nguyên",
+        "C": "Kiểu mạnh với những lựa chọn linh hoạt",
+        "D": "Mọi biến bắt buộc là chuỗi"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide mô tả strong typing với sự linh hoạt qua var và dynamic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_7709f545e08b9c79aa3c6017"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Một lợi ích của Flutter/Dart trong bài là gì?",
+      "options": {
+        "A": "Không thể xây giao diện",
+        "B": "Khả năng đa nền tảng",
+        "C": "Chỉ chạy trên máy chủ",
+        "D": "Bắt buộc viết lại mọi nền tảng"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide ưu điểm có Cross-Platform.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_aa7caed46549104f7ad9e1ec"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Null safety kết hợp kiểu mạnh có lợi ích nào?",
+      "options": {
+        "A": "Strong typing và null safety",
+        "B": "Xóa toàn bộ kiểm tra kiểu",
+        "C": "Chỉ thêm ảnh nền",
+        "D": "Đổi tên project và đổi icon"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu kiểu mạnh và null safety giúp giảm lỗi runtime.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_d85d32306b70d27931fe203b"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Hot reload được nhắc với lợi ích nào?",
+      "options": {
+        "A": "Chỉ tải dữ liệu SQL",
+        "B": "Chỉ đổi tên tệp",
+        "C": "Chỉ xóa cache trình duyệt",
+        "D": "Hot reload"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Slide so sánh nêu hot reload hỗ trợ phát triển nhanh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_8778e04fc904628a733a4c5a"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Hai bộ widget giao diện nào được nêu trong bài?",
+      "options": {
+        "A": "NumPy và Pandas",
+        "B": "JDBC và ODBC",
+        "C": "Material và Cupertino",
+        "D": "Express và FastAPI"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu Material và Cupertino trong thư viện UI Flutter.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_96ccaa7a5a69c7f8caa8cb36"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn bắt đầu học ngôn ngữ chính của Flutter để viết màn hình. Chọn gì?",
+      "options": {
+        "A": "C#",
+        "B": "Dart",
+        "C": "Swift",
+        "D": "Kotlin"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide giới thiệu Flutter sử dụng Dart.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_a5c07406c5c604563ce8e9cb"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Nhóm cần SDK giao diện dùng chung mã nguồn cho nhiều nền tảng. Công cụ nào phù hợp mô tả trong bài?",
+      "options": {
+        "A": "Flutter",
+        "B": "Hệ quản trị SQL",
+        "C": "Công cụ chỉ nén ảnh",
+        "D": "Máy chủ thư điện tử"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Flutter là UI SDK mã nguồn mở dùng cho nhiều nền tảng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_5d3eb6c92e6e91d611038552"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Nhóm muốn chia sẻ phần lớn mã ứng dụng giữa các nền tảng. Mô tả nào đúng?",
+      "options": {
+        "A": "Mỗi màn hình bắt buộc một ngôn ngữ khác",
+        "B": "Không cần mã nguồn",
+        "C": "Chỉ chạy trên một hệ điều hành",
+        "D": "Một nền mã dùng để xây dựng ứng dụng cho nhiều nền tảng"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Flutter hỗ trợ xây dựng nhiều nền tảng từ một codebase.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_0fc105e6ae8f1a637db137bb"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn cần ngôn ngữ có lớp và đối tượng để làm Flutter. Dart thuộc nhóm nào?",
+      "options": {
+        "A": "Chỉ truy vấn SQL",
+        "B": "Hướng đối tượng",
+        "C": "Chỉ ngôn ngữ đánh dấu",
+        "D": "Chỉ mô tả stylesheet"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Dart được giới thiệu là ngôn ngữ đa dụng hướng đối tượng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_d85d5a9a956d06a41969a92b"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Khi giới thiệu nguồn gốc Dart, tên tổ chức nào phù hợp tài liệu?",
+      "options": {
+        "A": "Oracle",
+        "B": "Adobe",
+        "C": "Mozilla",
+        "D": "Google"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Slide giới thiệu Dart do Google phát triển.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_ccc9925a43d6bf19a4db8163"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Khi so sánh khả năng biên dịch Dart, cặp thuật ngữ nào xuất hiện trong bài?",
+      "options": {
+        "A": "SQL và HTTP",
+        "B": "HTML và CSS",
+        "C": "JIT và AOT",
+        "D": "TCP và UDP"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Dart hỗ trợ JIT và AOT.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_50f0668f2e15e05d8c4d5fbc"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn muốn giảm lỗi do xử lý giá trị null không hợp lệ. Đặc tính nào cần quan tâm?",
+      "options": {
+        "A": "Chia trang danh sách",
+        "B": "Null safety",
+        "C": "Đổi màu widget",
+        "D": "Nén tài nguyên"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu null safety và lợi ích giảm lỗi lúc chạy.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_9860437b44086d30d27b3812"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Một ứng dụng muốn dùng Dart trên web, mobile và desktop. Nhận định nào phù hợp?",
+      "options": {
+        "A": "Dart hỗ trợ nhiều môi trường gồm web, mobile và desktop",
+        "B": "Dart chỉ chạy trên Android",
+        "C": "Dart chỉ chạy trên iOS",
+        "D": "Dart chỉ chạy trong cơ sở dữ liệu"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Slide liệt kê web, mobile, desktop và server.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_ac7402a34a4e5bee3bd0fae5"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn muốn tái sử dụng kiểu bằng quan hệ lớp cha–con. Đặc trưng nào được nêu?",
+      "options": {
+        "A": "Chỉ pixel và màu",
+        "B": "Lớp và kế thừa",
+        "C": "Chỉ bảng và khóa ngoại",
+        "D": "Chỉ route và HTTP"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu classes, inheritance và mixins.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_d81265bb26f089a774c24b74"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Nhóm đang đọc danh sách lớp, kế thừa và mixins. Đây là nhóm kiến thức gì?",
+      "options": {
+        "A": "Lập trình hướng đối tượng",
+        "B": "Cấu hình mạng",
+        "C": "Nén tệp",
+        "D": "Giao thức email"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Mixins được liệt kê cùng các tính năng OOP.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_40aa20d6e6d36300833d66fe"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn thấy var và dynamic trong tài liệu. Cách mô tả chung nào đúng?",
+      "options": {
+        "A": "Mọi biến bắt buộc là số nguyên",
+        "B": "Mọi biến bắt buộc là chuỗi",
+        "C": "Không tồn tại kiểu dữ liệu",
+        "D": "Kiểu mạnh với những lựa chọn linh hoạt"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Slide mô tả strong typing với sự linh hoạt qua var và dynamic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_e87507314e99a7f4a571ca61"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Nhóm cần hỗ trợ web, mobile và desktop. Lợi thế nào liên quan trực tiếp?",
+      "options": {
+        "A": "Khả năng đa nền tảng",
+        "B": "Bắt buộc viết lại mọi nền tảng",
+        "C": "Không thể xây giao diện",
+        "D": "Chỉ chạy trên máy chủ"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Slide ưu điểm có Cross-Platform.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_be36d16a463f6ca15a262497"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Ứng dụng muốn giảm nhóm lỗi kiểu và null lúc chạy. Cặp tính năng nào đáp ứng?",
+      "options": {
+        "A": "Xóa toàn bộ kiểm tra kiểu",
+        "B": "Đổi tên project và đổi icon",
+        "C": "Chỉ thêm ảnh nền",
+        "D": "Strong typing và null safety"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu kiểu mạnh và null safety giúp giảm lỗi runtime.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_339b613108dcc6fffed9d1aa"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn chỉnh giao diện rồi muốn phản hồi nhanh trong phát triển. Tính năng nào được nêu?",
+      "options": {
+        "A": "Chỉ đổi tên tệp",
+        "B": "Chỉ xóa cache trình duyệt",
+        "C": "Chỉ tải dữ liệu SQL",
+        "D": "Hot reload"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Slide so sánh nêu hot reload hỗ trợ phát triển nhanh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_907d31f03f3c7269cad837f8"
+    },
+    {
+      "topic_id": "FL01",
+      "stem": "Bạn tìm bộ giao diện theo phong cách Material và iOS trong Flutter. Cặp tên nào đúng?",
+      "options": {
+        "A": "Material và Cupertino",
+        "B": "Express và FastAPI",
+        "C": "JDBC và ODBC",
+        "D": "NumPy và Pandas"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu Material và Cupertino trong thư viện UI Flutter.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_f180453be49724ace1e55b22"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Vì sao cần thêm thư mục SDK Flutter vào PATH?",
+      "options": {
+        "A": "Đường dẫn Flutter trong PATH",
+        "B": "Thư mục ảnh chụp",
+        "C": "Màu nền IDE",
+        "D": "Tên icon ứng dụng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide hướng dẫn thêm vị trí Flutter SDK vào PATH.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_06109454768b6a24e3165841"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Lệnh nào dùng chấp nhận license Android được nêu trong tài liệu?",
+      "options": {
+        "A": "flutter pub --accept-all",
+        "B": "dart format --license",
+        "C": "flutter clean --ios-license",
+        "D": "flutter doctor --android-licenses"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu dùng flutter doctor --android-licenses.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_f9f5a84a1f1d897afed86c2d"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Tên project Flutter nên theo kiểu nào?",
+      "options": {
+        "A": "note.app!",
+        "B": "note_app",
+        "C": "NOTE-APP",
+        "D": "Note App"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu yêu cầu lowercase_with_underscores.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_797cd85c055dabbe54237cea"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Thư mục lib trong project Flutter có vai trò gì?",
+      "options": {
+        "A": "Thư mục cache hệ điều hành",
+        "B": "lib",
+        "C": "android",
+        "D": "ios"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "lib chứa mã Dart của ứng dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_6c2f14fab8a8179ed3f19900"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Thư mục android chứa loại tệp nào?",
+      "options": {
+        "A": "test",
+        "B": "android",
+        "C": "Thư mục tải xuống",
+        "D": "lib"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Thư mục android chứa phần riêng cho nền tảng Android.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_dbca86b28770f4834b2c1ef8"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Thư mục ios có vai trò gì?",
+      "options": {
+        "A": "Thư mục tài liệu người dùng",
+        "B": "android",
+        "C": "lib",
+        "D": "ios"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Thư mục ios chứa project và cấu hình riêng cho iOS.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_d85199e1d21f25ce6ec7e26d"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Layer-first tổ chức mã theo tiêu chí nào?",
+      "options": {
+        "A": "Theo ngày commit",
+        "B": "Theo tên người dùng",
+        "C": "Theo màu giao diện",
+        "D": "Theo lớp trách nhiệm"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Layer-first phân chia mã theo các lớp trách nhiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_8303d4e28c4bab1917f9db99"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Feature-first tổ chức mã theo tiêu chí nào?",
+      "options": {
+        "A": "Theo kích thước ảnh",
+        "B": "Theo phần mở rộng tệp duy nhất",
+        "C": "Theo thứ tự bảng chữ cái của biến",
+        "D": "Theo tính năng"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Feature-first gom mã theo từng chức năng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_6ff2111fde166eed4d86c6a0"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Lớp data chịu trách nhiệm gì trong ví dụ layer-first?",
+      "options": {
+        "A": "Chỉ widget trang chủ",
+        "B": "Chỉ file ảnh",
+        "C": "Chỉ theme",
+        "D": "Data"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Lớp data xử lý dữ liệu, repository và các nguồn dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_101cd8a9dd915abe70796eac"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Nguyên tắc Single Responsibility nói điều gì?",
+      "options": {
+        "A": "Mỗi phần có một trách nhiệm chính",
+        "B": "Mỗi phần phải làm tất cả việc",
+        "C": "Mỗi hàm phải có tên một ký tự",
+        "D": "Mỗi màn hình một repository bất kỳ"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Single Responsibility nhấn mạnh một phần có một trách nhiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 52
+        }
+      ],
+      "id": "XLSX_473a1323388c06d8fa5a791e"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "DRY khuyên điều gì?",
+      "options": {
+        "A": "Sao chép thêm để dễ sửa",
+        "B": "Tránh lặp lại logic",
+        "C": "Bỏ xử lý lỗi",
+        "D": "Xóa tên biến"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "DRY là nguyên tắc tránh lặp logic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 53
+        }
+      ],
+      "id": "XLSX_1c16fc735bdc2d7f4f5257d1"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Biến và phương thức Dart được khuyên đặt tên theo kiểu nào?",
+      "options": {
+        "A": "STUDENT-COUNT",
+        "B": "Student_Count",
+        "C": "studentCount",
+        "D": "student.count"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu dùng camelCase cho biến và phương thức.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_d4b677e7bb422b046f2f0c71"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Tên lớp Dart nên theo kiểu nào?",
+      "options": {
+        "A": "user-profile",
+        "B": "USER.PROFILE",
+        "C": "UserProfile",
+        "D": "user_profile"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tên lớp và enum dùng PascalCase.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_26e9d2eaf73d8d0e88c9e3d5"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Tên tệp Dart nên theo kiểu nào?",
+      "options": {
+        "A": "Login Screen.dart",
+        "B": "login_screen.dart",
+        "C": "LoginScreen.dart",
+        "D": "login-screen.dart"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu snake_case cho tên tệp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_7a7be262c03dab409b605eb8"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Lệnh nào dùng định dạng mã Dart trong slide?",
+      "options": {
+        "A": "flutter run --format-code",
+        "B": "dart compile --style",
+        "C": "dart format .",
+        "D": "flutter pub format-all"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu khuyên chạy dart format .",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 61
+        }
+      ],
+      "id": "XLSX_302034f15c89f67b4b450015"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Terminal không tìm thấy lệnh flutter dù đã giải nén SDK. Bạn nên kiểm tra gì trước?",
+      "options": {
+        "A": "Tên icon ứng dụng",
+        "B": "Thư mục ảnh chụp",
+        "C": "Đường dẫn Flutter trong PATH",
+        "D": "Màu nền IDE"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide hướng dẫn thêm vị trí Flutter SDK vào PATH.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_ffcf50df816a916ffe7ed946"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Môi trường Flutter báo thiếu chấp nhận giấy phép Android. Lệnh nào được hướng dẫn?",
+      "options": {
+        "A": "flutter doctor --android-licenses",
+        "B": "dart format --license",
+        "C": "flutter clean --ios-license",
+        "D": "flutter pub --accept-all"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu dùng flutter doctor --android-licenses.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_efc03f3bf61cb8751a46a161"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Bạn cần đặt tên một project là ứng dụng ghi chú. Cách đặt nào đúng quy ước được nêu?",
+      "options": {
+        "A": "note_app",
+        "B": "NOTE-APP",
+        "C": "note.app!",
+        "D": "Note App"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu yêu cầu lowercase_with_underscores.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_fb30476fd6106c1f85487675"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Bạn cần tìm mã Dart của ứng dụng để sửa logic màn hình. Chọn thư mục nào?",
+      "options": {
+        "A": "ios",
+        "B": "android",
+        "C": "lib",
+        "D": "Thư mục cache hệ điều hành"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "lib chứa mã Dart của ứng dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_304e6af5b98780f87225ca3e"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Cần chỉnh Android manifest và cấu hình build Android. Nên tìm trong đâu?",
+      "options": {
+        "A": "android",
+        "B": "Thư mục tải xuống",
+        "C": "test",
+        "D": "lib"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Thư mục android chứa phần riêng cho nền tảng Android.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_c22fc7db3e9278c9d0f92337"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Cần kiểm tra cấu hình riêng của phiên bản iOS. Nên mở thư mục nào?",
+      "options": {
+        "A": "lib",
+        "B": "android",
+        "C": "Thư mục tài liệu người dùng",
+        "D": "ios"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Thư mục ios chứa project và cấu hình riêng cho iOS.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 36
+        }
+      ],
+      "id": "XLSX_1f3332ad22d8dcc200d6e4ae"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Project đặt presentation, domain và data thành các nhóm chính. Đây là cách tổ chức gì?",
+      "options": {
+        "A": "Theo ngày commit",
+        "B": "Theo lớp trách nhiệm",
+        "C": "Theo tên người dùng",
+        "D": "Theo màu giao diện"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Layer-first phân chia mã theo các lớp trách nhiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_a5bf96aaaa0ee41c6e7775a0"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Project có các thư mục authentication, home và profile chứa mã cho từng chức năng. Đây là cách gì?",
+      "options": {
+        "A": "Theo tính năng",
+        "B": "Theo kích thước ảnh",
+        "C": "Theo phần mở rộng tệp duy nhất",
+        "D": "Theo thứ tự bảng chữ cái của biến"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Feature-first gom mã theo từng chức năng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 41
+        }
+      ],
+      "id": "XLSX_bc750149b797998db5e1a156"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Bạn thêm repository và nguồn dữ liệu local/remote. Nhóm lớp nào được nêu để đặt chúng?",
+      "options": {
+        "A": "Data",
+        "B": "Chỉ widget trang chủ",
+        "C": "Chỉ theme",
+        "D": "Chỉ file ảnh"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Lớp data xử lý dữ liệu, repository và các nguồn dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_2ba496cc69546c88739b80b3"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Một hàm vừa gọi mạng, xử lý dữ liệu và dựng giao diện rất dài. Nguyên tắc nào gợi ý tách trách nhiệm?",
+      "options": {
+        "A": "Mỗi hàm phải có tên một ký tự",
+        "B": "Mỗi màn hình một repository bất kỳ",
+        "C": "Mỗi phần có một trách nhiệm chính",
+        "D": "Mỗi phần phải làm tất cả việc"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Single Responsibility nhấn mạnh một phần có một trách nhiệm.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 52
+        }
+      ],
+      "id": "XLSX_5c2fd65b5ec7294c9eb140c9"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Cùng một quy tắc xử lý bị chép lại nhiều nơi. Nguyên tắc nào phù hợp để xem xét tái sử dụng?",
+      "options": {
+        "A": "Tránh lặp lại logic",
+        "B": "Xóa tên biến",
+        "C": "Sao chép thêm để dễ sửa",
+        "D": "Bỏ xử lý lỗi"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "DRY là nguyên tắc tránh lặp logic.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 53
+        }
+      ],
+      "id": "XLSX_9283c778323ebd15ace92fad"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Bạn đặt tên biến đếm học viên. Cách viết nào khớp quy tắc trong slide?",
+      "options": {
+        "A": "student.count",
+        "B": "studentCount",
+        "C": "STUDENT-COUNT",
+        "D": "Student_Count"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu dùng camelCase cho biến và phương thức.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_8f28436caf0d71413a609876"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Cần đặt tên một lớp hồ sơ người dùng. Cách viết nào phù hợp?",
+      "options": {
+        "A": "USER.PROFILE",
+        "B": "UserProfile",
+        "C": "user_profile",
+        "D": "user-profile"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tên lớp và enum dùng PascalCase.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_12a1fb3642e13e23de610088"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Bạn tạo tệp chứa màn hình đăng nhập. Tên nào phù hợp quy tắc?",
+      "options": {
+        "A": "LoginScreen.dart",
+        "B": "login-screen.dart",
+        "C": "login_screen.dart",
+        "D": "Login Screen.dart"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu snake_case cho tên tệp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 55
+        }
+      ],
+      "id": "XLSX_dfee5649b605ffbf2fad3236"
+    },
+    {
+      "topic_id": "FL02",
+      "stem": "Trước khi bàn giao, bạn muốn định dạng các tệp trong thư mục hiện tại. Chọn lệnh nào?",
+      "options": {
+        "A": "flutter run --format-code",
+        "B": "dart compile --style",
+        "C": "flutter pub format-all",
+        "D": "dart format ."
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Tài liệu khuyên chạy dart format .",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH02",
+          "pdf_page": 61
+        }
+      ],
+      "id": "XLSX_5c49d06a0a5a76a7ddfa848f"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Thành phần cơ bản xây dựng UI Flutter là gì?",
+      "options": {
+        "A": "Bảng SQL",
+        "B": "Socket",
+        "C": "Widget",
+        "D": "Process hệ điều hành"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Các thành phần giao diện trong Flutter được tổ chức bằng widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_84e3822234f7f2d0c0e43dab"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Widget tree biểu diễn điều gì?",
+      "options": {
+        "A": "Bảng điểm học viên",
+        "B": "Lịch sử commit",
+        "C": "Danh sách kết nối mạng",
+        "D": "Cây quan hệ cha–con của widget"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Widget tree mô tả cấu trúc cha và các widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_f2e5f6e1d85f203f6b5f573e"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Widget cha có quan hệ gì với widget con?",
+      "options": {
+        "A": "Một bảng dữ liệu",
+        "B": "Widget cha chứa widget con",
+        "C": "Widget con bắt buộc chứa cha",
+        "D": "Một route mới"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Widget cha có thể chứa các widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_48db539a91ecda858d967308"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Hai nhóm widget theo trạng thái được trình bày là gì?",
+      "options": {
+        "A": "StatelessWidget và StatefulWidget",
+        "B": "SQL và JSON",
+        "C": "Theme và Socket",
+        "D": "Row và HTTP"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu phân biệt StatelessWidget và StatefulWidget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 27
+        }
+      ],
+      "id": "XLSX_2303aa9831656d0fe218b06a"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "StatelessWidget phù hợp mô tả nào?",
+      "options": {
+        "A": "StatefulWidget bắt buộc",
+        "B": "AnimationController",
+        "C": "StreamController",
+        "D": "StatelessWidget"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "StatelessWidget không quản lý một đối tượng State có thể thay đổi như StatefulWidget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 28
+        }
+      ],
+      "id": "XLSX_6ab41b52fa5b8f6ab9a3a8ee"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "StatefulWidget phù hợp trường hợp nào?",
+      "options": {
+        "A": "StatefulWidget",
+        "B": "Chỉ StatelessWidget không có State",
+        "C": "Chỉ Image",
+        "D": "Chỉ Icon"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "StatefulWidget kết hợp State để phản hồi dữ liệu thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 29
+        }
+      ],
+      "id": "XLSX_16c449219b59b8235fb38812"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "initState thường được dùng cho việc gì?",
+      "options": {
+        "A": "initState",
+        "B": "dispose",
+        "C": "toString",
+        "D": "deactivate"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "initState dùng để khởi tạo khi State được tạo.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 31
+        }
+      ],
+      "id": "XLSX_afed405203a8de9fb0f56b48"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "createState có vai trò gì?",
+      "options": {
+        "A": "pop",
+        "B": "dispose",
+        "C": "notifyListeners",
+        "D": "createState"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "StatefulWidget cung cấp createState để tạo State tương ứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 32
+        }
+      ],
+      "id": "XLSX_b63389ba87602f94a74d4a12"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "build có nhiệm vụ gì trong vòng đời widget?",
+      "options": {
+        "A": "close",
+        "B": "deactivate",
+        "C": "dispose",
+        "D": "build"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "build trả về cây widget mô tả UI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_232935e100f06e35909bf083"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "didChangeDependencies liên quan đến tình huống nào?",
+      "options": {
+        "A": "main",
+        "B": "didChangeDependencies",
+        "C": "dispose",
+        "D": "createState"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Callback này chạy sau initState và khi phụ thuộc thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_97be9ef5001d8833314cf3e9"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "didUpdateWidget liên quan điều gì?",
+      "options": {
+        "A": "deactivate duy nhất",
+        "B": "main",
+        "C": "didUpdateWidget",
+        "D": "dispose"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "didUpdateWidget được gọi khi cấu hình widget thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_e858c8265555ac0b84555387"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "dispose phù hợp để làm gì?",
+      "options": {
+        "A": "initState",
+        "B": "createState",
+        "C": "build",
+        "D": "dispose"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "dispose dùng để giải phóng tài nguyên khi State kết thúc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 37
+        }
+      ],
+      "id": "XLSX_8cd44676c28b2313da146ccd"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Framework layer của Flutter chủ yếu viết bằng gì?",
+      "options": {
+        "A": "Chỉ GPU không có ngôn ngữ",
+        "B": "Embedder viết bằng HTML",
+        "C": "Framework viết bằng Dart",
+        "D": "Engine viết bằng SQL"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Framework ở trên cùng được viết bằng Dart.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_903a78ad6ff5daa2218d6466"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Engine layer chịu trách nhiệm chính nào?",
+      "options": {
+        "A": "Engine triển khai bằng C/C++",
+        "B": "Chỉ mã route",
+        "C": "Chỉ file pubspec.yaml",
+        "D": "Chỉ widget đăng nhập"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Engine phụ trách các chức năng mức thấp như rendering và text layout.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_409e640f4f1f9cc49c65fc10"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Embedder layer có vai trò gì?",
+      "options": {
+        "A": "Chỉ theme",
+        "B": "Chỉ cây widget",
+        "C": "Embedder riêng theo nền tảng",
+        "D": "Chỉ model dữ liệu"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Embedder tích hợp engine Flutter với nền tảng chủ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_98f1351ae3323c0ad2bb3d28"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Bạn cần mô tả Text, Button, Image và layout dưới cùng một khái niệm. Chọn gì?",
+      "options": {
+        "A": "Socket",
+        "B": "Bảng SQL",
+        "C": "Widget",
+        "D": "Process hệ điều hành"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Các thành phần giao diện trong Flutter được tổ chức bằng widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_be8dc0ee5e423493a1a8f43b"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Một Column chứa Text và Button. Mô hình nào thể hiện quan hệ chứa này?",
+      "options": {
+        "A": "Danh sách kết nối mạng",
+        "B": "Cây quan hệ cha–con của widget",
+        "C": "Lịch sử commit",
+        "D": "Bảng điểm học viên"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Widget tree mô tả cấu trúc cha và các widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_d61ba317950c19fd837eb8f3"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Bạn vẽ cây UI với một Container bao Text. Container giữ vai trò nào?",
+      "options": {
+        "A": "Một bảng dữ liệu",
+        "B": "Widget cha chứa widget con",
+        "C": "Một route mới",
+        "D": "Widget con bắt buộc chứa cha"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Widget cha có thể chứa các widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 24
+        }
+      ],
+      "id": "XLSX_58a489ab4ef44e5c14189e35"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Bạn cần chọn giữa UI không quản lý trạng thái thay đổi và UI có state. Cặp lớp nào phù hợp?",
+      "options": {
+        "A": "StatelessWidget và StatefulWidget",
+        "B": "SQL và JSON",
+        "C": "Row và HTTP",
+        "D": "Theme và Socket"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu phân biệt StatelessWidget và StatefulWidget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 27
+        }
+      ],
+      "id": "XLSX_82d2b3230c28308cea993cb4"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Một widget hiển thị từ cấu hình nhận vào và không tự giữ mutable State. Chọn nhóm nào?",
+      "options": {
+        "A": "StatelessWidget",
+        "B": "AnimationController",
+        "C": "StreamController",
+        "D": "StatefulWidget bắt buộc"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "StatelessWidget không quản lý một đối tượng State có thể thay đổi như StatefulWidget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 28
+        }
+      ],
+      "id": "XLSX_cb687347fa5c29204873eb07"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Màn hình có bộ đếm cần thay đổi theo thao tác của người dùng. Nhóm widget nào được nêu phù hợp?",
+      "options": {
+        "A": "Chỉ StatelessWidget không có State",
+        "B": "Chỉ Image",
+        "C": "Chỉ Icon",
+        "D": "StatefulWidget"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "StatefulWidget kết hợp State để phản hồi dữ liệu thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 29
+        }
+      ],
+      "id": "XLSX_44430bce0966cfb6c7857d75"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Khi một đối tượng State vừa được tạo, bạn cần khởi tạo dữ liệu một lần. Chọn phương thức nào?",
+      "options": {
+        "A": "toString",
+        "B": "initState",
+        "C": "deactivate",
+        "D": "dispose"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "initState dùng để khởi tạo khi State được tạo.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 31
+        }
+      ],
+      "id": "XLSX_ad28d510ba9833505147c85d"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Framework cần tạo đối tượng State cho một StatefulWidget. Phương thức nào được gọi?",
+      "options": {
+        "A": "pop",
+        "B": "createState",
+        "C": "dispose",
+        "D": "notifyListeners"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "StatefulWidget cung cấp createState để tạo State tương ứng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 32
+        }
+      ],
+      "id": "XLSX_7adfa7504979d46d3fefc741"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Bạn cần mô tả giao diện dựa trên trạng thái hiện tại khi framework dựng lại. Chọn phương thức nào?",
+      "options": {
+        "A": "close",
+        "B": "deactivate",
+        "C": "build",
+        "D": "dispose"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "build trả về cây widget mô tả UI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_55ac2a8eceee5533b4efb68e"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Một phụ thuộc từ InheritedWidget thay đổi. Callback nào được nêu xử lý tình huống này?",
+      "options": {
+        "A": "main",
+        "B": "didChangeDependencies",
+        "C": "createState",
+        "D": "dispose"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Callback này chạy sau initState và khi phụ thuộc thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 34
+        }
+      ],
+      "id": "XLSX_54dabaa9ce082e11a47e50c2"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Widget cha truyền cấu hình mới cho widget đang có State. Callback nào được nêu?",
+      "options": {
+        "A": "main",
+        "B": "deactivate duy nhất",
+        "C": "didUpdateWidget",
+        "D": "dispose"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "didUpdateWidget được gọi khi cấu hình widget thay đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_b966ab9bbcaf5fe3d281c756"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "State bị loại vĩnh viễn và có tài nguyên cần giải phóng. Chọn callback nào?",
+      "options": {
+        "A": "dispose",
+        "B": "initState",
+        "C": "createState",
+        "D": "build"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "dispose dùng để giải phóng tài nguyên khi State kết thúc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 37
+        }
+      ],
+      "id": "XLSX_ea59ee0954d668a4d3c3f3ff"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Bạn cần tìm lớp cung cấp Material, Cupertino và các thư viện UI mức cao. Lớp và ngôn ngữ nào phù hợp?",
+      "options": {
+        "A": "Embedder viết bằng HTML",
+        "B": "Framework viết bằng Dart",
+        "C": "Chỉ GPU không có ngôn ngữ",
+        "D": "Engine viết bằng SQL"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Framework ở trên cùng được viết bằng Dart.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_91e6a3a719f342469a50a9b5"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Cần tìm phần xử lý render, composition và text layout mức thấp. Chọn gì?",
+      "options": {
+        "A": "Chỉ mã route",
+        "B": "Chỉ file pubspec.yaml",
+        "C": "Chỉ widget đăng nhập",
+        "D": "Engine triển khai bằng C/C++"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Engine phụ trách các chức năng mức thấp như rendering và text layout.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_ebcc2e26bdf9befd6a6bb6e0"
+    },
+    {
+      "topic_id": "FL03",
+      "stem": "Ứng dụng cần tích hợp Flutter với hệ điều hành đích. Lớp nào đảm nhiệm?",
+      "options": {
+        "A": "Embedder riêng theo nền tảng",
+        "B": "Chỉ cây widget",
+        "C": "Chỉ model dữ liệu",
+        "D": "Chỉ theme"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Embedder tích hợp engine Flutter với nền tảng chủ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH01",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_32e083037b6780f2a9c014b0"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Scaffold có vai trò gì trong ứng dụng Material?",
+      "options": {
+        "A": "Text",
+        "B": "Padding",
+        "C": "Icon",
+        "D": "Scaffold"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Scaffold cung cấp cấu trúc bố cục cơ bản cho trang Material.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_2b814e605a276aaa6f0b3811"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Thuộc tính appBar của Scaffold dùng để làm gì?",
+      "options": {
+        "A": "appBar",
+        "B": "body",
+        "C": "backgroundColor",
+        "D": "drawer"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "appBar chứa thanh trên cùng của trang.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_8b3a0e07940a3e312a404834"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Thuộc tính body biểu diễn phần nào?",
+      "options": {
+        "A": "body",
+        "B": "backgroundColor",
+        "C": "appBar",
+        "D": "floatingActionButtonLocation"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "body là khu vực nội dung chính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_900d677807537a03aac81112"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "FloatingActionButton thường dành cho vai trò gì?",
+      "options": {
+        "A": "Divider",
+        "B": "FloatingActionButton",
+        "C": "Route",
+        "D": "Text thuần"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tài liệu mô tả FAB là nút nổi thường dùng cho hành động chính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_e5767a843af627767896f828"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "drawer của Scaffold cung cấp gì?",
+      "options": {
+        "A": "resizeToAvoidBottomInset",
+        "B": "backgroundColor",
+        "C": "drawer",
+        "D": "body"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "drawer dùng làm menu điều hướng bên cạnh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_755e528cba04de749bfa69f0"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "bottomNavigationBar phù hợp mục đích gì?",
+      "options": {
+        "A": "resizeToAvoidBottomInset",
+        "B": "bottomNavigationBar",
+        "C": "floatingActionButtonLocation",
+        "D": "backgroundColor"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Thanh điều hướng đáy có thể chứa các mục chuyển màn hình.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_928aae8c9ef47fbc0c4fdb43"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "resizeToAvoidBottomInset liên quan đến điều gì?",
+      "options": {
+        "A": "backgroundColor",
+        "B": "drawer.width",
+        "C": "appBar.title",
+        "D": "resizeToAvoidBottomInset"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu tính năng tự điều chỉnh khi bàn phím xuất hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 17
+        }
+      ],
+      "id": "XLSX_c0334c00c6670a39aedfa2f2"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Row sắp xếp các con theo hướng nào?",
+      "options": {
+        "A": "Theme",
+        "B": "Row",
+        "C": "Form",
+        "D": "Column"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Row bố trí con theo chiều ngang.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_bb162e177daa8287f74fe192"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Column sắp xếp các con theo hướng nào?",
+      "options": {
+        "A": "Route",
+        "B": "Row",
+        "C": "Icon",
+        "D": "Column"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Column bố trí con theo chiều dọc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_986fbbe9d3a9b245cd74460f"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Expanded phù hợp trong tình huống nào?",
+      "options": {
+        "A": "Expanded",
+        "B": "Icon",
+        "C": "Navigator",
+        "D": "Text"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Expanded giúp con trong Row hoặc Column mở rộng theo không gian khả dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_06481be23606c79dcf6f948b"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Padding dùng để làm gì?",
+      "options": {
+        "A": "Padding",
+        "B": "Navigator",
+        "C": "Route",
+        "D": "Theme"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Padding thêm không gian quanh widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_12e741ca2ecbee291e372917"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "SizedBox thường dùng khi nào?",
+      "options": {
+        "A": "Form",
+        "B": "Theme",
+        "C": "SizedBox",
+        "D": "Navigator"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "SizedBox cung cấp chiều rộng hoặc chiều cao xác định.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_2acf04ba60e6f4e8a809dccb"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Wrap phù hợp nhu cầu nào?",
+      "options": {
+        "A": "Route",
+        "B": "Row không xuống dòng",
+        "C": "Wrap",
+        "D": "Icon"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Wrap đưa các phần tử sang dòng mới khi hết chỗ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_4ca09fac522338c1c9af6399"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Navigator quản lý các màn hình theo cấu trúc nào?",
+      "options": {
+        "A": "Danh sách mật khẩu",
+        "B": "Tập không có thứ tự",
+        "C": "Ngăn xếp các route",
+        "D": "Bảng SQL"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Navigator quản lý stack của các route.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_4d60739361b1a9130254c663"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Cặp thao tác nào thường thêm và bỏ route khỏi stack?",
+      "options": {
+        "A": "push và pop",
+        "B": "open và format",
+        "C": "encode và decode",
+        "D": "read và watch"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Navigator hỗ trợ push để thêm và pop để bỏ route trên cùng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_fcace7913e831fa90e7c96dd"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn cần khung trang gồm appBar, body và nút nổi. Chọn widget nào?",
+      "options": {
+        "A": "Padding",
+        "B": "Scaffold",
+        "C": "Icon",
+        "D": "Text"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Scaffold cung cấp cấu trúc bố cục cơ bản cho trang Material.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_357c4de8f66d6d816ab0c599"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Trang cần thanh tiêu đề và các action ở trên. Chọn thuộc tính nào?",
+      "options": {
+        "A": "drawer",
+        "B": "appBar",
+        "C": "body",
+        "D": "backgroundColor"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "appBar chứa thanh trên cùng của trang.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 10
+        }
+      ],
+      "id": "XLSX_4f69a730fa373b6b50b8f0f7"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn đặt danh sách nội dung chính vào Scaffold. Nên đặt ở đâu?",
+      "options": {
+        "A": "appBar",
+        "B": "backgroundColor",
+        "C": "floatingActionButtonLocation",
+        "D": "body"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "body là khu vực nội dung chính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_679921febf793c7fea5a4049"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Trang ghi chú cần nút tạo ghi chú nổi trên nội dung. Chọn thành phần nào?",
+      "options": {
+        "A": "Divider",
+        "B": "Route",
+        "C": "FloatingActionButton",
+        "D": "Text thuần"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu mô tả FAB là nút nổi thường dùng cho hành động chính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_d657e607b094c3db779a3234"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Ứng dụng cần menu điều hướng mở từ cạnh. Chọn thuộc tính nào?",
+      "options": {
+        "A": "body",
+        "B": "drawer",
+        "C": "backgroundColor",
+        "D": "resizeToAvoidBottomInset"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "drawer dùng làm menu điều hướng bên cạnh.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_a7520b45edb6aa8d730ca3d8"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Người dùng chuyển giữa các màn hình chính từ thanh dưới cùng. Chọn thuộc tính nào?",
+      "options": {
+        "A": "bottomNavigationBar",
+        "B": "resizeToAvoidBottomInset",
+        "C": "floatingActionButtonLocation",
+        "D": "backgroundColor"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Thanh điều hướng đáy có thể chứa các mục chuyển màn hình.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 14
+        }
+      ],
+      "id": "XLSX_3d3e23981857373af7a0410e"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bàn phím xuất hiện khi nhập form. Thuộc tính nào giúp Scaffold điều chỉnh vùng nội dung?",
+      "options": {
+        "A": "backgroundColor",
+        "B": "resizeToAvoidBottomInset",
+        "C": "drawer.width",
+        "D": "appBar.title"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu tính năng tự điều chỉnh khi bàn phím xuất hiện.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 17
+        }
+      ],
+      "id": "XLSX_5546190b69523aca289c972d"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn cần đặt biểu tượng và tên cạnh nhau theo chiều ngang. Chọn widget nào?",
+      "options": {
+        "A": "Row",
+        "B": "Theme",
+        "C": "Column",
+        "D": "Form"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Row bố trí con theo chiều ngang.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_a7c1a77c1ed351819a3ab21e"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Một form cần các trường nằm từ trên xuống. Chọn widget nào?",
+      "options": {
+        "A": "Row",
+        "B": "Icon",
+        "C": "Route",
+        "D": "Column"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Column bố trí con theo chiều dọc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_8d5838cc7788232d1a7451cc"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Một con của Row cần chiếm phần khoảng trống khả dụng còn lại. Chọn widget nào?",
+      "options": {
+        "A": "Text",
+        "B": "Navigator",
+        "C": "Icon",
+        "D": "Expanded"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Expanded giúp con trong Row hoặc Column mở rộng theo không gian khả dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_f3a201207eeb5553deb5c40b"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn muốn thêm khoảng trống quanh một widget. Chọn gì?",
+      "options": {
+        "A": "Route",
+        "B": "Padding",
+        "C": "Navigator",
+        "D": "Theme"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Padding thêm không gian quanh widget con.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_c565aa7a77dd366d4d56163a"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn cần khoảng trống hoặc kích thước cố định cho một thành phần. Chọn gì?",
+      "options": {
+        "A": "SizedBox",
+        "B": "Navigator",
+        "C": "Form",
+        "D": "Theme"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "SizedBox cung cấp chiều rộng hoặc chiều cao xác định.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_9198f8b6d9c3447214f6e1cd"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Dãy thẻ cần tự xuống dòng khi không còn đủ chiều ngang. Chọn widget nào?",
+      "options": {
+        "A": "Route",
+        "B": "Icon",
+        "C": "Wrap",
+        "D": "Row không xuống dòng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Wrap đưa các phần tử sang dòng mới khi hết chỗ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_7f36189628fb9245e1e6e8dc"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Ứng dụng cần mở trang mới và quay về trang trước. Cơ chế quản lý route nào được nêu?",
+      "options": {
+        "A": "Danh sách mật khẩu",
+        "B": "Bảng SQL",
+        "C": "Ngăn xếp các route",
+        "D": "Tập không có thứ tự"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Navigator quản lý stack của các route.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 40
+        }
+      ],
+      "id": "XLSX_1c35a55f03cde831f23032f3"
+    },
+    {
+      "topic_id": "FL04",
+      "stem": "Bạn mở một trang rồi muốn quay lại trang phía trước trong Navigator. Cặp thao tác nào phù hợp?",
+      "options": {
+        "A": "encode và decode",
+        "B": "read và watch",
+        "C": "open và format",
+        "D": "push và pop"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Navigator hỗ trợ push để thêm và pop để bỏ route trên cùng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_38dff43364c2fcdce3d32196"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Tween trong animation mô tả điều gì?",
+      "options": {
+        "A": "Tween animation",
+        "B": "Chỉ phân tích HTTP",
+        "C": "Chỉ lưu trạng thái",
+        "D": "Chỉ điều hướng route"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tween thực hiện in-betweening giữa điểm bắt đầu và kết thúc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_44fd4046712d61ff3e376627"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Hai mốc nào cần được xác định trong tween?",
+      "options": {
+        "A": "Hai bảng SQL",
+        "B": "Giá trị bắt đầu và kết thúc",
+        "C": "Hai tệp lock",
+        "D": "Tên hai người dùng"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tween xác định điểm bắt đầu, kết thúc cùng timeline và curve.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_3cf87e4fac7cb7ce714d24cb"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Timeline trong tween liên quan đến yếu tố nào?",
+      "options": {
+        "A": "Nhãn của dataset",
+        "B": "Thời gian diễn ra animation",
+        "C": "Tên package",
+        "D": "Quyền truy cập tài liệu"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Timeline mô tả tiến trình theo thời gian của animation.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_0b71eee43945165a16395ae8"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Curve trong tween ảnh hưởng gì?",
+      "options": {
+        "A": "Tên biến lưu user",
+        "B": "Mã platform",
+        "C": "Cách biến đổi theo tiến trình animation",
+        "D": "Số cột database"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Curve định hình cách giá trị thay đổi theo thời gian.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_2adc42b59c62f3fd278bfc20"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Physics-based animation mô phỏng điều gì?",
+      "options": {
+        "A": "Chỉ thay package",
+        "B": "Chỉ tạo route mới",
+        "C": "Animation dựa trên vật lý",
+        "D": "Chỉ đổi text một lần"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Physics-based animation mô phỏng hành vi chuyển động thực.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 53
+        }
+      ],
+      "id": "XLSX_6d10bd3373ca162a191d34c2"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Responsive design tập trung vào điều gì?",
+      "options": {
+        "A": "Giữ nguyên kích thước mọi widget",
+        "B": "Chỉ thay hệ điều hành",
+        "C": "Điều chỉnh UI phù hợp không gian",
+        "D": "Luôn khóa màn hình dọc"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Responsive tập trung làm UI phù hợp không gian hiển thị.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 58
+        }
+      ],
+      "id": "XLSX_5e7b3d1963e6b9ac044334c0"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Adaptive design nhấn mạnh yếu tố nào?",
+      "options": {
+        "A": "Chỉ đổi tên class",
+        "B": "Chỉ giữ cùng một kích thước cố định",
+        "C": "Chỉ tải thêm ảnh",
+        "D": "Khả năng sử dụng trong từng môi trường"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Adaptive chú trọng UI dùng được trong hoàn cảnh cụ thể.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 58
+        }
+      ],
+      "id": "XLSX_03f1693f8768d30da6e5809f"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bước Abstract trong quy trình adaptive làm gì?",
+      "options": {
+        "A": "Dispose",
+        "B": "Measure",
+        "C": "Branch",
+        "D": "Abstract"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Abstract nhận diện phần động và tách thông tin cần thiết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 62
+        }
+      ],
+      "id": "XLSX_7b343417fef1b532632803c9"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bước Measure trong thiết kế adaptive liên quan gì?",
+      "options": {
+        "A": "Pop",
+        "B": "Abstract",
+        "C": "Measure",
+        "D": "Dispose"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Measure đo không gian hoặc thông tin môi trường.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 63
+        }
+      ],
+      "id": "XLSX_581b5dbe7984acdc32fa1eb5"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bước Branch trong thiết kế adaptive làm gì?",
+      "options": {
+        "A": "Encode",
+        "B": "Dispose",
+        "C": "Push",
+        "D": "Branch"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Branch quyết định phiên bản UI theo breakpoint.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 69
+        }
+      ],
+      "id": "XLSX_abbc558beada4549e03d5469"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "MediaQuery.sizeOf cung cấp thông tin gì?",
+      "options": {
+        "A": "MediaQuery.sizeOf",
+        "B": "Provider.read",
+        "C": "Form.validate",
+        "D": "Navigator.pop"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Tài liệu phân biệt kích thước cửa sổ từ MediaQuery với constraints cục bộ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_88ca8f567e2e1c64dcb1d5d3"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "LayoutBuilder cung cấp thông tin gì cho builder?",
+      "options": {
+        "A": "Toàn bộ lịch sử route",
+        "B": "Constraints từ widget cha",
+        "C": "Số lần cài package",
+        "D": "Mật khẩu tài khoản"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "LayoutBuilder sử dụng constraints của widget cha.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 68
+        }
+      ],
+      "id": "XLSX_dfcd9b880ef3197e2b659752"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "SafeArea giúp xử lý vấn đề gì?",
+      "options": {
+        "A": "Navigator",
+        "B": "SafeArea",
+        "C": "ListTile",
+        "D": "FutureBuilder"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "SafeArea giúp chừa không gian tránh các vùng màn hình bị che.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 71
+        }
+      ],
+      "id": "XLSX_2a8b86ccdfa3b9b44588ec23"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "SafeArea dùng dữ liệu nào để tính khoảng inset?",
+      "options": {
+        "A": "Dữ liệu quiz",
+        "B": "MediaQuery",
+        "C": "Tên package",
+        "D": "Route stack"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "SafeArea dùng thông tin từ MediaQuery để xác định khoảng inset.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 74
+        }
+      ],
+      "id": "XLSX_61aa3d507a5fd05846bfae5e"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "GridView có thể giúp gì trên màn hình rộng?",
+      "options": {
+        "A": "Khóa màn hình thành điện thoại",
+        "B": "Chỉ tăng font vô hạn",
+        "C": "Bỏ toàn bộ nội dung",
+        "D": "Chuyển sang lưới các phần tử có kích thước hợp lý"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Tài liệu gợi ý GridView để tổ chức các mục phù hợp màn hình lớn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 78
+        }
+      ],
+      "id": "XLSX_70627e53c3542cee2f84201d"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn biết giá trị đầu và cuối của một thuộc tính cần chuyển động. Kỹ thuật nào nội suy các giá trị giữa chúng?",
+      "options": {
+        "A": "Tween animation",
+        "B": "Chỉ phân tích HTTP",
+        "C": "Chỉ điều hướng route",
+        "D": "Chỉ lưu trạng thái"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tween thực hiện in-betweening giữa điểm bắt đầu và kết thúc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_b0a88dbc9e68d7dd324837b0"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Một thuộc tính chuyển từ nhỏ sang lớn bằng tween. Cặp giá trị nào phải có?",
+      "options": {
+        "A": "Hai bảng SQL",
+        "B": "Hai tệp lock",
+        "C": "Giá trị bắt đầu và kết thúc",
+        "D": "Tên hai người dùng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tween xác định điểm bắt đầu, kết thúc cùng timeline và curve.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_d9f66845fc9ba1516e7d56eb"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn muốn xác định tiến trình diễn ra của chuyển động từ đầu đến cuối. Thành phần nào liên quan?",
+      "options": {
+        "A": "Quyền truy cập tài liệu",
+        "B": "Nhãn của dataset",
+        "C": "Tên package",
+        "D": "Thời gian diễn ra animation"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Timeline mô tả tiến trình theo thời gian của animation.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_996d8366f7539a717d1d8000"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Hai animation cùng điểm đầu/cuối nhưng cần cảm giác tăng tốc khác nhau. Bạn điều chỉnh gì?",
+      "options": {
+        "A": "Tên biến lưu user",
+        "B": "Số cột database",
+        "C": "Mã platform",
+        "D": "Cách biến đổi theo tiến trình animation"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Curve định hình cách giá trị thay đổi theo thời gian.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 50
+        }
+      ],
+      "id": "XLSX_b00e8a8a1374fe4f0723b3cd"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Chuyển động cần giống vật thể trong thế giới thực như quả bóng. Chọn cách tiếp cận nào?",
+      "options": {
+        "A": "Chỉ đổi text một lần",
+        "B": "Animation dựa trên vật lý",
+        "C": "Chỉ tạo route mới",
+        "D": "Chỉ thay package"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Physics-based animation mô phỏng hành vi chuyển động thực.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 53
+        }
+      ],
+      "id": "XLSX_b1ad0116f1d2b34633437a97"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Giao diện cần vừa với không gian cửa sổ hiện có. Mục tiêu này được gọi là gì?",
+      "options": {
+        "A": "Điều chỉnh UI phù hợp không gian",
+        "B": "Luôn khóa màn hình dọc",
+        "C": "Chỉ thay hệ điều hành",
+        "D": "Giữ nguyên kích thước mọi widget"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Responsive tập trung làm UI phù hợp không gian hiển thị.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 58
+        }
+      ],
+      "id": "XLSX_1c0d4336762c77fda2763ecb"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Ứng dụng cần sử dụng thuận tiện trong môi trường và cách tương tác khác nhau. Hướng thiết kế nào phù hợp?",
+      "options": {
+        "A": "Khả năng sử dụng trong từng môi trường",
+        "B": "Chỉ giữ cùng một kích thước cố định",
+        "C": "Chỉ đổi tên class",
+        "D": "Chỉ tải thêm ảnh"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Adaptive chú trọng UI dùng được trong hoàn cảnh cụ thể.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 58
+        }
+      ],
+      "id": "XLSX_f3a5d3b86d67c6c2f3220797"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn bắt đầu tách dữ liệu và phần giao diện dự kiến thay đổi. Đây là bước nào?",
+      "options": {
+        "A": "Dispose",
+        "B": "Abstract",
+        "C": "Measure",
+        "D": "Branch"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Abstract nhận diện phần động và tách thông tin cần thiết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 62
+        }
+      ],
+      "id": "XLSX_5e427f45ef12bee81156a90b"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn cần biết kích thước khả dụng trước khi chọn bố cục. Đang thực hiện bước nào?",
+      "options": {
+        "A": "Measure",
+        "B": "Abstract",
+        "C": "Pop",
+        "D": "Dispose"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Measure đo không gian hoặc thông tin môi trường.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 63
+        }
+      ],
+      "id": "XLSX_d02f7efbe0dd541fdba10c26"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Khi đã có kích thước, bạn chọn bố cục theo breakpoint. Đây là bước nào?",
+      "options": {
+        "A": "Dispose",
+        "B": "Encode",
+        "C": "Push",
+        "D": "Branch"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Branch quyết định phiên bản UI theo breakpoint.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 69
+        }
+      ],
+      "id": "XLSX_79768ebe14e471ebb10ff194"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn cần kích thước cửa sổ ứng dụng thay vì ràng buộc của một widget cha. Chọn API nào?",
+      "options": {
+        "A": "Form.validate",
+        "B": "Provider.read",
+        "C": "MediaQuery.sizeOf",
+        "D": "Navigator.pop"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Tài liệu phân biệt kích thước cửa sổ từ MediaQuery với constraints cục bộ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 66
+        }
+      ],
+      "id": "XLSX_d29eced8dab8a8e850742935"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Một thẻ nằm trong cột hẹp cần tự bố trí theo không gian cha cấp. Chọn gì?",
+      "options": {
+        "A": "Số lần cài package",
+        "B": "Constraints từ widget cha",
+        "C": "Mật khẩu tài khoản",
+        "D": "Toàn bộ lịch sử route"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "LayoutBuilder sử dụng constraints của widget cha.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 68
+        }
+      ],
+      "id": "XLSX_7ed11b72bd9a365ef7576aaa"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Nội dung có nguy cơ nằm dưới phần khuyết màn hình. Chọn widget hỗ trợ nào?",
+      "options": {
+        "A": "SafeArea",
+        "B": "ListTile",
+        "C": "Navigator",
+        "D": "FutureBuilder"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "SafeArea giúp chừa không gian tránh các vùng màn hình bị che.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 71
+        }
+      ],
+      "id": "XLSX_1098a132c042e72a6598aca0"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Bạn cần hiểu nguồn thông tin SafeArea dùng để né vùng hệ thống. Chọn gì?",
+      "options": {
+        "A": "Route stack",
+        "B": "Tên package",
+        "C": "MediaQuery",
+        "D": "Dữ liệu quiz"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "SafeArea dùng thông tin từ MediaQuery để xác định khoảng inset.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 74
+        }
+      ],
+      "id": "XLSX_a0d0a0fdb0bf191743a386d7"
+    },
+    {
+      "topic_id": "FL05",
+      "stem": "Danh sách một cột tạo các phần tử quá rộng trên desktop. Cách bố trí nào được gợi ý?",
+      "options": {
+        "A": "Chuyển sang lưới các phần tử có kích thước hợp lý",
+        "B": "Bỏ toàn bộ nội dung",
+        "C": "Chỉ tăng font vô hạn",
+        "D": "Khóa màn hình thành điện thoại"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tài liệu gợi ý GridView để tổ chức các mục phù hợp màn hình lớn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH03",
+          "pdf_page": 78
+        }
+      ],
+      "id": "XLSX_f72e63f459c74e502de3a17e"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "ListView sắp xếp phần tử như thế nào?",
+      "options": {
+        "A": "Icon",
+        "B": "ListView",
+        "C": "GridView bắt buộc nhiều cột",
+        "D": "Theme"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "ListView là danh sách cuộn sắp xếp tuyến tính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_a8f60a6d0157d68fe94ca898"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Thuộc tính children trong ListView() nhận gì?",
+      "options": {
+        "A": "separatorBuilder",
+        "B": "children",
+        "C": "itemCount",
+        "D": "crossAxisCount"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "children chứa danh sách widget hiển thị.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_d6bcecc2695283a2ab5a7aa4"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "scrollDirection điều khiển điều gì?",
+      "options": {
+        "A": "itemCount",
+        "B": "padding của Text",
+        "C": "scrollDirection",
+        "D": "separatorBuilder"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "scrollDirection quy định trục cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_34fa38dd17fbba1a672204ec"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "physics của ListView dùng để cấu hình gì?",
+      "options": {
+        "A": "itemCount",
+        "B": "children",
+        "C": "physics",
+        "D": "crossAxisSpacing"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "physics quyết định hành vi cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_48870daad50f9532db03791a"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "shrinkWrap có tác dụng gì theo tài liệu?",
+      "options": {
+        "A": "shrinkWrap",
+        "B": "separatorBuilder",
+        "C": "itemBuilder",
+        "D": "crossAxisCount"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "shrinkWrap cho phép danh sách thu kích thước theo nội dung; cần cân nhắc chi phí bố cục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_c80c0e402a210ae1c26ae986"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "itemCount của ListView.builder biểu thị gì?",
+      "options": {
+        "A": "itemCount",
+        "B": "physics",
+        "C": "padding",
+        "D": "itemBuilder"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "itemCount chỉ số lượng mục của danh sách.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_6ddb0dbdc28f85af667a2391"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "itemBuilder có vai trò gì?",
+      "options": {
+        "A": "onChanged của TextField",
+        "B": "separatorBuilder",
+        "C": "onPressed",
+        "D": "itemBuilder"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "itemBuilder tạo widget cho từng chỉ số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_964365db52221583f1484790"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Constructor nào phù hợp danh sách động tạo theo index?",
+      "options": {
+        "A": "Text",
+        "B": "Theme",
+        "C": "Container",
+        "D": "ListView.builder"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "ListView.builder cung cấp cơ chế tạo mục theo nhu cầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_06cba60ec942f171f4105477"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "ListView.separated bổ sung callback nào?",
+      "options": {
+        "A": "createState",
+        "B": "separatorBuilder",
+        "C": "crossAxisCount",
+        "D": "mainAxisExtent"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "separatorBuilder dựng phần ngăn cách giữa các mục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_31d4703de08be1c259e66486"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Có N mục thì có bao nhiêu khoảng ngăn giữa các mục liền nhau, với N=5?",
+      "options": {
+        "A": "6",
+        "B": "4",
+        "C": "10",
+        "D": "5"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Giữa 5 mục liên tiếp có 5-1 = 4 khoảng ngăn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_76ed6c549a732a4e080d8434"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "GridView tổ chức các con theo cách nào?",
+      "options": {
+        "A": "Theme",
+        "B": "Text",
+        "C": "Row chỉ một hàng",
+        "D": "GridView"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "GridView là lưới cuộn hai chiều bố cục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_4d02b004f0e9f3190e3e310f"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "crossAxisCount quy định gì khi GridView cuộn dọc?",
+      "options": {
+        "A": "crossAxisCount",
+        "B": "scrollOffset",
+        "C": "itemCount của danh sách",
+        "D": "separatorBuilder"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Trong lưới cuộn dọc, crossAxisCount là số cột.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_e12d405f64393c2a06775efb"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "mainAxisSpacing có ý nghĩa gì khi lưới cuộn dọc?",
+      "options": {
+        "A": "itemBuilder",
+        "B": "mainAxisSpacing",
+        "C": "crossAxisCount",
+        "D": "reverse"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Trong trường hợp cuộn dọc, mainAxisSpacing là khoảng cách theo trục dọc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_46660537e17840c939849a63"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "crossAxisSpacing có ý nghĩa gì khi lưới cuộn dọc?",
+      "options": {
+        "A": "scrollDirection",
+        "B": "itemCount",
+        "C": "crossAxisSpacing",
+        "D": "mainAxisSpacing"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "crossAxisSpacing là khoảng cách theo trục vuông góc trục cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_656c79890f64191f695d0329"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "GridView.extent chọn kích thước theo tham số nào?",
+      "options": {
+        "A": "maxCrossAxisExtent",
+        "B": "separatorBuilder",
+        "C": "itemExtent của ListView",
+        "D": "crossAxisCount cố định bắt buộc"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "GridView.extent dùng kích thước tối đa trên trục chéo để xác định lưới.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_06739699a5334f145826e63b"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn muốn danh sách phần tử chạy theo một trục và có thể cuộn. Chọn widget nào?",
+      "options": {
+        "A": "Theme",
+        "B": "Icon",
+        "C": "GridView bắt buộc nhiều cột",
+        "D": "ListView"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "ListView là danh sách cuộn sắp xếp tuyến tính.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_c936d0cd80f2efdc6b0c92bd"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn đã có một danh sách widget con để đưa vào ListView. Nên truyền qua đâu?",
+      "options": {
+        "A": "crossAxisCount",
+        "B": "children",
+        "C": "separatorBuilder",
+        "D": "itemCount"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "children chứa danh sách widget hiển thị.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_e3dbff8fd551a35ca2c9c0a8"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn cần đổi danh sách từ cuộn dọc sang cuộn ngang. Thuộc tính nào phù hợp?",
+      "options": {
+        "A": "separatorBuilder",
+        "B": "padding của Text",
+        "C": "scrollDirection",
+        "D": "itemCount"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "scrollDirection quy định trục cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 8
+        }
+      ],
+      "id": "XLSX_79ab707fb5d0fff4c4fc0070"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn cần thay đổi cảm giác cuộn như bounce hoặc clamping. Chọn thuộc tính nào?",
+      "options": {
+        "A": "itemCount",
+        "B": "crossAxisSpacing",
+        "C": "children",
+        "D": "physics"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "physics quyết định hành vi cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_1e016f0f8bc6cc1ca08b086d"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn muốn vùng danh sách lấy kích thước theo nội dung trong bố cục thích hợp. Thuộc tính nào liên quan?",
+      "options": {
+        "A": "shrinkWrap",
+        "B": "separatorBuilder",
+        "C": "itemBuilder",
+        "D": "crossAxisCount"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "shrinkWrap cho phép danh sách thu kích thước theo nội dung; cần cân nhắc chi phí bố cục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_02e48ccc3a719fce62ef5f54"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Danh sách động có 40 mục. Bạn cần truyền số 40 vào thuộc tính nào?",
+      "options": {
+        "A": "padding",
+        "B": "itemCount",
+        "C": "itemBuilder",
+        "D": "physics"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "itemCount chỉ số lượng mục của danh sách.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_c9478e7f7908bb57f0dd4db9"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Mỗi hàng cần được tạo từ context và index. Callback nào phục vụ điều đó?",
+      "options": {
+        "A": "separatorBuilder",
+        "B": "itemBuilder",
+        "C": "onPressed",
+        "D": "onChanged của TextField"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "itemBuilder tạo widget cho từng chỉ số.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_391f748a1e323a991754c169"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Danh sách nhiều mục cần dựng các hàng khi cần thay vì viết sẵn tất cả. Chọn gì?",
+      "options": {
+        "A": "Theme",
+        "B": "Container",
+        "C": "ListView.builder",
+        "D": "Text"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "ListView.builder cung cấp cơ chế tạo mục theo nhu cầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_16b6560a33c1b64e688701d1"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn cần một đường phân cách giữa các hàng trong danh sách. Chọn callback nào?",
+      "options": {
+        "A": "crossAxisCount",
+        "B": "createState",
+        "C": "separatorBuilder",
+        "D": "mainAxisExtent"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "separatorBuilder dựng phần ngăn cách giữa các mục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_15c9985446eca4d7e1da872a"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Danh sách separated có 5 hàng. Số separator nằm giữa các hàng là bao nhiêu?",
+      "options": {
+        "A": "5",
+        "B": "6",
+        "C": "4",
+        "D": "10"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Giữa 5 mục liên tiếp có 5-1 = 4 khoảng ngăn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_6c999fa972ebd196d06ea74f"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn cần thư viện ảnh nhiều hàng và cột có cuộn. Chọn widget nào?",
+      "options": {
+        "A": "GridView",
+        "B": "Text",
+        "C": "Row chỉ một hàng",
+        "D": "Theme"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "GridView là lưới cuộn hai chiều bố cục.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_1a09c40045e036c024243202"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Cần lưới có 3 cột khi cuộn dọc. Chọn thuộc tính nào?",
+      "options": {
+        "A": "crossAxisCount",
+        "B": "separatorBuilder",
+        "C": "scrollOffset",
+        "D": "itemCount của danh sách"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Trong lưới cuộn dọc, crossAxisCount là số cột.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_1f5d99260a77322cc885b51a"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn muốn tăng khoảng cách giữa các hàng của GridView cuộn dọc. Chọn gì?",
+      "options": {
+        "A": "reverse",
+        "B": "crossAxisCount",
+        "C": "itemBuilder",
+        "D": "mainAxisSpacing"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Trong trường hợp cuộn dọc, mainAxisSpacing là khoảng cách theo trục dọc.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_6b0d84ae659baba70ccab76d"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Cần tăng khoảng hở ngang giữa các cột của GridView. Chọn gì?",
+      "options": {
+        "A": "crossAxisSpacing",
+        "B": "scrollDirection",
+        "C": "itemCount",
+        "D": "mainAxisSpacing"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "crossAxisSpacing là khoảng cách theo trục vuông góc trục cuộn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 22
+        }
+      ],
+      "id": "XLSX_8c3cde73bfd967cf3677bc66"
+    },
+    {
+      "topic_id": "FL06",
+      "stem": "Bạn muốn cột tự bố trí dựa trên bề rộng tối đa của mỗi ô. Chọn tham số nào?",
+      "options": {
+        "A": "separatorBuilder",
+        "B": "itemExtent của ListView",
+        "C": "crossAxisCount cố định bắt buộc",
+        "D": "maxCrossAxisExtent"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "GridView.extent dùng kích thước tối đa trên trục chéo để xác định lưới.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 23
+        }
+      ],
+      "id": "XLSX_684f5304d5550d562d400955"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "State trong widget có nghĩa là gì?",
+      "options": {
+        "A": "Dữ liệu có thể thay đổi theo thời gian",
+        "B": "Chỉ tệp pubspec.lock",
+        "C": "Chỉ tên ứng dụng",
+        "D": "Chỉ mã nguồn bất biến"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "State là dữ liệu thay đổi theo thời gian trong widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 31
+        }
+      ],
+      "id": "XLSX_8ec11d8b5833a9d37f525b39"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Widget nào gắn với UI thay đổi theo state trong bài?",
+      "options": {
+        "A": "Chỉ Padding",
+        "B": "StatefulWidget",
+        "C": "Chỉ Icon",
+        "D": "Chỉ StatelessWidget không có State"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "StatefulWidget phối hợp State để thể hiện UI động.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 32
+        }
+      ],
+      "id": "XLSX_8e3736b1ad496b4bd5521772"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Lớp State thường giữ gì?",
+      "options": {
+        "A": "Dữ liệu trạng thái và phương thức cập nhật",
+        "B": "Chỉ danh sách package",
+        "C": "Chỉ tên route",
+        "D": "Chỉ ảnh nền"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Lớp State giữ dữ liệu và logic cập nhật trạng thái của widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_42bdce5531b3369aa490f86a"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "setState dùng để thông báo điều gì?",
+      "options": {
+        "A": "flutter pub get",
+        "B": "Navigator.pop",
+        "C": "jsonDecode",
+        "D": "setState"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "setState thông báo dữ liệu liên quan UI thay đổi để dựng lại.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_427e39ec053ac131abd6f425"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Quên setState khi đổi state cục bộ có thể gây gì?",
+      "options": {
+        "A": "UI có thể không được dựng lại như mong muốn",
+        "B": "Mọi route tự đóng",
+        "C": "Package bị gỡ",
+        "D": "Mã Dart tự đổi thành SQL"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide cảnh báo quên setState có thể khiến UI không rebuild dù dữ liệu đã đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_d53f660d6aeced5bc0ed730c"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Vì sao nên tránh cập nhật state ngay trong build?",
+      "options": {
+        "A": "Luôn tăng hiệu năng",
+        "B": "Tự lưu dữ liệu bền vững",
+        "C": "Lặp rebuild hoặc lỗi trong lúc dựng",
+        "D": "Tự giải phóng tài nguyên"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Cập nhật state trong build có thể gây chu kỳ dựng lại không mong muốn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_12de03a58f175fd582faf92a"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Vì sao setState đơn thuần khó mở rộng với app lớn?",
+      "options": {
+        "A": "Mọi widget không cần dữ liệu",
+        "B": "State chia sẻ trở nên khó quản lý",
+        "C": "Dart không có class",
+        "D": "Không thể có nhiều route"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide nêu state chung và UI phức tạp làm setState riêng lẻ khó mở rộng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 37
+        }
+      ],
+      "id": "XLSX_b59d045b13ddfccf7ce6e9f6"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "BLoC viết tắt của khái niệm nào?",
+      "options": {
+        "A": "Basic Local Cache",
+        "B": "Business Logic Component",
+        "C": "Binary Layout Compiler",
+        "D": "Browser Link Controller"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "BLoC là Business Logic Component.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_9a156a56ac7e85afa6e2abd4"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Trong luồng BLoC, UI thường gửi gì tới BLoC?",
+      "options": {
+        "A": "HTTP status bắt buộc",
+        "B": "Trọng số mạng",
+        "C": "Event",
+        "D": "Tên thư mục"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "UI gửi event; BLoC xử lý logic và cập nhật trạng thái.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_57d379dd9cff06ab3bd12f9f"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Luồng xử lý BLoC nào phù hợp slide?",
+      "options": {
+        "A": "UI gửi event → BLoC xử lý → stream cập nhật UI",
+        "B": "UI sửa trực tiếp mọi biến toàn cục",
+        "C": "Package tải lại → quiz được chấm",
+        "D": "Stream đổi mã nguồn → IDE đóng"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Sơ đồ nêu event từ UI, xử lý trong BLoC và stream cập nhật UI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_4574eb7207700388a2711504"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Một lợi ích của BLoC được nêu là gì?",
+      "options": {
+        "A": "Bắt buộc logic trong build",
+        "B": "Tách biệt logic nghiệp vụ và UI",
+        "C": "Không cần xử lý event",
+        "D": "Loại bỏ mọi kiểm thử"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Tách trách nhiệm giúp tổ chức và kiểm thử mã rõ hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 45
+        }
+      ],
+      "id": "XLSX_6e0627c6a4b12d2d76173bf0"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Hạn chế của BLoC với app nhỏ trong bài là gì?",
+      "options": {
+        "A": "Không thể dùng Dart",
+        "B": "Nhiều mã và cần thời gian làm quen",
+        "C": "Không thể viết kiểm thử",
+        "D": "Không thể quản lý state"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide nêu verbose cho app nhỏ và đường cong học ban đầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_389f4f14c420697c0201e8dd"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "context.read có đặc điểm nào?",
+      "options": {
+        "A": "setState của mọi widget",
+        "B": "context.watch",
+        "C": "notifyListeners",
+        "D": "context.read"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "read lấy giá trị mà không nghe cập nhật như watch.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 48
+        }
+      ],
+      "id": "XLSX_b9a940b042aae335f7946c16"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "context.watch có đặc điểm nào?",
+      "options": {
+        "A": "Navigator.pop",
+        "B": "jsonEncode",
+        "C": "context.read",
+        "D": "context.watch"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "watch nghe thay đổi của giá trị được cung cấp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 48
+        }
+      ],
+      "id": "XLSX_0248dac562ae456734fdf90e"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "ChangeNotifier dùng gì để báo dữ liệu đổi?",
+      "options": {
+        "A": "build() của app khác",
+        "B": "Navigator.push()",
+        "C": "flutter clean",
+        "D": "notifyListeners()"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "notifyListeners thông báo các listener về thay đổi trạng thái.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 49
+        }
+      ],
+      "id": "XLSX_957dfd736c0b04d0329972fd"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Một bộ đếm, nội dung người dùng nhập hoặc trạng thái bật/tắt là ví dụ của gì?",
+      "options": {
+        "A": "Chỉ tên ứng dụng",
+        "B": "Chỉ tệp pubspec.lock",
+        "C": "Chỉ mã nguồn bất biến",
+        "D": "Dữ liệu có thể thay đổi theo thời gian"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "State là dữ liệu thay đổi theo thời gian trong widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 31
+        }
+      ],
+      "id": "XLSX_e24487a96bc225224c9ee15b"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Bạn cần quản lý giá trị bộ đếm thay đổi khi bấm nút. Chọn nhóm nào?",
+      "options": {
+        "A": "Chỉ Icon",
+        "B": "Chỉ StatelessWidget không có State",
+        "C": "StatefulWidget",
+        "D": "Chỉ Padding"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "StatefulWidget phối hợp State để thể hiện UI động.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 32
+        }
+      ],
+      "id": "XLSX_078f462ad7d42c126c5c7bc6"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Bạn tìm nơi lưu các biến đếm và phương thức cập nhật chúng. Thành phần nào phù hợp?",
+      "options": {
+        "A": "Chỉ danh sách package",
+        "B": "Chỉ tên route",
+        "C": "Dữ liệu trạng thái và phương thức cập nhật",
+        "D": "Chỉ ảnh nền"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Lớp State giữ dữ liệu và logic cập nhật trạng thái của widget.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_b0204fc1c2b055e1920ee668"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Bạn đã đổi biến đếm nhưng cần framework lên lịch dựng lại UI. Gọi gì?",
+      "options": {
+        "A": "Navigator.pop",
+        "B": "setState",
+        "C": "flutter pub get",
+        "D": "jsonDecode"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "setState thông báo dữ liệu liên quan UI thay đổi để dựng lại.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 33
+        }
+      ],
+      "id": "XLSX_6bc81e92871ff122e97de7bd"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Biến đếm đã đổi nhưng màn hình vẫn hiển thị số cũ. Nguyên nhân được nêu nào phù hợp?",
+      "options": {
+        "A": "UI có thể không được dựng lại như mong muốn",
+        "B": "Mọi route tự đóng",
+        "C": "Mã Dart tự đổi thành SQL",
+        "D": "Package bị gỡ"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Slide cảnh báo quên setState có thể khiến UI không rebuild dù dữ liệu đã đổi.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_58d00a62f813b4380f4b0acd"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Một đoạn build gọi thay đổi state lặp lại. Nguy cơ được nêu là gì?",
+      "options": {
+        "A": "Tự lưu dữ liệu bền vững",
+        "B": "Tự giải phóng tài nguyên",
+        "C": "Luôn tăng hiệu năng",
+        "D": "Lặp rebuild hoặc lỗi trong lúc dựng"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Cập nhật state trong build có thể gây chu kỳ dựng lại không mong muốn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 35
+        }
+      ],
+      "id": "XLSX_cc99cfe1bdf96301f0fa17e4"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Thông tin đăng nhập cần chia sẻ qua nhiều màn hình. Vấn đề nào thúc đẩy state management nâng cao?",
+      "options": {
+        "A": "Mọi widget không cần dữ liệu",
+        "B": "Dart không có class",
+        "C": "State chia sẻ trở nên khó quản lý",
+        "D": "Không thể có nhiều route"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide nêu state chung và UI phức tạp làm setState riêng lẻ khó mở rộng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 37
+        }
+      ],
+      "id": "XLSX_98a7cc916b206da14c1de813"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Nhóm cần tên kiến trúc tách logic nghiệp vụ khỏi UI theo kiểu reactive. Chọn gì?",
+      "options": {
+        "A": "Basic Local Cache",
+        "B": "Browser Link Controller",
+        "C": "Business Logic Component",
+        "D": "Binary Layout Compiler"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "BLoC là Business Logic Component.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 38
+        }
+      ],
+      "id": "XLSX_95d5c05f6ae595f47d0daec2"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Người dùng bấm tăng bộ đếm. Phía giao diện biểu diễn yêu cầu cho BLoC bằng gì?",
+      "options": {
+        "A": "HTTP status bắt buộc",
+        "B": "Tên thư mục",
+        "C": "Trọng số mạng",
+        "D": "Event"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "UI gửi event; BLoC xử lý logic và cập nhật trạng thái.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_f3006914b1f702098806015c"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Bạn mô tả đường đi sau khi người dùng tương tác. Chọn chuỗi nào?",
+      "options": {
+        "A": "UI gửi event → BLoC xử lý → stream cập nhật UI",
+        "B": "Package tải lại → quiz được chấm",
+        "C": "UI sửa trực tiếp mọi biến toàn cục",
+        "D": "Stream đổi mã nguồn → IDE đóng"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Sơ đồ nêu event từ UI, xử lý trong BLoC và stream cập nhật UI.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 39
+        }
+      ],
+      "id": "XLSX_1f3b0c91fa05d2feddf46c59"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Nhóm muốn kiểm thử logic mà không phụ thuộc quá nhiều màn hình. Lợi ích nào liên quan?",
+      "options": {
+        "A": "Tách biệt logic nghiệp vụ và UI",
+        "B": "Không cần xử lý event",
+        "C": "Bắt buộc logic trong build",
+        "D": "Loại bỏ mọi kiểm thử"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Tách trách nhiệm giúp tổ chức và kiểm thử mã rõ hơn.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 45
+        }
+      ],
+      "id": "XLSX_91689f5d1eb743e2c5d42779"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Một ứng dụng bộ đếm rất đơn giản dùng nhiều file event/state/bloc. Nhược điểm nào được nêu?",
+      "options": {
+        "A": "Không thể dùng Dart",
+        "B": "Không thể viết kiểm thử",
+        "C": "Nhiều mã và cần thời gian làm quen",
+        "D": "Không thể quản lý state"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide nêu verbose cho app nhỏ và đường cong học ban đầu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 46
+        }
+      ],
+      "id": "XLSX_ff658e04dd746cf9ac967074"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Trong callback bấm nút, bạn chỉ muốn lấy giá trị Provider mà không đăng ký nghe thay đổi. Chọn gì?",
+      "options": {
+        "A": "setState của mọi widget",
+        "B": "context.read",
+        "C": "notifyListeners",
+        "D": "context.watch"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "read lấy giá trị mà không nghe cập nhật như watch.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 48
+        }
+      ],
+      "id": "XLSX_f43572dce914b909f722e670"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Widget cần dựng lại khi dữ liệu Provider thay đổi. Phương thức nào phù hợp?",
+      "options": {
+        "A": "Navigator.pop",
+        "B": "context.watch",
+        "C": "jsonEncode",
+        "D": "context.read"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "watch nghe thay đổi của giá trị được cung cấp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 48
+        }
+      ],
+      "id": "XLSX_629d536d367dddfd37e086ca"
+    },
+    {
+      "topic_id": "FL07",
+      "stem": "Sau khi sửa biến trong lớp extends ChangeNotifier, bạn cần thông báo listener. Gọi gì?",
+      "options": {
+        "A": "notifyListeners()",
+        "B": "Navigator.push()",
+        "C": "flutter clean",
+        "D": "build() của app khác"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "notifyListeners thông báo các listener về thay đổi trạng thái.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH04",
+          "pdf_page": 49
+        }
+      ],
+      "id": "XLSX_a85f248417b5dec8c53badd9"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Third-party package trong Flutter là gì?",
+      "options": {
+        "A": "Mã đóng gói sẵn từ cộng đồng hoặc nhà phát triển khác",
+        "B": "Chỉ tệp ảnh của ứng dụng",
+        "C": "Chỉ trang PDF",
+        "D": "Chỉ máy ảo Android"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Package bên thứ ba là mã có sẵn có thể tích hợp vào ứng dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_ac9bd9e09fd19ac39ea5312b"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Một lợi ích của việc dùng package là gì?",
+      "options": {
+        "A": "Tiết kiệm thời gian và giảm lặp mã",
+        "B": "Không cần kiểm tra bảo trì",
+        "C": "Không cần cấu hình dependency",
+        "D": "Bảo đảm không còn lỗi nào"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Package có thể tiết kiệm thời gian và giảm trùng lặp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 6
+        }
+      ],
+      "id": "XLSX_49b593aa604e091185e20f14"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Dependency Flutter thường được khai báo trong tệp nào?",
+      "options": {
+        "A": "pubspec.yaml",
+        "B": "AndroidManifest.json",
+        "C": "routes.sql",
+        "D": "main.dart.lock"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "pubspec.yaml khai báo dependency và cấu hình project.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_666793cb9804c430e940e47e"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Ngoài dependency, pubspec.yaml còn có thể mô tả gì?",
+      "options": {
+        "A": "Metadata và tài nguyên của project",
+        "B": "Chỉ mật khẩu người dùng",
+        "C": "Chỉ kết quả quiz",
+        "D": "Chỉ địa chỉ IP thiết bị"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide liệt kê metadata, dependencies, assets và cấu hình khác.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_1e8fc69d92ca2e3ad5caf5d8"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "pubspec.lock giúp gì trong quản lý dependency?",
+      "options": {
+        "A": "Chỉ tên package viết tay",
+        "B": "pubspec.lock",
+        "C": "Bản PDF hướng dẫn",
+        "D": "Ảnh chụp IDE"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Lockfile ghi lại phiên bản đã được giải quyết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_745b28b0bc2ca6c76208bebc"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Kho package chính thức được nêu ở đâu?",
+      "options": {
+        "A": "example.invalid",
+        "B": "github.com chỉ dành cho video",
+        "C": "pub.dev",
+        "D": "localhost mặc định"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Tài liệu nêu pub.dev là nơi tìm package.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_0d27fad65209c608b65e7c87"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Yếu tố nào nên xem khi chọn package?",
+      "options": {
+        "A": "Chỉ màu logo",
+        "B": "Chỉ số chữ của tên",
+        "C": "Chỉ tên tác giả ngắn",
+        "D": "Mức bảo trì và chất lượng package"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Slide khuyên cân nhắc likes, pub points và hoạt động cập nhật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_d6e57caaa1db7e5d685cd522"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Cặp package nào được nêu cho API/networking?",
+      "options": {
+        "A": "hive và shared_preferences chỉ cho API",
+        "B": "intl và flutter_localizations chỉ cho HTTP",
+        "C": "http và dio",
+        "D": "provider và bloc chỉ cho mạng"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Slide xếp http và dio vào nhóm API/networking.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_a0d6e744244a664dc67f7204"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Các thao tác http thường trả về loại kết quả bất đồng bộ nào?",
+      "options": {
+        "A": "Future<http.Response>",
+        "B": "BuildContext",
+        "C": "ThemeData",
+        "D": "Widget"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Thư viện http cung cấp các phương thức trả Future<Response>.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_dff4fd3d3f370a858711d55f"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Lệnh nào lấy các package đã khai báo?",
+      "options": {
+        "A": "flutter pub get",
+        "B": "dart format --download",
+        "C": "flutter doctor --delete",
+        "D": "flutter run --lock-all"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Slide hướng dẫn chạy flutter pub get.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 17
+        }
+      ],
+      "id": "XLSX_650ecbaeb415407b7b85a2ee"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Vì sao ví dụ import http dùng alias?",
+      "options": {
+        "A": "Định danh các API thuộc package http",
+        "B": "Tự mã hóa toàn bộ response",
+        "C": "Thay đổi ngôn ngữ Dart",
+        "D": "Tự tạo khóa API"
+      },
+      "correct_option": "A",
+      "difficulty": "easy",
+      "explanation": "Alias giúp tham chiếu API thư viện qua tiền tố http.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 18
+        }
+      ],
+      "id": "XLSX_45a4f7111ed3dea35aed3863"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "AndroidManifest.xml liên quan gì khi gọi mạng?",
+      "options": {
+        "A": "Tên biến main",
+        "B": "Quyền INTERNET trong AndroidManifest.xml",
+        "C": "Màu AppBar",
+        "D": "Số lượng widget"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "Slide nhắc quyền Internet trong manifest Android.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_ef0043109ca7d066c155cbac"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "async/await giúp làm gì khi gọi HTTP?",
+      "options": {
+        "A": "push và pop",
+        "B": "async và await",
+        "C": "extends và implements",
+        "D": "read và watch"
+      },
+      "correct_option": "B",
+      "difficulty": "easy",
+      "explanation": "async/await giúp xử lý các lời gọi HTTP bất đồng bộ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 20
+        }
+      ],
+      "id": "XLSX_05a96d681875516d906d1ae2"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "HTTP GET được dùng làm gì trong ví dụ?",
+      "options": {
+        "A": "Chỉ cập nhật schema",
+        "B": "Chỉ đổi tên package",
+        "C": "GET",
+        "D": "Chỉ xóa dữ liệu bằng DELETE"
+      },
+      "correct_option": "C",
+      "difficulty": "easy",
+      "explanation": "Ví dụ dùng GET để lấy dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_ef653f96e5e0d184af111c60"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "URL được chuyển sang kiểu nào trước khi truyền vào http.get?",
+      "options": {
+        "A": "Widget",
+        "B": "ChangeNotifier",
+        "C": "TextStyle",
+        "D": "Uri"
+      },
+      "correct_option": "D",
+      "difficulty": "easy",
+      "explanation": "Ví dụ sử dụng Uri.parse để tạo Uri cho request.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_2e91e2d9728884a833b7cc28"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn muốn dùng thư viện do cộng đồng cung cấp thay vì viết mọi chức năng từ đầu. Loại mã nào phù hợp?",
+      "options": {
+        "A": "Chỉ máy ảo Android",
+        "B": "Chỉ tệp ảnh của ứng dụng",
+        "C": "Chỉ trang PDF",
+        "D": "Mã đóng gói sẵn từ cộng đồng hoặc nhà phát triển khác"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Package bên thứ ba là mã có sẵn có thể tích hợp vào ứng dụng.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 5
+        }
+      ],
+      "id": "XLSX_c7612c1e1f80b39e33a7c526"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Nhóm cần tái sử dụng chức năng mạng đã có. Lợi ích nào được nêu?",
+      "options": {
+        "A": "Bảo đảm không còn lỗi nào",
+        "B": "Không cần kiểm tra bảo trì",
+        "C": "Không cần cấu hình dependency",
+        "D": "Tiết kiệm thời gian và giảm lặp mã"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Package có thể tiết kiệm thời gian và giảm trùng lặp.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 6
+        }
+      ],
+      "id": "XLSX_59874e9d98de408ae36dcc21"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn cần thêm thư viện mới vào project. Nên sửa tệp nào?",
+      "options": {
+        "A": "AndroidManifest.json",
+        "B": "main.dart.lock",
+        "C": "routes.sql",
+        "D": "pubspec.yaml"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "pubspec.yaml khai báo dependency và cấu hình project.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_dd31e8b134f204bd4abbb5ba"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn cần khai báo tài nguyên assets cùng metadata project. Tệp cấu hình nào phù hợp?",
+      "options": {
+        "A": "Chỉ địa chỉ IP thiết bị",
+        "B": "Chỉ kết quả quiz",
+        "C": "Metadata và tài nguyên của project",
+        "D": "Chỉ mật khẩu người dùng"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide liệt kê metadata, dependencies, assets và cấu hình khác.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 9
+        }
+      ],
+      "id": "XLSX_d0b69f9d619efdba750c1a56"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Nhóm muốn giữ chính xác phiên bản đã được giải quyết để đồng đội dùng nhất quán. Tệp nào cần lưu theo hướng dẫn?",
+      "options": {
+        "A": "Ảnh chụp IDE",
+        "B": "Bản PDF hướng dẫn",
+        "C": "Chỉ tên package viết tay",
+        "D": "pubspec.lock"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Lockfile ghi lại phiên bản đã được giải quyết.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 11
+        }
+      ],
+      "id": "XLSX_7fdac8dda2c4745bdf65ba78"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn cần tìm thông tin một thư viện Flutter. Địa chỉ nào được nêu trong slide?",
+      "options": {
+        "A": "localhost mặc định",
+        "B": "pub.dev",
+        "C": "example.invalid",
+        "D": "github.com chỉ dành cho video"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Tài liệu nêu pub.dev là nơi tìm package.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_aa2c8793487814b43040e0e9"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Một thư viện có tên hấp dẫn nhưng lâu không cập nhật. Thông tin nào nên kiểm tra theo bài?",
+      "options": {
+        "A": "Chỉ số chữ của tên",
+        "B": "Mức bảo trì và chất lượng package",
+        "C": "Chỉ màu logo",
+        "D": "Chỉ tên tác giả ngắn"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide khuyên cân nhắc likes, pub points và hoạt động cập nhật.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 12
+        }
+      ],
+      "id": "XLSX_940b47c0be3e196e28c63bb1"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn cần gọi API và trao đổi dữ liệu mạng trong Flutter. Cặp nào đúng?",
+      "options": {
+        "A": "provider và bloc chỉ cho mạng",
+        "B": "http và dio",
+        "C": "intl và flutter_localizations chỉ cho HTTP",
+        "D": "hive và shared_preferences chỉ cho API"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide xếp http và dio vào nhóm API/networking.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 13
+        }
+      ],
+      "id": "XLSX_691b99d7a192fa35fc23e01e"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Gọi http.get cần đợi phản hồi mạng. Kiểu kết quả được nêu là gì?",
+      "options": {
+        "A": "ThemeData",
+        "B": "Widget",
+        "C": "BuildContext",
+        "D": "Future<http.Response>"
+      },
+      "correct_option": "D",
+      "difficulty": "medium",
+      "explanation": "Thư viện http cung cấp các phương thức trả Future<Response>.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 16
+        }
+      ],
+      "id": "XLSX_6592d76c345e07105b4e6056"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Sau khi sửa dependencies trong pubspec.yaml, bạn cần chạy lệnh nào?",
+      "options": {
+        "A": "flutter doctor --delete",
+        "B": "flutter pub get",
+        "C": "flutter run --lock-all",
+        "D": "dart format --download"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "Slide hướng dẫn chạy flutter pub get.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 17
+        }
+      ],
+      "id": "XLSX_89fcf34559205ffba926cc34"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Mã dùng http.get và http.Response sau import. Alias có vai trò gì?",
+      "options": {
+        "A": "Thay đổi ngôn ngữ Dart",
+        "B": "Tự tạo khóa API",
+        "C": "Định danh các API thuộc package http",
+        "D": "Tự mã hóa toàn bộ response"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Alias giúp tham chiếu API thư viện qua tiền tố http.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 18
+        }
+      ],
+      "id": "XLSX_89fd79ef3d0d89aab18e0896"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Ứng dụng Android cần quyền truy cập Internet. Cấu hình nào được nêu để kiểm tra?",
+      "options": {
+        "A": "Tên biến main",
+        "B": "Số lượng widget",
+        "C": "Quyền INTERNET trong AndroidManifest.xml",
+        "D": "Màu AppBar"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Slide nhắc quyền Internet trong manifest Android.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 19
+        }
+      ],
+      "id": "XLSX_949ea9b5717cf351b9c3ca6a"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn cần chờ Future<Response> rồi mới xử lý dữ liệu. Cặp từ khóa nào phù hợp?",
+      "options": {
+        "A": "read và watch",
+        "B": "async và await",
+        "C": "push và pop",
+        "D": "extends và implements"
+      },
+      "correct_option": "B",
+      "difficulty": "medium",
+      "explanation": "async/await giúp xử lý các lời gọi HTTP bất đồng bộ.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 20
+        }
+      ],
+      "id": "XLSX_2facfa635ca582e89f3e0c71"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Ứng dụng cần lấy danh sách bài viết từ API. Phương thức nào được minh họa?",
+      "options": {
+        "A": "GET",
+        "B": "Chỉ xóa dữ liệu bằng DELETE",
+        "C": "Chỉ cập nhật schema",
+        "D": "Chỉ đổi tên package"
+      },
+      "correct_option": "A",
+      "difficulty": "medium",
+      "explanation": "Ví dụ dùng GET để lấy dữ liệu.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_b45ab5421a1e20b4b01bb3e3"
+    },
+    {
+      "topic_id": "FL08",
+      "stem": "Bạn có một chuỗi URL và dùng http.get theo ví dụ. Kiểu đối số URL cần là gì?",
+      "options": {
+        "A": "ChangeNotifier",
+        "B": "TextStyle",
+        "C": "Uri",
+        "D": "Widget"
+      },
+      "correct_option": "C",
+      "difficulty": "medium",
+      "explanation": "Ví dụ sử dụng Uri.parse để tạo Uri cho request.",
+      "points": 1,
+      "sources": [
+        {
+          "document_id": "CH05",
+          "pdf_page": 21
+        }
+      ],
+      "id": "XLSX_044b91b0ae83697428e6c85c"
+    }
+  ]
+}

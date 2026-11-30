@@ -1,18 +1,15 @@
 import type { PredictionResult } from './learningTypes'
+import ForecastSummary from './ForecastSummary'
 
-export default function PaceRadarWidget({ prediction, onRead }: { prediction: PredictionResult; onRead?: () => void }) {
-  const labels = { ON_TRACK: 'Vững vàng', MODERATE: 'Tốc độ trung bình', NEEDS_ACCELERATION: 'Cần tăng tốc' }
-  if (prediction.status !== 'ok' || !prediction.pace_status || prediction.predicted_score == null) return null
-  return <section aria-label="Nhịp học tham khảo" className={`pace-radar pace-${prediction.pace_status}`}>
-    <h4>{labels[prediction.pace_status]}</h4>
-    <p>Điểm nhịp học tham khảo: <strong>{(prediction.predicted_score * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}/100</strong>.</p>
-    <p>Mô hình tham chiếu nhịp độ học tập (tham khảo thử nghiệm).</p>
-    <details><summary>Tại sao?</summary>
-      <p>Các yếu tố dưới đây góp phần tăng hoặc giảm điểm so với mức tham chiếu của mô hình, tính bằng điểm trên thang 100. Đây là mối liên hệ của mô hình, không chứng minh nguyên nhân.</p>
-      {prediction.shap_explanation?.length ? <ul>{prediction.shap_explanation.map(item => <li key={item.feature}>
-        <strong className={item.is_positive ? 'pace-positive' : 'pace-negative'}>{item.impact}</strong> · {item.label}
-      </li>)}</ul> : <p>Chưa có giải thích chi tiết cho dự báo này.</p>}
-      {onRead && <button className="button button-secondary" onClick={onRead}>Xem tài liệu học tập</button>}
-    </details>
+export default function PaceRadarWidget({ prediction, onRead, synthetic = prediction.data_origin === 'synthetic' }: {
+  prediction: PredictionResult; onRead?: () => void; synthetic?: boolean
+}) {
+  const risk = prediction.risk_score
+  if (prediction.status !== 'ok' || risk == null || !Number.isFinite(risk)) return null
+  return <section aria-label="Dự báo rủi ro tham khảo"
+    className={'pace-radar' + (prediction.threshold_exceeded ? ' pace-MODERATE' : '')}>
+    <ForecastSummary prediction={prediction} synthetic={synthetic} />
+    <p>Điểm này chưa được hiệu chỉnh thành xác suất thực tế trên sinh viên StudyHub.</p>
+    {onRead && <button className="button button-secondary" onClick={onRead}>Xem tài liệu học tập</button>}
   </section>
 }

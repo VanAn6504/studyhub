@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "course_code": "AI_ML_DEMO",
+  "question_bank": "adaptive_question_bank.json",
+  "skills": [
+    {
+      "code": "AI01_FOUNDATIONS",
+      "topic_code": "AI01",
+      "title": "Phân biệt AI, học máy và học sâu",
+      "prerequisites": [],
+      "question_codes": [
+        "XLSX_ed523ae0dfbfb123457a2588",
+        "XLSX_5f82732829a8536b293e242c",
+        "XLSX_64ffdaf1380fd7b0f9eea788",
+        "XLSX_4fc68ea9f82b3c7c48645575",
+        "XLSX_cecc22cb1ced5bf7eb8bac21",
+        "XLSX_8fd2a165a219f737e33a5fdc",
+        "XLSX_26ba7c9a46efe9776828f2f5",
+        "XLSX_f1348649de30ce56f21cf4c7",
+        "XLSX_f02cd18f64919c699baec059",
+        "XLSX_cf9028a0afdca10f811f42b7",
+        "XLSX_2516ec01718fcb5710a9fc2f",
+        "XLSX_53f228457eef009c6aeb370e",
+        "XLSX_9b4b97619ffd8ebafe92c34e",
+        "XLSX_20785ca4dae7e0ebd9a791c4"
+      ],
+      "materials": [
+        {
+          "document_code": "AI01",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI01_TEP",
+      "topic_code": "AI01",
+      "title": "Xác định nhiệm vụ, kinh nghiệm và độ đo",
+      "prerequisites": [],
+      "question_codes": [
+        "XLSX_342f0860f2d51ff1c047f230",
+        "XLSX_cbdbf6cd7693f4f93ca5aaa8",
+        "XLSX_3a137466b20ecf85c6565276",
+        "XLSX_f00a30329621b792e6094c76",
+        "XLSX_41667b9b296fcead14cc2fc4",
+        "XLSX_ffa67fd8679e917b7e591400",
+        "XLSX_d5957d4628a686f8912cfc31",
+        "XLSX_36f6b8fba512d8079c4d31be",
+        "XLSX_8777f540867ecf4cf27dc505",
+        "XLSX_70a13416adef39e6badf772a",
+        "XLSX_58b7a218245209730102faed",
+        "XLSX_b692d736a98c4eef9469f555",
+        "XLSX_e2507e6497750a1106dab434",
+        "XLSX_c59fad4b35aabd2b0441058f",
+        "XLSX_13a012843af40c79642ab940",
+        "XLSX_e322f604d655f4145456eae1"
+      ],
+      "materials": [
+        {
+          "document_code": "AI01",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "code": "AI02_LABELS",
+      "topic_code": "AI02",
+      "title": "Phân biệt đầu vào và nhãn mục tiêu",
+      "prerequisites": [
+        "AI01_FOUNDATIONS"
+      ],
+      "question_codes": [
+        "XLSX_8d034b6fc6c489b5b6d39a22",
+        "XLSX_a5f9747d1c100e1b1183a45f",
+        "XLSX_2ebe71d1573be48355c74d9e",
+        "XLSX_5015af2502ed64a675a0db7d",
+        "XLSX_4c24e7f949cb9b4454ab4579",
+        "XLSX_b91baac984024297af20fd3a",
+        "XLSX_e7d7b213261e1a5fe7029f14",
+        "XLSX_3b8677ceca62f64f7ca74878",
+        "XLSX_a37f4db33547a2a841718a47",
+        "XLSX_b6f556015904f06fad62195b",
+        "XLSX_97b23fb28d1fdabd89153e01",
+        "XLSX_d4894782f8c45abfa3a374c5",
+        "XLSX_146f5da3e0c407909f6d5408",
+        "XLSX_c276af96e4e9b44a11df6a9c"
+      ],
+      "materials": [
+        {
+          "document_code": "AI02",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI02_SPLIT",
+      "topic_code": "AI02",
+      "title": "Chia dữ liệu và phòng tránh rò rỉ",
+      "prerequisites": [
+        "AI02_LABELS"
+      ],
+      "question_codes": [
+        "XLSX_ba6df0e6ac93cfd58ccd7350",
+        "XLSX_887662f227e69ca0d7a7ba73",
+        "XLSX_ba064753f70adcc36a1784d5",
+        "XLSX_6b23714cf2579f0c3ff30cfa",
+        "XLSX_3299959c40d3df542525627c",
+        "XLSX_c4df96e944fdd161e6404503",
+        "XLSX_bfe96f96d30a6b5952874e91",
+        "XLSX_3774d81c8cb98627709f58ad",
+        "XLSX_354e8d778539fab78bdb5487",
+        "XLSX_15446b44eb7128093a26116b",
+        "XLSX_42af75711410416bb68ebd61",
+        "XLSX_9b15514be54a6f2b203d3954",
+        "XLSX_3255f472195c70a1cc4103b3",
+        "XLSX_53d9d21c6a38c413b8af1a31",
+        "XLSX_923a4d744f41b0365d869447",
+        "XLSX_2c57ee6baab624b50dbc6868"
+      ],
+      "materials": [
+        {
+          "document_code": "AI02",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "code": "AI03_TASKS",
+      "topic_code": "AI03",
+      "title": "Xác định bài toán phân loại và hồi quy",
+      "prerequisites": [
+        "AI02_LABELS"
+      ],
+      "question_codes": [
+        "XLSX_88215ac8cf0bfa3534b1ede2",
+        "XLSX_c2b231bab2e6a0ce8ee7178d",
+        "XLSX_6fb61c4875a5570ba0520be0",
+        "XLSX_281b43371e4c64f9b7112710",
+        "XLSX_f0a9fd88bf7f55882f7218d1",
+        "XLSX_a6a0c688172d303cfae5c586",
+        "XLSX_576ca0ba0a352f813f92d6b5",
+        "XLSX_a88fb4f604896000af953149",
+        "XLSX_4486e696cf7f31b4ce475fc6",
+        "XLSX_99dfcdd5a47e362b4bf29984",
+        "XLSX_1c87abdd3ac6412614d66f7f",
+        "XLSX_4cebe6eee3d88d1be5ea3fad"
+      ],
+      "materials": [
+        {
+          "document_code": "AI03",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI03_METRICS",
+      "topic_code": "AI03",
+      "title": "Tính và diễn giải precision, recall, F1",
+      "prerequisites": [
+        "AI03_TASKS",
+        "AI02_SPLIT"
+      ],
+      "question_codes": [
+        "XLSX_abca56981e9f1b7831a44950",
+        "XLSX_a2717dd8c435cf07883a5d64",
+        "XLSX_bb262aed01e49b7d7ea9225b",
+        "XLSX_04de18b01d19c3c7721a77fd",
+        "XLSX_f643605241fffb2b0be21b24",
+        "XLSX_487de50c393c2c734c12352c",
+        "XLSX_39923a6b840f06c5e87cd58d",
+        "XLSX_2fb90257f6651cf92da6ddb6",
+        "XLSX_fb0bd2cc018c6c0247d59ee6",
+        "XLSX_cf91696f7b0b2073f8be30ae",
+        "XLSX_181c0149779b613adaa4d448",
+        "XLSX_a5d39d7bf3e3bb9d830bfc93",
+        "XLSX_13b3f48411f075634c8a2d11",
+        "XLSX_10f25042172014ed40437ad0",
+        "XLSX_9ea13e02f27afc8a3e305023",
+        "XLSX_4996d85f90edab913e054c39",
+        "XLSX_a5512a519c5331c2c577e3a7",
+        "XLSX_af070592906b4f281afad43b"
+      ],
+      "materials": [
+        {
+          "document_code": "AI03",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "code": "AI04_CLUSTERS",
+      "topic_code": "AI04",
+      "title": "Giải thích phân cụm và lựa chọn K",
+      "prerequisites": [
+        "AI02_LABELS"
+      ],
+      "question_codes": [
+        "XLSX_ba5a618ad1c5fef990daf158",
+        "XLSX_616fbb9d5819216b05073fc4",
+        "XLSX_68ab4565ffc9ce3dff4abf91",
+        "XLSX_25f8b47977c73530c0b66505",
+        "XLSX_5f5fb8a6b6864c2daa682ab8",
+        "XLSX_1e31bbc4b95321b84fed8a0f",
+        "XLSX_bb8b92a7314a401ade141edd",
+        "XLSX_7a13066161f9a844a021f50e",
+        "XLSX_9f43009fcbc60b9f790e1012",
+        "XLSX_39e07c6b4b4f2da1267053b4",
+        "XLSX_cacf11ed082bf05a8d21f9f0",
+        "XLSX_3178f4f83c1ae6a614b67436",
+        "XLSX_ce66f88c6058f6227ad8895c",
+        "XLSX_2d6b6bba1c7f2086b93898d7",
+        "XLSX_a9d1d5d8faa266071146b558",
+        "XLSX_c24f72cd858fe8da41865df1"
+      ],
+      "materials": [
+        {
+          "document_code": "AI04",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI04_SCALING",
+      "topic_code": "AI04",
+      "title": "Đánh giá khoảng cách và chuẩn hóa đặc trưng",
+      "prerequisites": [
+        "AI04_CLUSTERS",
+        "AI02_SPLIT"
+      ],
+      "question_codes": [
+        "XLSX_e58dc0196c802bfcd903f145",
+        "XLSX_28388d7da730dda0693246fa",
+        "XLSX_d90df94436bd7ad4dca82677",
+        "XLSX_b261a01fc4531d2a1d5ea79a",
+        "XLSX_56fc800a38898460de4747b5",
+        "XLSX_6419cd9b658a42062c1b2b2e",
+        "XLSX_161e229b9cf43d934af47794",
+        "XLSX_316440864bbc030f52b3fd84",
+        "XLSX_9de68aa6a527ca0dfbefb478",
+        "XLSX_1b3887dd7a06c34efa12ae54",
+        "XLSX_66ac377c3eeb632546bd8160",
+        "XLSX_b8166eed50d2cc864ea7ce3e",
+        "XLSX_68d7a4337eeeba9eb72eea01",
+        "XLSX_1b55d96b1d985ce5f8a89a5b"
+      ],
+      "materials": [
+        {
+          "document_code": "AI04",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "code": "AI05_NETWORK",
+      "topic_code": "AI05",
+      "title": "Giải thích cấu trúc và hàm kích hoạt mạng nơ-ron",
+      "prerequisites": [
+        "AI01_FOUNDATIONS"
+      ],
+      "question_codes": [
+        "XLSX_d1cfe420e9fd4b92b2e26d03",
+        "XLSX_30b6b72193dae74a2eac57ed",
+        "XLSX_c6a9dc920120834703b3b563",
+        "XLSX_efa097385d2dc81754e917af",
+        "XLSX_9a9cb74af8778c1547f9a158",
+        "XLSX_c50d50b2561a263c8c3dda3e",
+        "XLSX_dc88322a0a4d8172e4aa36f6",
+        "XLSX_e20564b6a774bc4b9bf4a6f9",
+        "XLSX_03ae47683bdf8421e8fffcc9",
+        "XLSX_02171dfcc242eb272ce773b8",
+        "XLSX_cb50f5087f7d8a2729f6e421",
+        "XLSX_315b6c30b9f67dd27ed92e0e",
+        "XLSX_6509d8a14ffc4da845b4d899",
+        "XLSX_764fcd86aefaf743fdf069ef",
+        "XLSX_5ddd613856d1e934e7184bbb",
+        "XLSX_37240aa2d8d9199f83b10df7",
+        "XLSX_33e61b7e5469e91941825fe9",
+        "XLSX_4cf81f15a117b44dc5fb8fc3"
+      ],
+      "materials": [
+        {
+          "document_code": "AI05",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI05_TRAINING",
+      "topic_code": "AI05",
+      "title": "Nhận biết quá trình huấn luyện và overfitting",
+      "prerequisites": [
+        "AI05_NETWORK",
+        "AI02_SPLIT"
+      ],
+      "question_codes": [
+        "XLSX_364864ad465a330a2a006f5a",
+        "XLSX_584d292dfea1ddd09341b72d",
+        "XLSX_4c68640da3a8a0f640495625",
+        "XLSX_44a44d25cf42bba331f16429",
+        "XLSX_0198d3b3304eb3b6a1ec43b5",
+        "XLSX_056a59c75fdf595091ff0bc7",
+        "XLSX_71298e032f9b73aa60329a74",
+        "XLSX_e632c541dafe57b3b8119643",
+        "XLSX_29058b0efbc652fd0b00e508",
+        "XLSX_03d6fe8ba82d1932108758c5",
+        "XLSX_b8c16b8f341b149429ea331a",
+        "XLSX_7d0f787b738bf0423f780baa"
+      ],
+      "materials": [
+        {
+          "document_code": "AI05",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "code": "AI06_RISK",
+      "topic_code": "AI06",
+      "title": "Diễn giải dự báo và giới hạn của mô hình",
+      "prerequisites": [
+        "AI03_METRICS"
+      ],
+      "question_codes": [
+        "XLSX_55b759a71d2c45064bc16c3d",
+        "XLSX_4e5addd1ad6f63f6dca09122",
+        "XLSX_81c79a576917654d8208a432",
+        "XLSX_f224484f2f0354f4b6930c64",
+        "XLSX_0c97611d996f76f6208c32ad",
+        "XLSX_fe9ecb555883e703258d72d0",
+        "XLSX_b959ba816920415a33670521",
+        "XLSX_b9d8b3785d02a4fdffcffbed",
+        "XLSX_21bf814245e041ae8ac9c1ef",
+        "XLSX_21edb894c3ec4a5019d681d4",
+        "XLSX_ceb0c1fd624a9de20479b86e",
+        "XLSX_081c8c54323525dc98c340a0",
+        "XLSX_042de6475069fecea2a95e5f",
+        "XLSX_6d1f35e552050986cde168a3"
+      ],
+      "materials": [
+        {
+          "document_code": "AI06",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "code": "AI06_GROUNDING",
+      "topic_code": "AI06",
+      "title": "Kiểm tra nguồn, quyền truy cập và bằng chứng học tập",
+      "prerequisites": [
+        "AI01_FOUNDATIONS"
+      ],
+      "question_codes": [
+        "XLSX_20ca93a34b8433519b7a7057",
+        "XLSX_67de2098d127b2198ca76d77",
+        "XLSX_130cb6bd900ee3a8094c6280",
+        "XLSX_878ac1633eed75d03674f05e",
+        "XLSX_2c5c70add0a46f3043cea0b2",
+        "XLSX_a60f768f12b06f1e4c4a9576",
+        "XLSX_057f50c4958a829a1003f1de",
+        "XLSX_12d53eefd98fdc72a8147d54",
+        "XLSX_af25b632c8280f78f3bc6901",
+        "XLSX_c1fb7d8a6948df62eeb1ae5f",
+        "XLSX_f27e6768fa92e4977d855d04",
+        "XLSX_ed0986152db31fd6aa58ae1a",
+        "XLSX_8e549e57c8c64a4cbecfc100",
+        "XLSX_523eb63964a94268c4e13e9a",
+        "XLSX_36d4a026b5a3e6ff6507601c",
+        "XLSX_722af53ef17c4b80c1cb8e5b"
+      ],
+      "materials": [
+        {
+          "document_code": "AI06",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    }
+  ]
+}

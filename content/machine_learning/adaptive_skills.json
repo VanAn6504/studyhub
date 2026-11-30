@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "course_code": "MACHINE_LEARNING",
+  "question_bank": "adaptive_question_bank.json",
+  "skills": [
+    {
+      "code": "ML01_TEP",
+      "topic_code": "ML01",
+      "title": "Mô tả bài toán học máy bằng T, E, P",
+      "prerequisites": [],
+      "question_codes": [
+        "XLSX_df675635449d3f6f6072ba65",
+        "XLSX_6656f384a9789eb8efd72c9b",
+        "XLSX_a1f987679a431203a207c127",
+        "XLSX_9651a540c1d6cbc4d0158139",
+        "XLSX_b824f4c7ec8d7919c614b8aa",
+        "XLSX_2c8b825d8bfb835e5418da14",
+        "XLSX_5c7441460fc8d91a87abe9cb",
+        "XLSX_b195717ced3fff760527772c",
+        "XLSX_b463b602c2ee7047bb847733",
+        "XLSX_7c7b6049bd3473066db08222",
+        "XLSX_07abd829525bb002bd87f379",
+        "XLSX_881391c557f4445632b29773"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH01",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "document_code": "ML_CH01",
+          "page_start": 36,
+          "page_end": 36
+        }
+      ]
+    },
+    {
+      "code": "ML01_WORKFLOW",
+      "topic_code": "ML01",
+      "title": "Lựa chọn dữ liệu, hàm mục tiêu và cách học",
+      "prerequisites": [
+        "ML01_TEP"
+      ],
+      "question_codes": [
+        "XLSX_5b07e655b0f8598a96187409",
+        "XLSX_de9c2dcf9af912224514ae72",
+        "XLSX_3934117cdebaf5146c4f135b",
+        "XLSX_a594e0b6089612d77464148e",
+        "XLSX_44f88bd8e7977757872cb655",
+        "XLSX_4e01df41525c545c4ce9aa19",
+        "XLSX_3a43e2090f55ef1e30f0f9bc",
+        "XLSX_d3fb6a82cd004e61377bdaa8",
+        "XLSX_a13ecbfd61afa9e9744f5419",
+        "XLSX_b92c36f7b3b0fd00b2a4c496",
+        "XLSX_58a4a5262a3d795dedad0ba7",
+        "XLSX_bd50758b876ceee1fe96b53b",
+        "XLSX_3c039227cbcf35c2e7dd1d83",
+        "XLSX_703ae7cff1a07e9a3f69903d",
+        "XLSX_e2ed66a22a2eb0691db1d30b",
+        "XLSX_9c28dca61efd9153ea43e984",
+        "XLSX_85b9500f25c01c4ebb810757",
+        "XLSX_60454e397ce73671989994d3"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH01",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "document_code": "ML_CH01",
+          "page_start": 38,
+          "page_end": 41
+        }
+      ]
+    },
+    {
+      "code": "ML02_MODEL",
+      "topic_code": "ML02",
+      "title": "Tính dự đoán của mô hình hồi quy tuyến tính",
+      "prerequisites": [
+        "ML01_TEP"
+      ],
+      "question_codes": [
+        "XLSX_c9550ce3ddf592d9a65a82f2",
+        "XLSX_a566c64337bc7f7eb59323d0",
+        "XLSX_e0dd7f0f83ed5957bc5d2f05",
+        "XLSX_fab91cc6850b4a052c61c415",
+        "XLSX_c4860162d18cd4690644f2e2",
+        "XLSX_d6996ff0a88f8e51732d7fad"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 19,
+          "page_end": 19
+        }
+      ]
+    },
+    {
+      "code": "ML02_LOSS",
+      "topic_code": "ML02",
+      "title": "Tính và so sánh sai số bình phương",
+      "prerequisites": [
+        "ML02_MODEL"
+      ],
+      "question_codes": [
+        "XLSX_84654ada3a963430287616dc",
+        "XLSX_32cff6c3fbe880ebd72c9586",
+        "XLSX_17ff8b5d127f439de249be57",
+        "XLSX_e3bb60b87022e495ebc577b7",
+        "XLSX_4eeec5ba16c453816a78aee0",
+        "XLSX_3f1bc91c0e34ca9e2a3c0dda",
+        "XLSX_2d1249465aa9e8693474f9c7",
+        "XLSX_5fce6dc3221c802a653d682a",
+        "XLSX_66e577d02a7738ff28dfd3a9",
+        "XLSX_47956e2d9bcc0c0bfd4b319b",
+        "XLSX_ca70a3239034553dc051e00e",
+        "XLSX_614f0ba5ddef01f0d3ed1981",
+        "XLSX_180ad4040b315471539a80bf",
+        "XLSX_4c3e87ababd2f760e21bf2b1"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 13,
+          "page_end": 13
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 15,
+          "page_end": 16
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 19,
+          "page_end": 19
+        }
+      ]
+    },
+    {
+      "code": "ML02_GRADIENT",
+      "topic_code": "ML02",
+      "title": "Tính gradient và cập nhật trọng số",
+      "prerequisites": [
+        "ML02_LOSS"
+      ],
+      "question_codes": [
+        "XLSX_65f1e807aef550b82c2a1a9c",
+        "XLSX_0168d5e441dafe3735200692",
+        "XLSX_17bfbf9145840b905e2bef66",
+        "XLSX_d13606e7caeadeb70bf3fb5e",
+        "XLSX_da742cab365b6492712ba9ad",
+        "XLSX_bf76960635b15034b85286ca",
+        "XLSX_f33a00165b2d873f5dc4feac",
+        "XLSX_ad66cf819e2cf1ce0f0338b5",
+        "XLSX_8d2348ea1b01b23bb2406649",
+        "XLSX_afc367fc64c858f310fd778d"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 33,
+          "page_end": 35
+        }
+      ]
+    },
+    {
+      "code": "ML03_INFERENCE",
+      "topic_code": "ML03",
+      "title": "Đọc cây quyết định và suy ra lớp dự đoán",
+      "prerequisites": [
+        "ML01_WORKFLOW"
+      ],
+      "question_codes": [
+        "XLSX_b768b58f739b3df837292216",
+        "XLSX_24bd9642f15124e5c422c8f6",
+        "XLSX_a5f02c344ecc93e624729578",
+        "XLSX_89d0acab3827dc453bcb533d",
+        "XLSX_93b032722c03beb42289ae1a",
+        "XLSX_21462dc930f9e7121d540e30",
+        "XLSX_8cf640380d0be3d9892b3fc0",
+        "XLSX_6c8d193fb62de80485eb0be4",
+        "XLSX_ce5c37cc0bd4bf70c1daf1c0",
+        "XLSX_bf704fb21889400b62875ea8",
+        "XLSX_f4319172b8128a8956fefebf",
+        "XLSX_8741ba1bb99f3fc635addff4",
+        "XLSX_58cab303aba9107025e341d5",
+        "XLSX_650bda5f2ca4489ec345f723",
+        "XLSX_111bd729ac55840cc4a5755f",
+        "XLSX_452c7b0c820f0d1a4cb4b638",
+        "XLSX_0b43509cb67dec2f21b6e84b",
+        "XLSX_ee68e8cd017b10c2457b0304"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 43,
+          "page_end": 43
+        }
+      ]
+    },
+    {
+      "code": "ML03_BUILD",
+      "topic_code": "ML03",
+      "title": "Giải thích cách xây cây và chọn thuộc tính",
+      "prerequisites": [
+        "ML03_INFERENCE"
+      ],
+      "question_codes": [
+        "XLSX_4db1f56a32ffceb3d6cde0fb",
+        "XLSX_a3d3d09ab9a43542157b9d30",
+        "XLSX_c58db5b4b86ca46394291664",
+        "XLSX_a3e64de8eef69608be461f25",
+        "XLSX_60e15e06277211c0438cbee2",
+        "XLSX_947427acad640cd1b8d78068",
+        "XLSX_e011c528e44fe96e97159a5e",
+        "XLSX_5c8f0bc6b69360dd24fad8a9",
+        "XLSX_d3613ed573f87ed2c3dc13a5",
+        "XLSX_7ffa095b6d6ae81e543811f9",
+        "XLSX_95e81381d5e96fa052bd739a",
+        "XLSX_161d69ce8c288632c33458ee"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 46,
+          "page_end": 46
+        }
+      ]
+    },
+    {
+      "code": "ML04_VOTE",
+      "topic_code": "ML04",
+      "title": "Phân lớp bằng các láng giềng gần nhất",
+      "prerequisites": [
+        "ML04_DISTANCE"
+      ],
+      "question_codes": [
+        "XLSX_53dc7cbf1e0e84380c724753",
+        "XLSX_177b9c3569ef3b3352d7e7c0",
+        "XLSX_23f46bb9161328efea1705fd",
+        "XLSX_7021cdea5b966de0a9b88c8b",
+        "XLSX_f288a61473f41d8c04cce31d",
+        "XLSX_b6f6c79b593c096b8a07c886",
+        "XLSX_e097fa7b4553f4b8e1861acc",
+        "XLSX_8cb4696a6705022c4bef7f9e",
+        "XLSX_007bcb60016b272ffe570366",
+        "XLSX_33bf44fbcee46d91ad84ba40",
+        "XLSX_fe60884afc316ee1dd3414b4",
+        "XLSX_14c39a339cef7581913ed4d4",
+        "XLSX_3eb78ec75aef4871cd7721c5",
+        "XLSX_585318f4f5be3179d98fcd82",
+        "XLSX_6844bd508437a6808beb3fb0",
+        "XLSX_93893db1a434f3ca99a91a7a",
+        "XLSX_3f4d6f2a023d9120df629d31",
+        "XLSX_8b4b309a176965acac8455ba"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 65,
+          "page_end": 66
+        }
+      ]
+    },
+    {
+      "code": "ML04_DISTANCE",
+      "topic_code": "ML04",
+      "title": "Tính khoảng cách Euclidean",
+      "prerequisites": [
+        "ML01_TEP"
+      ],
+      "question_codes": [
+        "XLSX_e19743196205db070c1f9fc5",
+        "XLSX_ba6954db8d866983bd358e0b",
+        "XLSX_e35857004e53253d5f6e0d6f",
+        "XLSX_8fdf9bdcd64359174c682807",
+        "XLSX_4f6596191504504a15e56a61",
+        "XLSX_ae9fa93b2919d7e58521b145"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 65,
+          "page_end": 65
+        }
+      ]
+    },
+    {
+      "code": "ML04_EVALUATE",
+      "topic_code": "ML04",
+      "title": "Xử lý hòa phiếu và đánh giá bộ phân lớp",
+      "prerequisites": [
+        "ML04_VOTE"
+      ],
+      "question_codes": [
+        "XLSX_3a8f0de128d55e5474ce4f65",
+        "XLSX_15433d9c024cd919e29a99c6",
+        "XLSX_2e38bf286c8a8c4254966e81",
+        "XLSX_ccb27555eb1c6ebafc10a636",
+        "XLSX_13751db777f8d26330a86042",
+        "XLSX_25ee353f16ddd73eed5fffe1"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 71,
+          "page_end": 73
+        }
+      ]
+    },
+    {
+      "code": "ML05_SVM",
+      "topic_code": "ML05",
+      "title": "Giải thích biểu diễn đầu vào và biên phân lớp SVM",
+      "prerequisites": [
+        "ML01_WORKFLOW"
+      ],
+      "question_codes": [
+        "XLSX_bbff2250b03ee7f847b9ab73",
+        "XLSX_79f9d849b1231829d8efc732",
+        "XLSX_56af90b3321e9796a3a6af60",
+        "XLSX_e0f33946efe2bbc3d04a1a07",
+        "XLSX_121467c28ca3960f33119ef6",
+        "XLSX_92df0dfe059a5af8d5f5a762",
+        "XLSX_b114fa66985dec7ef28aeb76",
+        "XLSX_81d6bcf550b842f2d9688bab"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 77,
+          "page_end": 77
+        }
+      ]
+    },
+    {
+      "code": "ML05_KERNEL",
+      "topic_code": "ML05",
+      "title": "Lựa chọn và tính kernel cơ bản",
+      "prerequisites": [
+        "ML05_SVM"
+      ],
+      "question_codes": [
+        "XLSX_d88cd448c51d05c5974674aa",
+        "XLSX_2076fb0cb9786c7c658c531c",
+        "XLSX_695f6c7fe855af9fdd64897b",
+        "XLSX_ac6c81426f263c9bbc83f15e",
+        "XLSX_b0d2e6f650084021f58756c4",
+        "XLSX_3fadd0324c6731ebeeaedc91",
+        "XLSX_2a42f3cae0eeb369e7dda77a",
+        "XLSX_59202caf8be680168e45fa15",
+        "XLSX_94b7a57c4ce9f59fa5c49647",
+        "XLSX_e11c152ed3660e39d295f7e6"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "document_code": "ML_CH02",
+          "page_start": 83,
+          "page_end": 85
+        }
+      ]
+    },
+    {
+      "code": "ML05_BAYES",
+      "topic_code": "ML05",
+      "title": "Tính và diễn giải bộ phân loại Naive Bayes",
+      "prerequisites": [
+        "ML01_WORKFLOW"
+      ],
+      "question_codes": [
+        "XLSX_f069f16f5ba8ad37869c9b0f",
+        "XLSX_c7f7005ae905c1e3272f613f",
+        "XLSX_e3d9e6f76c6e835c99886893",
+        "XLSX_8e9cdea0566544938f3c6c55",
+        "XLSX_57a25a8a34f189a10b67a65f",
+        "XLSX_3c2c386165ee1ac207533f61",
+        "XLSX_11ba57c5051991ee82090e62",
+        "XLSX_48a541689f8902635a999fd1",
+        "XLSX_db876f617a3c5682b6761523",
+        "XLSX_de6207e8172adfc0d487b8ed",
+        "XLSX_2c5abdd818795a2d9843197b",
+        "XLSX_338c64a3a0d11a345b3b346f"
+      ],
+      "materials": [
+        {
+          "document_code": "ML_CH02",
+          "page_start": 90,
+          "page_end": 95
+        }
+      ]
+    }
+  ]
+}
