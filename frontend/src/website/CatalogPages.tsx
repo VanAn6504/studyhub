@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '../ui/AcademicUI'
 import type { FormEvent } from 'react'
 import { ApiError, errorMessage, request } from '../api'
 import type { Session } from '../api'
@@ -61,13 +62,13 @@ export function HomePage({ session }: { session: Session | null }) {
   }
   return (
     <>
-      <section className="site-hero academic-landing">
+      <section className="landing-intro">
         <div>
           <span className="eyebrow">HỌC THEO TỪNG CHỦ ĐỀ</span>
           <h1>
-            Tìm học phần phù hợp.
+            Hiểu từng bài.
             <br />
-            Học có lộ trình.
+            Vững từng bước.
           </h1>
           <p>
             Khám phá học phần, chọn lớp và học tập trong một không gian có tài liệu, quiz và tiến độ
@@ -89,24 +90,33 @@ export function HomePage({ session }: { session: Session | null }) {
             </Link>
           )}
         </div>
-        <div className="site-journey" aria-label="Ba bước học tập">
-          <h2>Từng bước, rõ hướng đi.</h2>
-          <div>
-            <span>01</span>
-            <strong>Khám phá học phần</strong>
-            <p>Xem giới thiệu và chọn lớp phù hợp.</p>
-          </div>
-          <div>
-            <span>02</span>
-            <strong>Học theo chủ đề</strong>
-            <p>Đọc tài liệu, làm quiz và ôn kiến thức.</p>
-          </div>
-          <div>
-            <span>03</span>
-            <strong>Theo dõi tiến độ</strong>
-            <p>Xem kết quả và bước học tiếp theo.</p>
-          </div>
-        </div>
+        <aside className="landing-guide">
+          <Icon name="cap" size={38} />
+          <h2>Không gian cho việc học thực sự.</h2>
+          <ol>
+            <li>
+              <span>01</span>
+              <div>
+                <strong>Chọn học phần của bạn</strong>
+                <p>Khám phá nội dung và lớp học phù hợp.</p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>Học và thực hành</strong>
+                <p>Tài liệu, quiz và trợ giảng trong cùng một nơi.</p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>Biết bước học tiếp theo</strong>
+                <p>Theo dõi kỹ năng và lộ trình từ bài làm của bạn.</p>
+              </div>
+            </li>
+          </ol>
+        </aside>
       </section>
       {!!categories.data?.length && (
         <section>
@@ -142,24 +152,25 @@ export function HomePage({ session }: { session: Session | null }) {
                 Các học phần sẽ xuất hiện khi giảng viên công bố thông tin giới thiệu. Học phần đã
                 tham gia vẫn có trong không gian của bạn.
               </p>
-              <Link to="/help">Xem cách bắt đầu</Link>
+              <Link to="/courses">Khám phá học phần</Link>
             </Empty>
           )}
         </State>
       </section>
-      <section className="site-feature-grid">
-        <div>
+      <section className="learning-benefits">
+        <article>
+          <Icon name="book" />
           <h2>Tài liệu đúng chủ đề</h2>
           <p>PDF và quiz được giảng viên tổ chức trong từng chủ đề của học phần.</p>
-        </div>
-        <div>
+        </article>
+        <article>
           <h2>Tiến độ từ kết quả thực tế</h2>
           <p>Lộ trình dựa vào quiz hiện hành; chủ đề chưa làm bài được ghi là chưa đánh giá.</p>
-        </div>
-        <div>
+        </article>
+        <article>
           <h2>Trợ giảng có nguồn</h2>
           <p>Câu trả lời dựa trên nguồn được cho phép, kèm tài liệu và trang để đối chiếu.</p>
-        </div>
+        </article>
       </section>
     </>
   )
@@ -192,7 +203,9 @@ export function CatalogPage({ search }: { search: string }) {
     <>
       <section className="catalog-search-panel">
         <h1>Khám phá học phần</h1>
-        <p className="site-lead">Tìm theo tên hoặc mã học phần để xem nội dung và các lớp đang mở.</p>
+        <p className="site-lead">
+          Tìm theo tên hoặc mã học phần để xem nội dung và các lớp đang mở.
+        </p>
         <form
           className="site-search"
           onSubmit={(e) => {

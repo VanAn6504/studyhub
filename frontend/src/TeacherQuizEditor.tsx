@@ -20,8 +20,12 @@ type ImportRow = {
 }
 type ImportResult = { rows: ImportRow[]; saved_by_topic: Record<string, number> }
 const importLabels = {
-  ready: 'Hợp lệ', existing: 'Đã có', duplicate: 'Trùng trong tệp',
-  conflict: 'Xung đột', error: 'Lỗi', saved: 'Đã lưu',
+  ready: 'Hợp lệ',
+  existing: 'Đã có',
+  duplicate: 'Trùng trong tệp',
+  conflict: 'Xung đột',
+  error: 'Lỗi',
+  saved: 'Đã lưu',
 }
 
 const blank = () => ({
@@ -38,6 +42,7 @@ const blank = () => ({
 })
 
 export default function TeacherQuizEditor({
+  mode = 'quiz',
   courseId,
   topic,
   documents,
@@ -48,6 +53,7 @@ export default function TeacherQuizEditor({
   onDirtyChange,
   onBusyChange,
 }: {
+  mode?: 'quiz' | 'skills'
   courseId: string
   topic: Topic
   documents: LearningDocument[]
@@ -81,7 +87,8 @@ export default function TeacherQuizEditor({
   }, [busy, skillBusy, onBusyChange])
   useEffect(() => {
     onDirtyChange?.(
-      skillDirty || Object.entries(blank()).some(([key, value]) => form[key as keyof typeof form] !== value),
+      skillDirty ||
+        Object.entries(blank()).some(([key, value]) => form[key as keyof typeof form] !== value),
     )
   }, [form, skillDirty, onDirtyChange])
   useEffect(
@@ -130,13 +137,26 @@ export default function TeacherQuizEditor({
     document.versions.map((version) => ({ ...version, document })),
   )
   const importUrl = `/courses/${courseId}/question-import`
-  const readyCount = importRows.filter(row => row.status === 'ready').length
-  const quizIds = [...new Set(importRows.flatMap(row =>
-    row.topic === topic.code && row.version_id ? [row.version_id] : []))]
-  const eligible = importRows.filter(row => row.topic === topic.code && ['ready', 'existing'].includes(row.status)).length
-  const matching = importRows.filter(row => filter === 'all' ||
-    (filter === 'duplicate' ? ['duplicate', 'existing'].includes(row.status) :
-      filter === 'error' ? ['error', 'conflict'].includes(row.status) : row.status === filter))
+  const readyCount = importRows.filter((row) => row.status === 'ready').length
+  const quizIds = [
+    ...new Set(
+      importRows.flatMap((row) =>
+        row.topic === topic.code && row.version_id ? [row.version_id] : [],
+      ),
+    ),
+  ]
+  const eligible = importRows.filter(
+    (row) => row.topic === topic.code && ['ready', 'existing'].includes(row.status),
+  ).length
+  const matching = importRows.filter(
+    (row) =>
+      filter === 'all' ||
+      (filter === 'duplicate'
+        ? ['duplicate', 'existing'].includes(row.status)
+        : filter === 'error'
+          ? ['error', 'conflict'].includes(row.status)
+          : row.status === filter),
+  )
   const lastPage = Math.max(0, Math.ceil(matching.length / 20) - 1)
   async function saveQuestion(event: FormEvent) {
     event.preventDefault()
@@ -150,10 +170,11 @@ export default function TeacherQuizEditor({
       sources: [{ document_version_id: form.source, pdf_page: form.page }],
     }
     try {
-      await request(
-        `/topics/${topic.id}/questions`,
-        { method: 'POST', csrfToken, body: { ...body, code: form.code } },
-      )
+      await request(`/topics/${topic.id}/questions`, {
+        method: 'POST',
+        csrfToken,
+        body: { ...body, code: form.code },
+      })
       setForm(blank())
       setReload((value) => value + 1)
       setMessage('Đã lưu bản câu hỏi. Quiz đã công bố vẫn giữ nội dung cũ.')
@@ -184,9 +205,13 @@ export default function TeacherQuizEditor({
       setPage(0)
       if (confirm) {
         setSaved(result.saved_by_topic)
-        setReload(value => value + 1)
-        if (createDraft) await createImportedQuiz(result.rows.flatMap(row =>
-          row.topic === topic.code && row.version_id ? [row.version_id] : []))
+        setReload((value) => value + 1)
+        if (createDraft)
+          await createImportedQuiz(
+            result.rows.flatMap((row) =>
+              row.topic === topic.code && row.version_id ? [row.version_id] : [],
+            ),
+          )
       }
     } catch (error) {
       setMessage(errorMessage(error))
@@ -200,10 +225,12 @@ export default function TeacherQuizEditor({
     setBusy(true)
     try {
       const draft = await request<QuizMetadata>(`/topics/${topic.id}/quiz-versions`, {
-        method: 'POST', csrfToken, body: { question_version_ids: ids },
+        method: 'POST',
+        csrfToken,
+        body: { question_version_ids: ids },
       })
       setDraftId(draft.id)
-      setReload(value => value + 1)
+      setReload((value) => value + 1)
       setMessage(`Đã tạo quiz nháp ${ids.length} câu. Rà soát trước khi công bố.`)
     } catch (failure) {
       onFailure(failure)
@@ -226,14 +253,30 @@ export default function TeacherQuizEditor({
     }
   }
   return (
-    <section className="teacher-quiz-editor">
-      <h3>Biên soạn quiz · {topic.code}</h3>
-      <SkillEditor key={topic.id} courseId={courseId} topic={topic} questions={questions}
-        documents={documents} session={session} onChanged={onChanged}
-        onDirtyChange={setSkillDirty} onBusyChange={setSkillBusy} />
+    <section className="teacher-quiz-editor" data-editor-mode={mode}>
+      <h3>{mode === 'skills' ? 'Kỹ năng' : 'Biên soạn quiz'} · {topic.code}</h3>
+      <nav className="quiz-editor-navigation" aria-label="Công cụ biên soạn">
+        <a href="#editor-skills">Kỹ năng</a>
+        <a href="#editor-question">Thêm câu hỏi</a>
+        <a href="#editor-import">Nhập Excel / JSON</a>
+        <a href="#editor-versions">Phiên bản quiz</a>
+      </nav>
+      <div id="editor-skills" />
+      <SkillEditor
+        expanded={mode === 'skills'}
+        key={topic.id}
+        courseId={courseId}
+        topic={topic}
+        questions={questions}
+        documents={documents}
+        session={session}
+        onChanged={onChanged}
+        onDirtyChange={setSkillDirty}
+        onBusyChange={setSkillBusy}
+      />
       {loading && <p role="status">Đang tải dữ liệu quiz…</p>}
       <details>
-        <summary>Thêm câu hỏi cho kỹ năng</summary>
+        <summary id="editor-question">Thêm câu hỏi cho kỹ năng</summary>
         <form className="learning-form" onSubmit={saveQuestion}>
           <fieldset disabled={busy}>
             <label>
@@ -331,87 +374,192 @@ export default function TeacherQuizEditor({
                 type="button"
                 onClick={() => {
                   setForm(blank())
-                            }}
+                }}
               >
                 Hủy biên soạn
               </button>
-              <button className="button button-primary">
-                Lưu câu hỏi nháp
-              </button>
+              <button className="button button-primary">Lưu câu hỏi nháp</button>
             </div>
           </fieldset>
         </form>
       </details>
-      <section className="quiz-import-card" aria-labelledby="quiz-import-title">
+      <section id="editor-import" className="quiz-import-card" aria-labelledby="quiz-import-title">
         <h3 id="quiz-import-title">Nhập câu hỏi Excel hoặc JSON</h3>
-        <p className="muted">Tối đa 2.000 câu và 10 MiB mỗi tệp. Các câu được lưu theo mã chủ đề.</p>
+        <p className="muted">
+          Tối đa 2.000 câu và 10 MiB mỗi tệp. Các câu được lưu theo mã chủ đề.
+        </p>
         <div className="academic-import-layout">
-        <div className="academic-import-file">
-        <a href={`/api/v1${importUrl}/template`}>Tải file Excel mẫu</a>
-        <label className="draft-import">
-          Chọn hoặc đổi tệp câu hỏi
-          <input type="file" accept=".xlsx,.json" disabled={busy || loading} onChange={event => {
-            const selected = event.target.files?.[0]
-            event.target.value = ''
-            if (selected) void importFile(selected, false)
-          }} />
-        </label>
-        {busy && <p role="status">Đang xử lý tệp…</p>}
-        </div>
-        <div className="academic-import-preview">
-        {file && <>
-          <p><strong>{file.name}</strong> · {(file.size / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} KiB · {importRows.length} câu</p>
-          <div className="workspace-actions">
-            {(Object.keys(importLabels) as ImportRow['status'][]).map(status =>
-              <span key={status}>{importLabels[status]}: {importRows.filter(row => row.status === status).length}</span>)}
-            <span>Khác chủ đề đang mở: {importRows.filter(row => row.topic && row.topic !== topic.code).length}</span>
+          <div className="academic-import-file">
+            <a href={`/api/v1${importUrl}/template`}>Tải file Excel mẫu</a>
+            <label className="draft-import">
+              Chọn hoặc đổi tệp câu hỏi
+              <input
+                type="file"
+                accept=".xlsx,.json"
+                disabled={busy || loading}
+                onChange={(event) => {
+                  const selected = event.target.files?.[0]
+                  event.target.value = ''
+                  if (selected) void importFile(selected, false)
+                }}
+              />
+            </label>
+            {busy && <p role="status">Đang xử lý tệp…</p>}
           </div>
-          {saved && <p role="status">
-            Đã nhập thành công {Object.values(saved).reduce((sum, value) => sum + value, 0)} câu vào {Object.keys(saved).length} chủ đề.
-            {Object.entries(saved).map(([code, count]) => ` ${code}: ${count} câu.`)}
-          </p>}
-          <label>Lọc dòng xem trước
-            <select value={filter} onChange={event => { setFilter(event.target.value); setPage(0) }}>
-              <option value="all">Tất cả</option><option value="ready">Hợp lệ</option>
-              <option value="duplicate">Trùng</option><option value="error">Lỗi và xung đột</option>
-            </select>
-          </label>
-          <div className="quiz-import-scroll" tabIndex={0} aria-label="Bảng xem trước câu hỏi">
-            <table>
-              <thead><tr><th>Dòng</th><th>Chủ đề</th><th>Câu hỏi</th><th>Đáp án</th><th>Độ khó</th><th>Trạng thái</th></tr></thead>
-              <tbody>{matching.slice(page * 20, page * 20 + 20).map(row => <tr key={row.line}>
-                <td>{row.line}</td><td>{row.topic || '—'}</td>
-                <td>{row.stem ? <details><summary>{row.stem}</summary>
-                  {Object.entries(row.options ?? {}).map(([key, value]) => <p key={key}>{key}. {value}</p>)}
-                </details> : '—'}</td>
-                <td>{row.answer || '—'}</td><td>{row.difficulty || '—'}</td>
-                <td>{importLabels[row.status]}{row.issue && <p>{row.issue}</p>}</td>
-              </tr>)}</tbody>
-            </table>
-            {!matching.length && <p>Không có dòng phù hợp.</p>}
+          <div className="academic-import-preview">
+            {file && (
+              <>
+                <p>
+                  <strong>{file.name}</strong> ·{' '}
+                  {(file.size / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} KiB ·{' '}
+                  {importRows.length} câu
+                </p>
+                <div className="workspace-actions">
+                  {(Object.keys(importLabels) as ImportRow['status'][]).map((status) => (
+                    <span key={status}>
+                      {importLabels[status]}:{' '}
+                      {importRows.filter((row) => row.status === status).length}
+                    </span>
+                  ))}
+                  <span>
+                    Khác chủ đề đang mở:{' '}
+                    {importRows.filter((row) => row.topic && row.topic !== topic.code).length}
+                  </span>
+                </div>
+                {saved && (
+                  <p role="status">
+                    Đã nhập thành công {Object.values(saved).reduce((sum, value) => sum + value, 0)}{' '}
+                    câu vào {Object.keys(saved).length} chủ đề.
+                    {Object.entries(saved).map(([code, count]) => ` ${code}: ${count} câu.`)}
+                  </p>
+                )}
+                <label>
+                  Lọc dòng xem trước
+                  <select
+                    value={filter}
+                    onChange={(event) => {
+                      setFilter(event.target.value)
+                      setPage(0)
+                    }}
+                  >
+                    <option value="all">Tất cả</option>
+                    <option value="ready">Hợp lệ</option>
+                    <option value="duplicate">Trùng</option>
+                    <option value="error">Lỗi và xung đột</option>
+                  </select>
+                </label>
+                <div
+                  className="quiz-import-scroll"
+                  tabIndex={0}
+                  aria-label="Bảng xem trước câu hỏi"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Dòng</th>
+                        <th>Chủ đề</th>
+                        <th>Câu hỏi</th>
+                        <th>Đáp án</th>
+                        <th>Độ khó</th>
+                        <th>Trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {matching.slice(page * 20, page * 20 + 20).map((row) => (
+                        <tr key={row.line}>
+                          <td>{row.line}</td>
+                          <td>{row.topic || '—'}</td>
+                          <td>
+                            {row.stem ? (
+                              <details>
+                                <summary>{row.stem}</summary>
+                                {Object.entries(row.options ?? {}).map(([key, value]) => (
+                                  <p key={key}>
+                                    {key}. {value}
+                                  </p>
+                                ))}
+                              </details>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td>{row.answer || '—'}</td>
+                          <td>{row.difficulty || '—'}</td>
+                          <td>
+                            {importLabels[row.status]}
+                            {row.issue && <p>{row.issue}</p>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {!matching.length && <p>Không có dòng phù hợp.</p>}
+                </div>
+                {lastPage > 0 && (
+                  <div className="workspace-actions">
+                    <button
+                      className="button button-secondary"
+                      disabled={page === 0}
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Trang trước
+                    </button>
+                    <span>
+                      Trang {page + 1}/{lastPage + 1}
+                    </span>
+                    <button
+                      className="button button-secondary"
+                      disabled={page >= lastPage}
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Trang sau
+                    </button>
+                  </div>
+                )}
+                <div className="workspace-actions">
+                  {!saved && (
+                    <button
+                      className="button button-primary"
+                      disabled={busy || !readyCount}
+                      onClick={() => void importFile(file, true)}
+                    >
+                      Nhập {readyCount} câu hợp lệ
+                    </button>
+                  )}
+                  {!saved && eligible >= 3 && eligible <= quizLimit && (
+                    <button
+                      className="button button-secondary"
+                      disabled={busy}
+                      onClick={() => void importFile(file, true, true)}
+                    >
+                      Nhập và tạo quiz nháp ({eligible} câu)
+                    </button>
+                  )}
+                  {saved && quizIds.length >= 3 && quizIds.length <= quizLimit && (
+                    <button
+                      className="button button-secondary"
+                      disabled={busy}
+                      onClick={() => void createImportedQuiz(quizIds)}
+                    >
+                      Tạo quiz nháp cho {topic.code} ({quizIds.length} câu)
+                    </button>
+                  )}
+                </div>
+                {(saved ? quizIds.length : eligible) > quizLimit && (
+                  <p>
+                    Mỗi quiz tối đa {quizLimit} câu. Có thể nhập toàn bộ, sau đó dùng tệp nhỏ hơn để
+                    tạo quiz.
+                  </p>
+                )}
+              </>
+            )}
+            {!file && !busy && (
+              <p className="muted">Chọn tệp để xem số câu hợp lệ và lỗi trước khi nhập.</p>
+            )}
           </div>
-          {lastPage > 0 && <div className="workspace-actions">
-            <button className="button button-secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Trang trước</button>
-            <span>Trang {page + 1}/{lastPage + 1}</span>
-            <button className="button button-secondary" disabled={page >= lastPage} onClick={() => setPage(page + 1)}>Trang sau</button>
-          </div>}
-          <div className="workspace-actions">
-            {!saved && <button className="button button-primary" disabled={busy || !readyCount}
-              onClick={() => void importFile(file, true)}>Nhập {readyCount} câu hợp lệ</button>}
-            {!saved && eligible >= 3 && eligible <= quizLimit && <button className="button button-secondary"
-              disabled={busy} onClick={() => void importFile(file, true, true)}>
-              Nhập và tạo quiz nháp ({eligible} câu)
-            </button>}
-            {saved && quizIds.length >= 3 && quizIds.length <= quizLimit && <button className="button button-secondary"
-              disabled={busy} onClick={() => void createImportedQuiz(quizIds)}>Tạo quiz nháp cho {topic.code} ({quizIds.length} câu)</button>}
-          </div>
-          {(saved ? quizIds.length : eligible) > quizLimit && <p>Mỗi quiz tối đa {quizLimit} câu. Có thể nhập toàn bộ, sau đó dùng tệp nhỏ hơn để tạo quiz.</p>}
-        </>}
-        {!file && !busy && <p className="muted">Chọn tệp để xem số câu hợp lệ và lỗi trước khi nhập.</p>}
-        </div>
         </div>
       </section>
-      <label className="quiz-version-select">
+      <label id="editor-versions" className="quiz-version-select">
         Phiên bản quiz
         <select
           aria-label="Phiên bản quiz"

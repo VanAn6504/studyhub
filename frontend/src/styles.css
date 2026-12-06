@@ -1,32 +1,37 @@
 :root {
+  --primary-dark: #0f2038;
+  --interactive: #2563eb;
+  --gold: #c69b60;
+  --gold-soft: #f6ebd8;
+  --gold-dark: #92611d;
   font-family:
     Inter, 'Segoe UI',
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
   color: #172033;
-  background: #f8fafc;
+  background: #faf8f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-size: 15px;
-  --green: #5145e8;
-  --primary: #5145e8;
-  --primary-hover: #4338ca;
-  --primary-tint: #eef0ff;
-  --primary-gradient: linear-gradient(135deg, #5145e8 0%, #6366f1 100%);
+  --green: #142d4e;
+  --primary: #142d4e;
+  --primary-hover: #1e3a5f;
+  --primary-tint: #eaf0f7;
+  --primary-gradient: linear-gradient(135deg, #142d4e 0%, #2563eb 100%);
   --sky: #0284c7;
   --sky-tint: #f0f9ff;
   --mint: #059669;
   --mint-tint: #ecfdf5;
   --amber: #d97706;
   --amber-tint: #fffbeb;
-  --green-dark: #3730a3;
+  --green-dark: #142d4e;
   --muted: #64748b;
   --line: #e2e8f0;
   --surface: #fff;
-  --canvas: #f8fafc;
+  --canvas: #faf8f3;
   --ink: #172033;
   --radius-card: 12px;
   --surface-shadow: 0 2px 8px #17203309;
@@ -60,14 +65,14 @@ select {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #818cf8;
+  outline: 3px solid #2563eb;
   outline-offset: 4px;
 }
 input:focus,
 select:focus {
   outline: none;
-  border-color: #5145e8;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: #142d4e;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 h1,
 h2,
@@ -149,7 +154,7 @@ svg {
   color: white;
 }
 .button-primary:hover:not(:disabled) {
-  background: #4338ca;
+  background: #1e3a5f;
 }
 .button-secondary {
   background: white;
@@ -159,7 +164,7 @@ svg {
 .button-secondary:hover:not(:disabled) {
   background: #eef2ff;
   border-color: #94a3b8;
-  color: #5145e8;
+  color: #142d4e;
 }
 .button-compact {
   white-space: nowrap;

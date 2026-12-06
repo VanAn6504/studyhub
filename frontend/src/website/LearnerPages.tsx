@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon, PageHeader, StatCard } from '../ui/AcademicUI'
 import type { Session } from '../api'
 import { errorMessage, request } from '../api'
 import { navigate } from './navigation'
@@ -33,25 +34,31 @@ export function classUrl(course: MyCourse) {
 }
 export function MyClassCard({ course }: { course: MyCourse }) {
   const state = course.progress
+  const status =
+    course.enrollment_status === 'inactive'
+      ? 'Đăng ký bị vô hiệu'
+      : course.run_status === 'closed'
+        ? 'Lớp đã đóng'
+        : course.run_status === 'draft'
+          ? 'Lớp chưa mở'
+          : 'Đang học'
   return (
     <article className="site-panel my-class">
-      <div className="site-chips">
-        <span className="site-badge">Lớp {course.run_code}</span>
-        {course.data_origin === 'synthetic' && (
-          <span className="site-badge">Mô phỏng · chỉ xem</span>
-        )}
-        <span className="site-badge">
-          {course.enrollment_status === 'inactive'
-            ? 'Đăng ký bị vô hiệu'
-            : course.run_status === 'closed'
-              ? 'Lớp đã đóng'
-              : course.run_status === 'draft'
-                ? 'Lớp chưa mở'
-                : 'Đang học'}
-        </span>
+      <span className="class-symbol">
+        <Icon name="book" size={26} />
+      </span>
+      <div>
+        <div className="site-chips">
+          <span className="site-badge">{status}</span>
+          {course.data_origin === 'synthetic' && (
+            <span className="site-badge">Mô phỏng · chỉ xem</span>
+          )}
+        </div>
+        <h2>{course.course_title}</h2>
+        <small className="site-muted">
+          {course.course_code} · Lớp {course.run_code}
+        </small>
       </div>
-      <h2>{course.course_title}</h2>
-      <p className="site-muted">{course.course_code}</p>
       {state && (
         <div className="site-progress">
           <strong>
@@ -62,17 +69,19 @@ export function MyClassCard({ course }: { course: MyCourse }) {
           {state.percent !== null && (
             <progress value={state.mastered} max={state.available} aria-label="Tiến độ chủ đề" />
           )}
-          <p className="site-muted">Tiến độ cập nhật theo bài quiz mới nhất đã hoàn thành.</p>
+          <p className="site-muted">Theo kết quả quiz mới nhất đã hoàn thành.</p>
         </div>
       )}
       {course.resume?.notice && <Notice kind="info">{course.resume.notice}</Notice>}
-      {course.enrollment_status === 'active' ? (
-        <Link to={classUrl(course)} className="button button-primary">
-          {course.resume ? 'Tiếp tục học' : 'Vào lớp'}
-        </Link>
-      ) : (
-        <p>Giảng viên đã vô hiệu đăng ký. Bạn cần liên hệ giảng viên để kích hoạt lại.</p>
-      )}
+      <div className="class-action">
+        {course.enrollment_status === 'active' ? (
+          <Link to={classUrl(course)} className="button button-secondary">
+            {course.resume ? 'Tiếp tục học' : 'Vào lớp'} <Icon name="arrow" size={16} />
+          </Link>
+        ) : (
+          <p>Giảng viên đã vô hiệu đăng ký. Liên hệ giảng viên để được hỗ trợ.</p>
+        )}
+      </div>
     </article>
   )
 }
@@ -81,105 +90,116 @@ export function LearnerOverview({ session }: { session: Session }) {
     data = resource.data
   return (
     <>
-      <h1>Chào {session.user.display_name}</h1>
-      <p className="site-lead">Theo dõi lớp đang học và tiếp tục từ nội dung gần nhất.</p>
+      <PageHeader
+        title={'Chào ' + session.user.display_name}
+        eyebrow="HỌC TẬP CHỦ ĐỘNG"
+        description="Tiếp tục từ nơi bạn dừng lại. Từng chủ đề, từng bước tiến."
+      />
       <State {...resource}>
         {data && (
           <>
-            <div className="academic-dashboard-top">
-            <section className="site-panel site-continue">
-              <span className="site-badge">Tiếp tục học</span>
-              {data.resume ? (
-                <>
-                  <h2>{data.resume.course_title}</h2>
-                  <p>
-                    Lớp {data.resume.run_code} ·{' '}
-                    {data.resume.updated_at && formatDate(data.resume.updated_at)}
-                  </p>
-                  {data.resume.notice && <Notice kind="info">{data.resume.notice}</Notice>}
-                  <Link className="button button-primary" to={resumeUrl(data.resume)}>
-                    Tiếp tục học →
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <h2>Sẵn sàng bắt đầu một chủ đề mới?</h2>
-                  <p>Chọn một lớp đã tham gia hoặc khám phá học phần để bắt đầu.</p>
-                  <div className="site-actions">
+            <div className="student-dashboard-hero">
+              <section className="site-panel site-continue">
+                <span className="site-badge">
+                  <Icon name="book" size={16} /> Tiếp tục học
+                </span>
+                {data.resume ? (
+                  <>
+                    <h2>{data.resume.course_title}</h2>
+                    <p>
+                      Lớp {data.resume.run_code}
+                      {data.resume.updated_at && ' · ' + formatDate(data.resume.updated_at)}
+                    </p>
+                    {data.resume.notice && <Notice kind="info">{data.resume.notice}</Notice>}
+                    <Link className="button button-primary" to={resumeUrl(data.resume)}>
+                      Tiếp tục học <Icon name="arrow" size={18} />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <h2>Chủ đề tiếp theo đang chờ bạn.</h2>
+                    <p>Chọn một lớp đã tham gia hoặc khám phá học phần để bắt đầu.</p>
                     <Link className="button button-primary" to="/my-courses">
-                      Học phần của tôi
+                      Học phần của tôi <Icon name="arrow" size={18} />
                     </Link>
-                    <Link className="button button-secondary" to="/courses">
-                      Khám phá học phần
-                    </Link>
-                  </div>
-                </>
-              )}
-            </section>
-            <dl className="site-dashboard-metrics" aria-label="Tổng quan học tập">
-              <div><dt>Lớp đang học</dt><dd>{data.courses.filter(course => course.run_status === 'active' && course.enrollment_status === 'active').length}</dd></div>
-              <div><dt>Chủ đề cần ôn</dt><dd>{data.review_topics.length}</dd></div>
-              <div><dt>Yêu cầu đang chờ</dt><dd>{data.pending_requests.length}</dd></div>
-            </dl>
+                  </>
+                )}
+              </section>
+              <dl className="student-metrics" aria-label="Tổng quan học tập">
+                <StatCard
+                  icon="book"
+                  label="Lớp đang học"
+                  value={
+                    data.courses.filter(
+                      (c) => c.run_status === 'active' && c.enrollment_status === 'active',
+                    ).length
+                  }
+                />
+                <StatCard icon="path" label="Chủ đề cần ôn" value={data.review_topics.length} />
+                <StatCard
+                  icon="users"
+                  label="Yêu cầu đang chờ"
+                  value={data.pending_requests.length}
+                />
+              </dl>
             </div>
-            <div className="site-detail academic-dashboard-body">
+            <div className="student-dashboard-body">
               <section>
                 <div className="section-heading">
                   <h2>Lớp học của bạn</h2>
-                  <Link to="/my-courses">Xem tất cả</Link>
+                  <Link to="/my-courses">Xem tất cả →</Link>
                 </div>
                 {data.courses.length ? (
-                  <div className="site-class-grid">
-                    {data.courses.map((course) => (
-                      <MyClassCard key={course.run_id} course={course} />
-                    ))}
-                  </div>
+                  data.courses.map((course) => <MyClassCard key={course.run_id} course={course} />)
                 ) : (
-                  <Empty title="Chưa có lớp học">
-                    <p>Tham gia lớp mở hoặc gửi yêu cầu để giảng viên xét duyệt.</p>
-                    <Link to="/courses" className="button button-secondary">
-                      Khám phá học phần
-                    </Link>
+                  <Empty title="Chưa tham gia lớp nào">
+                    <Link to="/courses">Khám phá học phần</Link>
                   </Empty>
                 )}
-                <h2>Chủ đề cần ôn</h2>
-                {data.review_topics.length ? (
-                  <div className="site-panel">
-                    {data.review_topics.map((topic) => (
-                      <p key={topic.run_id + topic.topic_id}>
+              </section>
+              <aside className="dashboard-secondary">
+                <section className="site-panel">
+                  <div className="section-heading">
+                    <h2>
+                      <Icon name="path" /> Cần ôn tập
+                    </h2>
+                  </div>
+                  {data.review_topics.length ? (
+                    data.review_topics.map((topic) => (
+                      <p key={topic.topic_id}>
                         <Link
                           to={`/learn/${topic.run_id}?course=${topic.course_id}&topic=${topic.topic_id}&view=topic`}
                         >
                           {topic.code} · {topic.title}
                         </Link>
                       </p>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="site-muted">
-                    Chưa có chủ đề cần ôn. Hoàn thành bài quiz để cập nhật lộ trình thích ứng.
-                  </p>
-                )}
-              </section>
-              <aside>
-                <h2>Yêu cầu đang chờ</h2>
-                <div className="site-panel">
+                    ))
+                  ) : (
+                    <p className="site-muted">
+                      Chưa có chủ đề cần ôn. Hoàn thành quiz để cập nhật lộ trình của bạn.
+                    </p>
+                  )}
+                </section>
+                <section className="site-panel">
+                  <h2>
+                    <Icon name="users" /> Yêu cầu tham gia
+                  </h2>
                   {data.pending_requests.length ? (
                     data.pending_requests.map((row) => (
                       <p key={row.id}>
                         {row.course_title}
                         <br />
-                        <span className="site-muted">
+                        <small className="site-muted">
                           Lớp {row.run_code} · {formatDate(row.requested_at)}
-                        </span>
+                        </small>
                       </p>
                     ))
                   ) : (
-                    <p>Hiện không có yêu cầu chờ duyệt.</p>
+                    <p className="site-muted">Hiện không có yêu cầu chờ duyệt.</p>
                   )}
                   <Link to="/enrollments">Xem các yêu cầu của tôi →</Link>
                   <p className="site-muted">Yêu cầu chờ duyệt không giữ chỗ.</p>
-                </div>
+                </section>
               </aside>
             </div>
           </>
@@ -203,7 +223,9 @@ export function MyCoursesPage({ search }: { search: string }) {
     <>
       <span className="eyebrow">CÁC LỚP ĐÃ ĐĂNG KÝ</span>
       <h1>Học phần của tôi</h1>
-      <p className="site-lead">Theo dõi tiến độ, lịch kiểm tra và tiếp tục các bài học đang tham gia.</p>
+      <p className="site-lead">
+        Theo dõi tiến độ, lịch kiểm tra và tiếp tục các bài học đang tham gia.
+      </p>
       <form
         className="site-search"
         onSubmit={(e) => {

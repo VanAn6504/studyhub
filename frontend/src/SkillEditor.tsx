@@ -12,8 +12,8 @@ export type Skill = {
 const empty = () => ({ id: '', code: '', title: '', prerequisite_ids: [] as string[],
   question_version_ids: [] as string[], materials: [] as Pages[] })
 
-export default function SkillEditor({ courseId, topic, questions, documents, session, onChanged, onDirtyChange, onBusyChange }: {
-  courseId: string; topic: Topic; questions: QuestionVersion[]; documents: LearningDocument[]; session: Session
+export default function SkillEditor({ expanded = false, courseId, topic, questions, documents, session, onChanged, onDirtyChange, onBusyChange }: {
+  expanded?: boolean; courseId: string; topic: Topic; questions: QuestionVersion[]; documents: LearningDocument[]; session: Session
   onChanged: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void
 }) {
   const [skills, setSkills] = useState<Skill[]>([])
@@ -69,7 +69,8 @@ export default function SkillEditor({ courseId, topic, questions, documents, ses
     } catch (error) { setError(errorMessage(error)); setReload(value => value + 1) }
     finally { setBusy(false) }
   }
-  return <details className="skill-editor" onToggle={event => setOpen(event.currentTarget.open)}>
+  useEffect(() => { if (expanded) setOpen(true) }, [expanded])
+  return <details open={open} className="skill-editor" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>Kỹ năng của chủ đề</summary>
     <p>Gắn câu hỏi để đánh giá kỹ năng và chọn trang tài liệu để hướng dẫn ôn tập.</p>
     {loading && <p role="status">Đang tải kỹ năng…</p>}

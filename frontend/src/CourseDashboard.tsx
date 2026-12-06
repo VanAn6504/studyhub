@@ -15,11 +15,12 @@ import {
 import type { NavigationGuard, WorkspaceRoute } from './workspaceNavigation'
 import './workspace.css'
 import CourseNavigation, { useNarrowReader } from './workspace/CourseNavigation'
-import ActionMenu from './workspace/ActionMenu'
+import { Icon } from './ui/AcademicUI'
 import './workspace/learningShell.css'
 
 export default function CourseDashboard({
   session,
+  onLogout,
   onExpired,
 }: {
   session: Session
@@ -45,8 +46,8 @@ export default function CourseDashboard({
   const [topicReload, setTopicReload] = useState(0)
   const [busy, setBusy] = useState(false)
   const [chatSignal, setChatSignal] = useState(0)
-  const [collapsed, setCollapsed] = useState(false),
-    [drawer, setDrawer] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const narrow = useNarrowReader()
   useEffect(() => setDrawer(false), [route.view, route.courseId, route.runId])
   const [courseDraft, setCourseDraft] = useState({ code: '', title: '' })
@@ -260,15 +261,18 @@ export default function CourseDashboard({
         ['overview', 'Tổng quan học phần'],
         ['topics', 'Chủ đề'],
         ['materials', 'Tài liệu'],
+        ['quiz-editor', 'Ngân hàng câu hỏi & Quiz'],
+        ['skills', 'Kỹ năng'],
         ['classes', 'Lớp học'],
-        ['report', 'Kết quả'],
+        ['report', 'Báo cáo'],
       ]
     : [
         ['overview', 'Tổng quan học phần'],
         ['topics', 'Nội dung học phần'],
-        ['materials', 'Giáo trình'],
+        ['materials', 'Giáo trình & tài liệu'],
         ['progress', 'Tiến độ học tập'],
         ['roadmap', 'Lộ trình học tập'],
+        ['skills', 'Bàn học kỹ năng'],
         ['results', 'Kết quả'],
       ]
   const inCourse = route.view !== 'home' && route.view !== 'new-course'
@@ -277,7 +281,7 @@ export default function CourseDashboard({
       ? 'materials'
       : route.view === 'pdf' && (route.returnView === 'progress' || route.returnView === 'roadmap')
         ? route.returnView
-        : ['topic', 'quiz', 'quiz-editor', 'topic-editor', 'pdf'].includes(route.view)
+        : ['topic', 'quiz', 'topic-editor', 'pdf'].includes(route.view)
           ? 'topics'
           : ['upload', 'document'].includes(route.view)
             ? 'materials'
@@ -286,23 +290,41 @@ export default function CourseDashboard({
               : route.view
   return (
     <div
-      className={`app-shell course-dashboard learning-shell ${inCourse && course ? 'has-course' : ''} ${route.view === 'pdf' ? 'is-reading' : ''} ${collapsed ? 'nav-collapsed' : ''}`}
+      className={`app-shell course-dashboard learning-shell has-course ${collapsed ? 'nav-collapsed' : ''} ${route.view === 'pdf' ? 'is-reading' : ''} studio-view-${route.view}`}
     >
-      {inCourse && course && (
-        <CourseNavigation
-          title={course.title}
-          classCode={run?.code}
-          items={items}
-          active={active}
-          collapsed={collapsed}
-          drawer={drawer}
-          onClose={() => setDrawer(false)}
-          onNavigate={go}
-        />
-      )}
-
+      <CourseNavigation
+        title={
+          inCourse && course
+            ? course.title
+            : teacher
+              ? 'Không gian giảng dạy'
+              : 'Không gian học tập'
+        }
+        classCode={run?.code}
+        items={inCourse && course ? items : []}
+        active={active}
+        session={session}
+        onLogout={onLogout}
+        drawer={drawer}
+        onClose={() => setDrawer(false)}
+        onNavigate={go}
+        collapsed={collapsed}
+        onToggle={() => setCollapsed(value => !value)}
+      />
       <div className="app-body">
         <main className="workspace" id="main-content">
+          {narrow && (!inCourse || !course) && (
+            <button
+              className="button button-secondary"
+              aria-label="Điều hướng học phần"
+              aria-controls="learning-drawer"
+              aria-expanded={drawer}
+              onClick={() => narrow ? setDrawer(true) : setCollapsed(value => !value)}
+            >
+              <Icon name="menu" />
+              Điều hướng
+            </button>
+          )}
           {route.view !== 'home' && route.view !== 'pdf' && (
             <div className="workspace-breadcrumb">
               <button className="text-button" onClick={() => go('home')}>
@@ -437,7 +459,15 @@ export default function CourseDashboard({
             <>
               <div className="section-heading course-context">
                 <div>
-                  <h1>{course.title}</h1>
+                  <h1>
+                    {route.view === 'progress'
+                      ? 'Bức tranh học tập'
+                      : route.view === 'roadmap'
+                        ? 'Hành trình kiến thức'
+                        : route.view === 'skills'
+                          ? (teacher ? 'Kỹ năng học phần' : 'Bàn học ôn tập')
+                        : course.title}
+                  </h1>
                   <p className="muted">
                     {teacher
                       ? 'Nội dung dùng chung cho các lớp của học phần.'
@@ -457,49 +487,20 @@ export default function CourseDashboard({
                       </span>
                     )}
                 </div>
-                <div className="workspace-actions">
-                  <button
-                    className="button button-secondary"
-                    aria-expanded={narrow ? drawer : !collapsed}
-                    aria-controls={narrow ? 'learning-drawer' : 'learning-navigation'}
-                    aria-label={narrow ? 'Điều hướng học phần' : undefined}
-                    onClick={() => (narrow ? setDrawer(true) : setCollapsed((v) => !v))}
-                  >
-                    {narrow
-                      ? 'Điều hướng'
-                      : collapsed
-                        ? 'Điều hướng học phần'
-                        : 'Thu gọn điều hướng'}
-                  </button>
-                  {!teacher && run && (
+                {narrow && (
+                  <div className="workspace-actions">
                     <button
                       className="button button-secondary"
-                      data-chat-opener
-                      onClick={() => setChatSignal((v) => v + 1)}
+                      aria-label="Điều hướng học phần"
+                      aria-expanded={drawer}
+                      aria-controls="learning-drawer"
+                      onClick={() => narrow ? setDrawer(true) : setCollapsed(value => !value)}
                     >
-                      Hỏi trợ giảng
+                      <Icon name="menu" />
+                      Điều hướng
                     </button>
-                  )}
-                  <ActionMenu label={route.view === 'pdf' ? 'Tùy chọn' : 'Tùy chọn học phần'}>
-                    <button
-                      className="button button-secondary"
-                      onClick={() => {
-                        changed()
-                        setReload((v) => v + 1)
-                      }}
-                    >
-                      Làm mới học phần
-                    </button>
-                    {teacher && (
-                      <>
-                        <Link to={`/teaching/courses/${course.id}/overview`}>
-                          Giới thiệu công khai
-                        </Link>
-                        <Link to="/teaching/classes">Tuyển sinh các lớp</Link>
-                      </>
-                    )}
-                  </ActionMenu>
-                </div>
+                  </div>
+                )}
               </div>
               {((!teacher && courseRuns.length > 1) || (teacher && route.view === 'report')) && (
                 <label className="workspace-class-selector">
@@ -618,6 +619,18 @@ export default function CourseDashboard({
           )}
         </main>
       </div>
+      {!teacher && run && inCourse && (
+        <button
+          className="ai-chat-launcher"
+          data-chat-opener
+          aria-label="Chatbox AI"
+          title="Mở Chatbox AI"
+          onClick={() => setChatSignal((value) => value + 1)}
+        >
+          <Icon name="chat" size={24} />
+          <span>Chatbox AI</span>
+        </button>
+      )}
     </div>
   )
 }

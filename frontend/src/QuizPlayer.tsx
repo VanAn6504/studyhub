@@ -89,16 +89,21 @@ export default function QuizPlayer({
     )
   }
   const canWrite = run.status === 'active' && run.data_origin === 'real'
-  const finished = history.filter(value => value.status === 'completed')
+  const finished = history
+    .filter((value) => value.status === 'completed')
     .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
-  const current = history.find(value => value.status === 'in_progress' &&
-    value.quiz_version_id === quiz?.published_version_id)
+  const current = history.find(
+    (value) =>
+      value.status === 'in_progress' && value.quiz_version_id === quiz?.published_version_id,
+  )
   const latest = finished.at(-1)
   const completed = attempt?.status === 'completed'
   const display = completed ? attempt : latest
   const dateLabel = (value: Attempt) => {
     const time = value.completed_at || value.graded_at
-    return time ? new Date(time).toLocaleString('vi-VN', { timeZone: run.timezone }) : 'Chưa có thời gian nộp'
+    return time
+      ? new Date(time).toLocaleString('vi-VN', { timeZone: run.timezone })
+      : 'Chưa có thời gian nộp'
   }
 
   async function openAttempt(value: Attempt, nextTab: typeof tab = 'result') {
@@ -149,8 +154,10 @@ export default function QuizPlayer({
     setBusy(true)
     setMessage('')
     try {
-      let revision = submit && pendingSubmit.current?.id === attempt.id
-        ? pendingSubmit.current.revision : undefined
+      let revision =
+        submit && pendingSubmit.current?.id === attempt.id
+          ? pendingSubmit.current.revision
+          : undefined
       if (revision === undefined) {
         const saved = await request<Attempt>(`/attempts/${attempt.id}/answers`, {
           method: 'PUT',
@@ -215,65 +222,173 @@ export default function QuizPlayer({
   if (completed && display) {
     const correct = display.correct_count ?? 0
     const total = display.total_questions ?? display.items.length
-    const skipped = display.items.filter(item => item.selected_option === null).length
-    const entries = finished.some(value => value.id === display.id) ? finished : [...finished, display]
-    return <section className="quiz-result">
-      <nav className="workspace-actions" aria-label="Mục kết quả quiz">
-        {([['result', 'Kết quả'], ['review', 'Xem lại bài làm'], ['history', 'Lịch sử']] as const).map(([id, label]) =>
-          <button key={id} className={`button button-${tab === id ? 'primary' : 'secondary'}`}
-            aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
-      </nav>
-      {tab === 'result' && <section className="score-card">
-        <h3>Kết quả bài làm</h3>
-        <strong>{display.score_percent?.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</strong>
-        <p>{correct}/{total} điểm · {display.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt'}</p>
-        <p>{correct} đúng · {total - correct - skipped} sai · {skipped} bỏ qua</p>
-        <p>{dateLabel(display)}</p>
-        {quiz?.published_version_id !== display.quiz_version_id && <p>Kết quả thuộc phiên bản quiz trước.</p>}
-      </section>}
-      {tab === 'review' && <section aria-label="Xem lại bài làm">
-        {display.items.map((item, index) => <article className="quiz-question" key={item.quiz_version_item_id}>
-          <h4>Câu {index + 1}. {item.stem}</h4>
-          <p><strong>{!item.selected_option ? 'Bỏ qua' : item.is_correct === undefined ? 'Đã trả lời' : item.is_correct ? 'Đúng' : 'Sai'}</strong></p>
-          <ul>{Object.entries(item.options).map(([option, label]) => <li key={option}>
-            {option}. {label}{item.selected_option === option && <strong> · Bạn đã chọn</strong>}
-            {item.correct_option === option && <strong> · Đáp án đúng</strong>}
-          </li>)}</ul>
-          {item.correct_option && item.explanation && <p>{item.explanation}</p>}
-          {item.correct_option && item.sources?.map(source => <p className="muted" key={`${source.document_version_id}:${source.pdf_page}`}>
-            Nguồn PDF · trang {source.pdf_page}
-          </p>)}
-        </article>)}
-      </section>}
-      {tab === 'history' && <ol className="quiz-attempt-history">
-        {entries.map((value, index) => <li key={value.id} className="quiz-question">
-          <strong>Lần {index + 1} · {value.correct_count}/{value.total_questions} điểm · {value.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt'}</strong>
-          <p>{dateLabel(value)}</p>
-          <button className="button button-secondary" disabled={busy} onClick={() => void openAttempt(value, 'review')}>Xem lại lần {index + 1}</button>
-        </li>)}
-      </ol>}
-      <div className="form-actions">
-        <button className="button button-secondary" disabled={busy} onClick={onBack}>Về nội dung học phần</button>
-        {quiz && quiz.status !== 'draft' && quiz.status !== 'retired' && canWrite && (current ?
-          <button className="button button-primary" disabled={busy} onClick={() => void openAttempt(current)}>Tiếp tục làm</button> :
-          <button className="button button-primary" disabled={busy} onClick={begin}>Làm lại</button>)}
-      </div>
-    </section>
+    const skipped = display.items.filter((item) => item.selected_option === null).length
+    const entries = finished.some((value) => value.id === display.id)
+      ? finished
+      : [...finished, display]
+    return (
+      <section className="quiz-result">
+        <nav className="workspace-actions" aria-label="Mục kết quả quiz">
+          {(
+            [
+              ['result', 'Kết quả'],
+              ['review', 'Xem lại bài làm'],
+              ['history', 'Lịch sử'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              className={`button button-${tab === id ? 'primary' : 'secondary'}`}
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        {tab === 'result' && (
+          <section className="score-card">
+            <h3>Kết quả bài làm</h3>
+            <strong>
+              {display.score_percent?.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%
+            </strong>
+            <p>
+              {correct}/{total} điểm · {display.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt'}
+            </p>
+            <p>
+              {correct} đúng · {total - correct - skipped} sai · {skipped} bỏ qua
+            </p>
+            <p>{dateLabel(display)}</p>
+            {quiz?.published_version_id !== display.quiz_version_id && (
+              <p>Kết quả thuộc phiên bản quiz trước.</p>
+            )}
+          </section>
+        )}
+        {tab === 'review' && (
+          <section aria-label="Xem lại bài làm">
+            {display.items.map((item, index) => (
+              <details className="quiz-question" key={item.quiz_version_item_id} open={index === 0}>
+                <summary>
+                  Câu {index + 1}. {item.stem}
+                </summary>
+                <p>
+                  <strong>
+                    {!item.selected_option
+                      ? 'Bỏ qua'
+                      : item.is_correct === undefined
+                        ? 'Đã trả lời'
+                        : item.is_correct
+                          ? 'Đúng'
+                          : 'Sai'}
+                  </strong>
+                </p>
+                <ul>
+                  {Object.entries(item.options).map(([option, label]) => (
+                    <li key={option}>
+                      {option}. {label}
+                      {item.selected_option === option && <strong> · Bạn đã chọn</strong>}
+                      {item.correct_option === option && <strong> · Đáp án đúng</strong>}
+                    </li>
+                  ))}
+                </ul>
+                {item.correct_option && item.explanation && <p>{item.explanation}</p>}
+                {item.correct_option &&
+                  item.sources?.map((source) => (
+                    <p className="muted" key={`${source.document_version_id}:${source.pdf_page}`}>
+                      Nguồn PDF · trang {source.pdf_page}
+                    </p>
+                  ))}
+              </details>
+            ))}
+          </section>
+        )}
+        {tab === 'history' && (
+          <ol className="quiz-attempt-history">
+            {entries.map((value, index) => (
+              <li key={value.id} className="quiz-question">
+                <strong>
+                  Lần {index + 1} · {value.correct_count}/{value.total_questions} điểm ·{' '}
+                  {value.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt'}
+                </strong>
+                <p>{dateLabel(value)}</p>
+                <button
+                  className="button button-secondary"
+                  disabled={busy}
+                  onClick={() => void openAttempt(value, 'review')}
+                >
+                  Xem lại lần {index + 1}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <div className="form-actions">
+          <button className="button button-secondary" disabled={busy} onClick={onBack}>
+            Về nội dung học phần
+          </button>
+          {quiz &&
+            quiz.status !== 'draft' &&
+            quiz.status !== 'retired' &&
+            canWrite &&
+            (current ? (
+              <button
+                className="button button-primary"
+                disabled={busy}
+                onClick={() => void openAttempt(current)}
+              >
+                Tiếp tục làm
+              </button>
+            ) : (
+              <button className="button button-primary" disabled={busy} onClick={begin}>
+                Làm lại
+              </button>
+            ))}
+        </div>
+      </section>
+    )
   }
   if (!attempt && historyLoading) return <p role="status">Đang tải lịch sử quiz…</p>
   if (!attempt)
-    return <div className="quiz-start">
-      {quiz ? <p>{quiz.question_count} câu hỏi · Ngưỡng đạt {quiz.pass_percent}%</p>
-        : <p className="muted">Giảng viên chưa công bố quiz cho chủ đề này.</p>}
-      <div className="form-actions">
-        {latest && <button className="button button-primary" disabled={busy}
-          onClick={() => void openAttempt(latest)}>Xem kết quả</button>}
-        {quiz && quiz.status !== 'draft' && quiz.status !== 'retired' && canWrite && (current ?
-          <button className="button button-secondary" disabled={busy} onClick={() => void openAttempt(current)}>Tiếp tục làm</button> :
-          <button className="button button-primary" disabled={busy} onClick={begin}>{latest ? 'Làm lại' : 'Bắt đầu làm'}</button>)}
+    return (
+      <div className="quiz-start">
+        {quiz ? (
+          <p>
+            {quiz.question_count} câu hỏi · Ngưỡng đạt {quiz.pass_percent}%
+          </p>
+        ) : (
+          <p className="muted">Giảng viên chưa công bố quiz cho chủ đề này.</p>
+        )}
+        <div className="form-actions">
+          {latest && (
+            <button
+              className="button button-primary"
+              disabled={busy}
+              onClick={() => void openAttempt(latest)}
+            >
+              Xem kết quả
+            </button>
+          )}
+          {quiz &&
+            quiz.status !== 'draft' &&
+            quiz.status !== 'retired' &&
+            canWrite &&
+            (current ? (
+              <button
+                className="button button-secondary"
+                disabled={busy}
+                onClick={() => void openAttempt(current)}
+              >
+                Tiếp tục làm
+              </button>
+            ) : (
+              <button className="button button-primary" disabled={busy} onClick={begin}>
+                {latest ? 'Làm lại' : 'Bắt đầu làm'}
+              </button>
+            ))}
+        </div>
+        {!canWrite && <p className="muted">Lớp học này chỉ cho phép xem nội dung và lịch sử.</p>}
       </div>
-      {!canWrite && <p className="muted">Lớp học này chỉ cho phép xem nội dung và lịch sử.</p>}
-    </div>
+    )
   return (
     <div className="quiz-player">
       <div className="learning-heading">
@@ -295,67 +410,95 @@ export default function QuizPlayer({
         </button>
       </div>
       <div className="academic-quiz-layout">
-      <aside className="quiz-question-navigation workspace-card">
-        <h4>Câu hỏi · Đã trả lời {attempt.items.length - unanswered}/{attempt.items.length}</h4>
-        <progress max={attempt.items.length} value={attempt.items.length - unanswered} aria-label="Số câu đã trả lời" />
-        <div className="quiz-question-grid">
-          {attempt.items.map((item, index) => <button type="button" key={item.quiz_version_item_id}
-            className={`button button-${index === questionIndex ? 'primary' : 'secondary'}`}
-            aria-current={index === questionIndex ? 'step' : undefined}
-            aria-label={`Câu ${index + 1} · ${answers[item.quiz_version_item_id] ? 'Đã trả lời' : 'Chưa trả lời'}`}
-            onClick={() => focusQuestion(index)}>{index + 1}{answers[item.quiz_version_item_id] ? ' ✓' : ''}</button>)}
-        </div>
-      </aside>
-      <div className="academic-question-stage">
-      {attempt.items.map((item, index) => (
-        <fieldset
-          className={`quiz-question ${!completed && !answers[item.quiz_version_item_id] ? 'is-unanswered' : ''}`}
-          key={item.quiz_version_item_id}
-          ref={element => { questionCards.current[item.quiz_version_item_id] = element }}
-          tabIndex={-1}
-          hidden={index !== questionIndex}
-          onFocus={() => setQuestionIndex(index)}
-          disabled={busy || !canWrite || pendingSubmit.current?.id === attempt.id}
-        >
-          <legend>
-            Câu {index + 1}. {item.stem}
-          </legend>
-          {Object.entries(item.options).map(([option, label]) => (
-            <label
-              className={`quiz-option${completed && option === item.correct_option ? ' correct-option' : ''}`}
-              key={option}
-            >
-              <input
-                type="radio"
-                name={item.quiz_version_item_id}
-                checked={answers[item.quiz_version_item_id] === option}
-                onChange={() =>
-                  setAnswers((current) => ({ ...current, [item.quiz_version_item_id]: option }))
-                }
-              />{' '}
-              <strong>{option}.</strong> {label}
-            </label>
-          ))}
-          <div className="quiz-question-steps">
-            <button type="button" className="text-button" disabled={index === 0}
-              onClick={() => focusQuestion(index - 1)}>Câu trước</button>
-            <button type="button" className="text-button" disabled={index === attempt.items.length - 1}
-              onClick={() => focusQuestion(index + 1)}>Câu sau</button>
+        <aside className="quiz-question-navigation workspace-card">
+          <h4>
+            Câu hỏi · Đã trả lời {attempt.items.length - unanswered}/{attempt.items.length}
+          </h4>
+          <progress
+            max={attempt.items.length}
+            value={attempt.items.length - unanswered}
+            aria-label="Số câu đã trả lời"
+          />
+          <div className="quiz-question-grid">
+            {attempt.items.map((item, index) => (
+              <button
+                type="button"
+                key={item.quiz_version_item_id}
+                className={`button button-${index === questionIndex ? 'primary' : 'secondary'}`}
+                aria-current={index === questionIndex ? 'step' : undefined}
+                aria-label={`Câu ${index + 1} · ${answers[item.quiz_version_item_id] ? 'Đã trả lời' : 'Chưa trả lời'}`}
+                onClick={() => focusQuestion(index)}
+              >
+                {index + 1}
+                {answers[item.quiz_version_item_id] ? ' ✓' : ''}
+              </button>
+            ))}
           </div>
-          {!completed && (
-            <button
-              type="button"
-              className="text-button"
-              onClick={() =>
-                setAnswers((current) => ({ ...current, [item.quiz_version_item_id]: null }))
-              }
+        </aside>
+        <div className="academic-question-stage">
+          {attempt.items.map((item, index) => (
+            <fieldset
+              className={`quiz-question ${!completed && !answers[item.quiz_version_item_id] ? 'is-unanswered' : ''}`}
+              key={item.quiz_version_item_id}
+              ref={(element) => {
+                questionCards.current[item.quiz_version_item_id] = element
+              }}
+              tabIndex={-1}
+              hidden={index !== questionIndex}
+              onFocus={() => setQuestionIndex(index)}
+              disabled={busy || !canWrite || pendingSubmit.current?.id === attempt.id}
             >
-              Bỏ lựa chọn
-            </button>
-          )}
-        </fieldset>
-      ))}
-      </div>
+              <legend>
+                Câu {index + 1}. {item.stem}
+              </legend>
+              {Object.entries(item.options).map(([option, label]) => (
+                <label
+                  className={`quiz-option${completed && option === item.correct_option ? ' correct-option' : ''}`}
+                  key={option}
+                >
+                  <input
+                    type="radio"
+                    name={item.quiz_version_item_id}
+                    checked={answers[item.quiz_version_item_id] === option}
+                    onChange={() =>
+                      setAnswers((current) => ({ ...current, [item.quiz_version_item_id]: option }))
+                    }
+                  />{' '}
+                  <strong>{option}.</strong> {label}
+                </label>
+              ))}
+              <div className="quiz-question-steps">
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={index === 0}
+                  onClick={() => focusQuestion(index - 1)}
+                >
+                  Câu trước
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={index === attempt.items.length - 1}
+                  onClick={() => focusQuestion(index + 1)}
+                >
+                  Câu sau
+                </button>
+              </div>
+              {!completed && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() =>
+                    setAnswers((current) => ({ ...current, [item.quiz_version_item_id]: null }))
+                  }
+                >
+                  Bỏ lựa chọn
+                </button>
+              )}
+            </fieldset>
+          ))}
+        </div>
       </div>
       {message && (
         <p className="notice notice-success" role="status">

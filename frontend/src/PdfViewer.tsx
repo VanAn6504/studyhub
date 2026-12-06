@@ -5,6 +5,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { LearningEventInput } from './learningTypes'
 import PdfPage from './pdf/PdfPage'
+import { Icon } from './ui/AcademicUI'
 import { foldText, preferredMode, savedPosition, storeMode, storePosition } from './pdf/readerState'
 import type { ReadingMode, ReadingPosition, ReadingSession } from './pdf/readerState'
 import './pdf/reader.css'
@@ -557,13 +558,14 @@ export default function PdfViewer({
       <div className="pdf-toolbar" aria-label="Thao tác đọc PDF">
         <button
           className="button button-secondary"
+            title="Mục lục"
           aria-expanded={navigation}
           onClick={() => {
             setNavigation((v) => !v)
             setPageList(Math.floor((page - 1) / 40))
           }}
         >
-          Mục lục
+            <Icon name="book" size={18}/><span className="sr-only">Mục lục</span>
         </button>
         <button
           className="button button-secondary"
@@ -609,9 +611,10 @@ export default function PdfViewer({
         <button
           className="button button-secondary"
           aria-expanded={searchOpen}
+          title="Tìm trong PDF"
           onClick={() => setSearchOpen((v) => !v)}
         >
-          Tìm trong PDF
+          <Icon name="search" size={18}/><span className="sr-only">Tìm trong PDF</span>
         </button>
         <details className="pdf-display-options">
           <summary>Tùy chọn hiển thị</summary>

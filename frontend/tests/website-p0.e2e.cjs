@@ -5,6 +5,7 @@ const fs = require('node:fs/promises')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const { fixturePdf } = require('./fixtures.cjs')
+const { execFileSync } = require('node:child_process')
 
 let browser, teacher, learner, guest, env, origin, course, run, topic, document, publication
 const stamp = Date.now(), studentEmail = `p0.${stamp}@example.com`, password = crypto.randomBytes(20).toString('hex')
@@ -41,11 +42,13 @@ async function api(actor,method,url,body,expected=200) {
 }
 async function login(actor,email,pw,next) {
   await actor.page.goto(origin+'/login'+(next?'?next='+encodeURIComponent(next):''),{waitUntil:'networkidle'})
-  if (await actor.page.locator('.site-header').getByRole('button',{name:'Đăng xuất',exact:true}).isVisible()) return
+  if (await actor.page.locator('.sidebar-profile:visible').first().isVisible()) return
   await actor.page.getByLabel('Email',{exact:true}).fill(email)
   await actor.page.getByLabel('Mật khẩu',{exact:true}).fill(pw)
   await actor.page.getByRole('button',{name:'Đăng nhập',exact:true}).click()
-  await actor.page.locator('.site-header').getByRole('button',{name:'Đăng xuất',exact:true}).waitFor()
+  await actor.page.locator('.sidebar-profile:visible').first().click()
+  await actor.page.getByRole('button',{name:'Đăng xuất',exact:true}).waitFor()
+  await actor.page.keyboard.press('Escape')
 }
 async function shot(page,name) {
   await fs.mkdir(output,{recursive:true})
@@ -113,9 +116,11 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   const student = learner.page
   await login(learner, env.DEMO_STUDENT_EMAIL, env.DEMO_STUDENT_PASSWORD,
     `/learn/${cls.id}?course=${cls.course_id}&view=roadmap`)
+  await student.locator('.studio-roadmap-skill-details').evaluate(el=>el.open=true)
+  await student.locator('.skill-row-details').first().evaluate(el=>el.open=true)
   const progress = student.getByRole('region', { name: 'Tiến bộ kỹ năng', exact: true })
-  await progress.getByText('Chưa đủ bằng chứng', { exact: true }).waitFor()
-  await progress.getByRole('button', { name: 'Ôn SKILLPDF · trang 1–2', exact: true }).click()
+  await progress.getByText('Chưa đủ bằng chứng', { exact: true }).first().waitFor()
+  await progress.getByRole('button', { name: 'Trang 1–2', exact: true }).click()
   await student.locator('.pdf-text').waitFor()
   assert.equal(new URL(student.url()).searchParams.get('document'), version)
   assert.equal(new URL(student.url()).searchParams.get('page'), '1')
@@ -126,7 +131,7 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   assert.equal((await api(learner, 'GET', `/course-runs/${cls.id}/mastery`)).skill_states[0].evidence_count, 0)
   await student.getByRole('button', { name: 'Đóng trợ giảng', exact: true }).click()
   await student.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
-  await progress.getByRole('button', { name: 'Luyện kỹ năng SKILL_TEST', exact: true }).click()
+  await progress.getByRole('button', { name: 'Quiz chủ đề ' + selected.code, exact: true }).click()
   await student.getByRole('button', { name: 'Bắt đầu làm', exact: true }).click()
   await student.locator('.academic-question-stage fieldset:visible').waitFor()
   for (let index = 0; index < 3; index++) {
@@ -139,7 +144,7 @@ test('adaptive skill mapping authoring persists versioned questions and PDF page
   await student.locator('.score-card').getByText('100%', { exact: true }).waitFor()
   await student.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
   await progress.getByText('Kỹ năng đã đạt', { exact: true }).click()
-  await progress.getByText('SKILL_TEST · Hiểu cách bố trí giao diện', { exact: true }).waitFor()
+  await progress.getByText('Hiểu cách bố trí giao diện', { exact: true }).waitFor()
   const history = await api(learner, 'GET', `/course-runs/${cls.id}/mastery/history`)
   assert.ok(history.total >= 2)
   assert.equal(history.items[0].skill_states[0].state, 'mastered')
@@ -205,8 +210,8 @@ test('guest search -> registration/login preserves class intent -> approval -> P
   await p.getByLabel(/Hạn nộp ML01/).fill(localDate(-1)+'T18:00')
   await p.getByRole('button',{name:'Lưu hạn nộp',exact:true}).click()
   await p.getByText('Đã lưu hạn nộp.',{exact:true}).waitFor()
-  await p.getByText('Tùy chọn học phần',{exact:true}).click()
-  await p.getByRole('link',{name:'Giới thiệu công khai',exact:true}).click()
+  await p.getByRole('link',{name:'← Học phần quản lý',exact:true}).click()
+  await p.locator(`a[href="/teaching/courses/${course.id}/overview"]`).click()
   await p.getByLabel('Tên giới thiệu học phần',{exact:true}).fill('Học Máy')
   await p.getByLabel('Tóm tắt',{exact:true}).fill('Tìm hiểu mô hình học máy qua dữ liệu và bài tập.')
   await p.getByLabel('Giới thiệu chi tiết',{exact:true}).fill('Nội dung mẫu phục vụ nghiệm thu website trên database kiểm thử riêng.')
@@ -262,7 +267,7 @@ test('guest search -> registration/login preserves class intent -> approval -> P
   await p.getByText('Đã duyệt sinh viên vào lớp.',{exact:true}).waitFor()
   await s.reload({waitUntil:'networkidle'})
   await s.getByRole('article').getByText('Đã duyệt',{exact:true}).waitFor()
-  await s.locator('.site-header').getByRole('link',{name:'Học phần của tôi',exact:true}).click()
+  await s.locator('.university-sidebar').getByRole('link',{name:'Học phần của tôi',exact:true}).click()
   await s.getByRole('link',{name:'Vào lớp',exact:true}).click()
   await s.getByRole('button',{name:'Tiến độ học tập',exact:true}).click()
   await s.getByText(/Quá hạn chưa nộp/).waitFor()
@@ -271,7 +276,7 @@ test('guest search -> registration/login preserves class intent -> approval -> P
   const prediction = await (await currentForecast).json()
   assert.equal(prediction.status,'ok')
   assert.equal(prediction.feature_snapshot.active_days,0)
-  await s.locator('.risk-panel').getByRole('region', { name: 'Nhịp học tham khảo' }).waitFor()
+  await s.locator('.risk-panel').getByRole('region', { name: 'Dự báo rủi ro tham khảo' }).waitFor()
   await s.getByRole('button',{name:'Mở quiz ML01',exact:true}).click()
   await s.getByRole('button',{name:'Bắt đầu làm',exact:true}).waitFor()
   await s.getByRole('button',{name:'Nội dung học phần',exact:true}).click()
@@ -293,7 +298,7 @@ test('guest search -> registration/login preserves class intent -> approval -> P
   }
   await shot(s, 'quiz-active-20.png')
   s.once('dialog',d=>d.dismiss())
-  await s.getByRole('link',{name:'Tổng quan',exact:true}).click()
+  await s.locator('.site-header .site-brand').click()
   assert.ok(await s.getByRole('radio').first().isChecked(),'Cancelling leave preserves answers')
   await s.getByRole('button',{name:'Nộp và xem kết quả',exact:true}).click()
   await s.getByRole('button',{name:'Xác nhận nộp',exact:true}).click()
@@ -302,7 +307,7 @@ test('guest search -> registration/login preserves class intent -> approval -> P
   await s.getByRole('button',{name:'Tiến độ học tập',exact:true}).click()
   await s.getByText(/Đã nộp muộn · Đã chấm/).waitFor()
   await shot(s,'engagement-progress.png')
-  await s.getByRole('link',{name:'Tổng quan',exact:true}).click()
+  await s.locator('.site-header .site-brand').click()
   await s.getByText('1/1 chủ đề đã đạt',{exact:true}).waitFor()
   await shot(s,'learner-overview-desktop.png')
   assert.equal((await api(learner,'GET',`/course-runs/${run.id}/events`)).total,3)
@@ -360,7 +365,7 @@ test('open/full/closed/hidden/inactive states, catalog history/pagination and mo
     await g.setViewportSize({width,height:900})
     await g.goto(origin+'/courses',{waitUntil:'networkidle'})
     assert.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`No horizontal overflow at ${width}`)
-    if(width<760){await g.getByRole('button',{name:'Menu',exact:true}).click();await g.locator('.site-header').getByRole('link',{name:'Hướng dẫn',exact:true}).waitFor();await g.keyboard.press('Tab');assert.ok(await g.evaluate(()=>document.activeElement!==document.body))}
+    if(width<760){await g.getByRole('button',{name:'Mở điều hướng',exact:true}).click();await g.getByRole('dialog',{name:'Điều hướng ứng dụng'}).getByRole('link',{name:'Giới thiệu',exact:true}).waitFor();await g.keyboard.press('Tab');assert.ok(await g.evaluate(()=>document.activeElement!==document.body))}
     await shot(g,`catalog-${width}.png`)
   }
   await g.goto(origin+'/',{waitUntil:'networkidle'});await g.keyboard.press('Tab')
@@ -379,8 +384,8 @@ test('resume validates a withdrawn PDF; profile guards and password change revok
   await s.locator('.pdf-text').waitFor()
   assert.equal(await s.getByLabel('Trang PDF',{exact:true}).inputValue(),'2')
   // Leave and flush genuine viewer events before the teacher removes this source.
-  await s.getByRole('link',{name:'Tổng quan',exact:true}).click()
-  await s.getByRole('heading',{name:'Chào Sinh viên P0.',exact:true}).waitFor()
+  await s.locator('.site-header .site-brand').click()
+  await s.getByRole('heading',{name:'Chào Sinh viên P0',exact:true}).waitFor()
   await api(teacher,'DELETE',`/documents/${document.id}`,undefined,204)
   await s.reload({waitUntil:'networkidle'})
   await s.getByText('PDF trước đã thay đổi hoặc bị thu hồi. Bạn đã được đưa về chủ đề để chọn tài liệu hiện tại.',{exact:true}).first().waitFor()
@@ -388,7 +393,8 @@ test('resume validates a withdrawn PDF; profile guards and password change revok
   assert.equal(fallback.view,'topic');assert.equal(fallback.document_version_id,null)
   assert.ok((await api(learner,'GET',`/course-runs/${run.id}/events`)).total>=logs)
   assert.equal((await api(learner,'GET',`/course-runs/${run.id}/results`)).items[0].score_percent,100)
-  await s.locator('.site-header').getByRole('link',{name:'Sinh viên P0',exact:true}).click()
+  await s.locator('.university-sidebar .sidebar-profile').click()
+  await s.locator('.university-sidebar').getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).click()
   await s.getByLabel('Tên hiển thị',{exact:true}).fill('Tên hồ sơ mới')
   await s.getByLabel('Giới thiệu ngắn',{exact:true}).fill('Giới thiệu riêng tư')
   s.once('dialog',d=>d.dismiss())
@@ -477,4 +483,37 @@ test('responsive principal pages, safe return URLs, error retry and expired sess
   await s.getByText('Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.',{exact:true}).waitFor()
   assert.equal(new URL(s.url()).searchParams.get('next'),'/dashboard')
   assert.deepEqual(errors,[])
+})
+
+
+test('Excel import previews valid duplicate and invalid rows, saves once and preserves published quiz', {timeout:90000}, async()=>{
+  const t=await actor()
+  try {
+    await login(t,env.BOOTSTRAP_TEACHER_EMAIL,env.BOOTSTRAP_TEACHER_PASSWORD)
+    const courses=(await api(t,'GET','/courses?limit=100')).items
+    const c=courses.find(c=>c.code==='MOBILE_MULTIPLATFORM')||courses[0]
+    const topic=(await api(t,'GET',`/courses/${c.id}/topics`)).items[0]
+    const me=await api(t,'GET','/auth/me')
+    const response=await t.context.request.post(origin+`/api/v1/courses/${c.id}/documents`,{
+      headers:{Origin:origin,'X-CSRF-Token':me.csrf_token},multipart:{code:'U2_EXCEL',title:'PDF Excel fixture',file:{name:'fixture.pdf',mimeType:'application/pdf',buffer:fixturePdf()}}})
+    assert.equal(response.status(),201)
+    const document=await response.json()
+    const python=path.resolve('..','backend','.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python')
+    const workbook=execFileSync(python,[path.resolve('tests/fixtures/create-import-fixture.py'),topic.code,document.code])
+    const before=(await api(t,'GET',`/topics/${topic.id}/quiz-versions`)).items
+    await t.page.goto(origin+`/teaching/workspace/${c.id}?view=quiz-editor&topic=${topic.id}`,{waitUntil:'networkidle'})
+    const upload=t.page.getByLabel('Chọn hoặc đổi tệp câu hỏi',{exact:true})
+    await upload.setInputFiles({name:'fixture.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook})
+    await t.page.getByRole('button',{name:'Nhập 3 câu hợp lệ',exact:true}).waitFor()
+    await t.page.getByText('Hợp lệ: 3',{exact:true}).waitFor()
+    await t.page.getByText('Trùng trong tệp: 1',{exact:true}).waitFor()
+    await shot(t.page,'teacher-excel-preview.png')
+    await t.page.getByRole('button',{name:'Nhập 3 câu hợp lệ',exact:true}).click()
+    await t.page.getByText('Đã nhập thành công 3 câu vào 1 chủ đề.',{exact:false}).waitFor()
+    await upload.setInputFiles({name:'fixture.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook})
+    await t.page.getByText('Hợp lệ: 0',{exact:true}).waitFor()
+    assert.equal((await api(t,'GET',`/topics/${topic.id}/quiz-versions`)).items.length,before.length)
+    const questions=(await api(t,'GET',`/topics/${topic.id}/question-versions?limit=100`)).items
+    assert.equal(questions.filter(q=>q.stem?.startsWith('Câu Excel giao diện')).length,3)
+  } finally {await t.context.close()}
 })

@@ -1,3 +1,4 @@
+import { Icon } from './ui/AcademicUI'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, listAll, request } from './api'
 import type { CourseRun } from './api'
@@ -41,6 +42,9 @@ export default function ChatPanel({
   const historyBox = useRef<HTMLDivElement>(null)
   const optionsMenu = useRef<HTMLDetailsElement>(null)
   const historySession = useRef('')
+  const selectedSession = useRef('')
+  selectedSession.current = sessionId
+  const initialHistory = useRef<{id: string; turns: ChatTurn[]} | null>(null)
   const sendFlight = useRef(false)
   const [submitted, setSubmitted] = useState('')
   const retry = useRef<{ message: string; key: string; topicId: string | null; reading: TutorReading | null } | null>(null)
@@ -70,11 +74,21 @@ export default function ChatPanel({
     setLoadingSessions(true)
     setError('')
     listAll<ChatSession>(`/course-runs/${run.id}/chat-sessions`)
-      .then((value) => {
-        if (!stopped) {
-          setSessions(value)
-          setSessionId((id) => id || value[0]?.id || '')
+      .then(async (value) => {
+        if (stopped) return
+        setSessions(value)
+        if (selectedSession.current) return
+        // Skip abandoned empty sessions, while keeping explicit session choices on refresh.
+        for (const candidate of value) {
+          const messages = await listAll<ChatTurn>(`/chat-sessions/${candidate.id}/messages`)
+          if (stopped) return
+          if (messages.length) {
+            initialHistory.current = {id: candidate.id, turns: messages}
+            setSessionId(candidate.id)
+            return
+          }
         }
+        setSessionId(value[0]?.id || '')
       })
       .catch((value) => {
         if (!stopped) fail(value)
@@ -93,6 +107,12 @@ export default function ChatPanel({
       setTurns([])
     }
     if (!sessionId || !active) {
+      setLoadingHistory(false)
+      return
+    }
+    if (initialHistory.current?.id === sessionId) {
+      setTurns(initialHistory.current.turns)
+      initialHistory.current = null
       setLoadingHistory(false)
       return
     }
@@ -178,7 +198,7 @@ export default function ChatPanel({
     <section className="chat-panel" aria-labelledby="chat-title">
       <div className="chat-toolbar">
       <div className="chat-intro">
-        <h3 id="chat-title">Trợ giảng AI</h3>
+        <div className="chat-heading"><span className="chat-avatar"><Icon name="chat" size={21} /></span><div><span className="chat-eyebrow">STUDYHUB TUTOR</span><h3 id="chat-title">Trợ giảng AI</h3></div></div>
         {(topicTitle || reading) && <p className="muted chat-context" title={reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}>{reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}</p>}
       </div>
       <details ref={optionsMenu} className="chat-options" onKeyDown={(e) => {
@@ -277,6 +297,7 @@ export default function ChatPanel({
         </p>
       )}
       <div ref={historyBox} className="chat-history" aria-label="Tin nhắn trợ giảng" tabIndex={0} aria-live="polite">
+        {!loading && !error && !turns.length && !submitted && <div className="chat-empty"><span className="chat-empty-icon"><Icon name="cap" size={34} /></span><strong>Cùng gỡ rối bài học</strong><p>Bạn muốn hiểu rõ điều gì?<br />Hỏi về kiến thức hoặc trang tài liệu đang đọc.</p><span className="chat-empty-note"><Icon name="file" size={15} />Kiểm tra lại kiến thức qua nguồn trích dẫn</span></div>}
         {turns.map((turn) => (
           <article className="chat-turn" key={turn.id}>
             <p>

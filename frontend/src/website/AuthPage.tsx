@@ -4,6 +4,7 @@ import { ApiError, errorMessage, request } from '../api'
 import type { Session } from '../api'
 import { navigate, safeReturn } from './navigation'
 import { Link, Notice } from './ui'
+import { Icon } from '../ui/AcademicUI'
 
 export default function AuthPage({
   mode,
@@ -20,6 +21,7 @@ export default function AuthPage({
     [password, setPassword] = useState(''),
     [name, setName] = useState(''),
     [busy, setBusy] = useState(false),
+    [showPassword, setShowPassword] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState(initialMessage)
   useEffect(() => {
@@ -60,17 +62,20 @@ export default function AuthPage({
     }
   }
   return (
-    <div className="site-auth academic-auth">
-      <section className="academic-auth-intro">
-        <span className="auth-kicker">StudyHub · Không gian học tập</span>
+    <div className="auth-layout">
+      <section className="auth-story">
+        <div className="auth-emblem">
+          <Icon name="cap" size={64} />
+        </div>
         <h1>
-          Học từng chủ đề.
+          Học chủ động.
           <br />
-          Vững từng bước.
+          Vững kiến thức.
+          <br />
+          <em>Cùng StudyHub.</em>
         </h1>
-        <Link to="/courses">Khám phá học phần →</Link>
       </section>
-      <section className="site-panel academic-auth-form">
+      <section className="auth-form">
         <h2>{mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản sinh viên'}</h2>
         {message && <Notice kind="info">{message}</Notice>}
         {error && <Notice>{error}</Notice>}
@@ -85,6 +90,7 @@ export default function AuthPage({
                   autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  placeholder="Họ và tên của bạn"
                 />
               </label>
             )}
@@ -93,42 +99,53 @@ export default function AuthPage({
               <input
                 type="email"
                 required
-                autoComplete="username"
+                maxLength={254}
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="Nhập email của bạn"
               />
             </label>
             <label>
               Mật khẩu
-              <input
-                type="password"
-                required
-                minLength={mode === 'register' ? 10 : 1}
-                maxLength={128}
-                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <span className="password-control">
+                <input
+                  aria-label="Mật khẩu"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={mode === 'register' ? 10 : undefined}
+                  maxLength={128}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Nhập mật khẩu"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? 'Ẩn' : 'Hiện'}
+                </button>
+              </span>
             </label>
             {mode === 'register' && (
               <p className="site-muted">
-                Mật khẩu từ10 đến128 ký tự. Vai trò sinh viên được hệ thống cấp; giảng viên không
-                đăng ký qua form này.
+                Mật khẩu ít nhất 10 ký tự. Form này chỉ dành cho sinh viên; tài khoản giảng viên do
+                người vận hành cấp.
               </p>
             )}
-            <button className="button button-primary">
+            <button type="submit" className="button button-primary">
               {busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
             </button>
           </fieldset>
         </form>
-        <p>
+        <p className="auth-switch">
           {mode === 'login' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?'}{' '}
           <Link to={other}>{mode === 'login' ? 'Đăng ký' : 'Đăng nhập'}</Link>
         </p>
-        <p className="site-muted">
-          Quên mật khẩu: liên hệ giảng viên phụ trách để được hướng dẫn. Chức năng gửi email đặt lại
-          mật khẩu chưa được cung cấp.
-        </p>
+
       </section>
     </div>
   )

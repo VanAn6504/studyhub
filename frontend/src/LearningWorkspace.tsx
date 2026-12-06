@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { ApiError, errorMessage, listAll, request } from './api'
+import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Material, QuizMetadata, Session, Topic } from './api'
 import type {
   ActivityEvent,
@@ -11,13 +11,13 @@ import type {
 } from './learningTypes'
 const PdfViewer = lazy(() => import('./PdfViewer'))
 import QuizPlayer from './QuizPlayer'
-import TeacherQuizEditor from './TeacherQuizEditor'
+import { deferred } from './ui/deferred'
+import { useWorkspaceCollection } from './workspace/useWorkspaceResources'
+const TeacherQuizEditor = deferred(() => import('./TeacherQuizEditor'))
 import GuidancePanel, { stateLabels } from './GuidancePanel'
-import RagDocumentPanel from './RagDocumentPanel'
 import ChatPanel from './ChatPanel'
 import TopicEditor from './TopicEditor'
-import DocumentActions from './DocumentActions'
-import DocumentSettings, { defaultDocumentSettings, documentTypeLabels } from './DocumentSettings'
+import DocumentSettings, { defaultDocumentSettings } from './DocumentSettings'
 import type { NavigationGuard, WorkspaceRoute, WorkspaceView } from './workspaceNavigation'
 import './learning.css'
 import { replacePosition } from './website/navigation'
@@ -25,6 +25,11 @@ import { routeHash } from './workspaceNavigation'
 import { savedPosition } from './pdf/readerState'
 import type { ReadingSession } from './pdf/readerState'
 import { useNarrowReader } from './workspace/CourseNavigation'
+import { Icon } from './ui/AcademicUI'
+import ResultsOverview from './ui/ResultsOverview'
+import CourseOverview from './workspace/CourseOverview'
+import CourseLibrary from './workspace/CourseLibrary'
+import TeacherDocumentCard from './workspace/TeacherDocumentCard'
 
 export default function LearningWorkspace({
   courseId,
@@ -53,16 +58,21 @@ export default function LearningWorkspace({
 }) {
   const teacher = session.user.role === 'teacher'
   const reportVisible = teacher && route.view === 'report'
-  const [documents, setDocuments] = useState<LearningDocument[]>([])
+  const [reload, setReload] = useState(0)
+  const documentsResource = useWorkspaceCollection<LearningDocument>(
+    teacher ? `/courses/${courseId}/documents` : run ? `/course-runs/${run.id}/documents` : null, reload, onExpired)
+  const { data: documents, setData: setDocuments, loading } = documentsResource
+  const historyResource = useWorkspaceCollection<Attempt>(!teacher && run ? `/course-runs/${run.id}/results` : null, reload, onExpired)
+  const { data: history, setData: setHistory } = historyResource
+  const reportResource = useWorkspaceCollection<StudentReport>(reportVisible && run ? `/course-runs/${run.id}/report` : null, reload, onExpired)
+  const { data: report } = reportResource
   const [citationDocument, setCitationDocument] = useState<LearningDocument | null>(null)
   const [topicId, setTopicId] = useState(topics[0]?.id || '')
   const topic = route.topicId
     ? topics.find((value) => value.id === route.topicId)
     : topics.find((value) => value.id === topicId) || topics[0]
-  const [history, setHistory] = useState<Attempt[]>([])
   const [events, setEvents] = useState<ActivityEvent[]>([])
   const [eventCount, setEventCount] = useState(0)
-  const [report, setReport] = useState<StudentReport[]>([])
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [skillChat, setSkillChat] = useState<{ id: string; version: string; topic: string; prompt: {key: string; text: string} } | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
@@ -91,9 +101,7 @@ export default function LearningWorkspace({
   } | null>(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [reload, setReload] = useState(0)
   const [activityReload, setActivityReload] = useState(0)
   const [file, setFile] = useState<File | null>(null)
   const [upload, setUpload] = useState({ code: '', title: '', ...defaultDocumentSettings })
@@ -159,14 +167,16 @@ export default function LearningWorkspace({
   }
   function closeChat() {
     setChatOpen(false)
-    document.querySelector<HTMLButtonElement>('[data-chat-opener]')?.focus({ preventScroll: true })
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('[data-chat-opener]')?.focus({ preventScroll: true })
+    })
   }
   useEffect(() => {
     setChatReading(route.view === 'pdf' && route.versionId
       ? { document_version_id: route.versionId, pdf_page: route.page || 1 } : null)
   }, [route.view, route.versionId, route.page])
   useEffect(() => {
-    if (route.view === 'progress' || route.view === 'roadmap') setGuidanceVisited(true)
+    if (['progress', 'roadmap', 'skills'].includes(route.view)) setGuidanceVisited(true)
   }, [route.view])
   useEffect(() => {
     if (chatSignal > 0) {
@@ -176,7 +186,7 @@ export default function LearningWorkspace({
   }, [chatSignal])
   useEffect(() => {
     if (route.view === 'quiz' && topic) setQuizVisited(topic.id)
-    if (route.view === 'quiz-editor' && topic) setEditorVisited(topic.id)
+    if ((route.view === 'quiz-editor' || (teacher && route.view === 'skills')) && topic) setEditorVisited(topic.id)
     setTopicId(topic?.id || '')
     setAttempt((old) => (old?.topic_id === topic?.id ? old : null))
   }, [route.view, topic?.id])
@@ -217,42 +227,7 @@ export default function LearningWorkspace({
     }
   }, [loading, teacher, run?.id, route.view, route.versionId, documents, fail])
   useEffect(() => {
-    let stopped = false
-    setLoading(true)
-    setError('')
-    setReport([])
-    const path = teacher ? `/courses/${courseId}/documents` : `/course-runs/${run?.id}/documents`
-    const tasks = [
-      listAll<LearningDocument>(path).then((value) => {
-        if (!stopped) setDocuments(value)
-      }),
-    ]
-    if (run && !teacher) {
-      tasks.push(
-        listAll<Attempt>(`/course-runs/${run.id}/results`).then((value) => {
-          if (!stopped) setHistory(value)
-        }),
-      )
-    }
-    if (run && reportVisible)
-      tasks.push(
-        listAll<StudentReport>(`/course-runs/${run.id}/report`).then((value) => {
-          if (!stopped) setReport(value)
-        }),
-      )
-    Promise.all(tasks)
-      .catch((failure) => {
-        if (!stopped) fail(failure)
-      })
-      .finally(() => {
-        if (!stopped) setLoading(false)
-      })
-    return () => {
-      stopped = true
-    }
-  }, [courseId, run?.id, teacher, reload, reportVisible])
-  useEffect(() => {
-    if (!run || teacher) return
+    if (!run || teacher || route.view !== 'results') return
     let stopped = false
     request<{ items: ActivityEvent[]; total: number }>(`/course-runs/${run.id}/events?limit=10`)
       .then((value) => {
@@ -267,7 +242,7 @@ export default function LearningWorkspace({
     return () => {
       stopped = true
     }
-  }, [run?.id, teacher, reload, activityReload])
+  }, [run?.id, teacher, reload, activityReload, route.view])
   function changed() {
     setReload((value) => value + 1)
     onChanged()
@@ -604,47 +579,7 @@ export default function LearningWorkspace({
     >
       <div className="learning-content">
         {route.view === 'overview' && (
-          <div className="academic-course-overview">
-            <section className="academic-course-banner">
-              <div>
-                <h2>Tổng quan học phần</h2>
-                <p>{run?.course_title || 'Nội dung học tập'}{run && ` · Lớp ${run.code}`}</p>
-                <button className="button button-primary" onClick={() => go('topics')}>
-                  {teacher ? 'Quản lý chủ đề' : 'Mở nội dung học phần'}
-                </button>
-              </div>
-              <dl className="academic-course-counts">
-                <div><dt>Chủ đề</dt><dd>{topics.length}</dd></div>
-                <div><dt>Tài liệu</dt><dd>{documents.length}</dd></div>
-                <div><dt>Chủ đề có quiz</dt><dd>{topics.filter(item => item.quiz).length}</dd></div>
-              </dl>
-            </section>
-            <div className="academic-course-columns">
-              <section className="workspace-card">
-                <h3>Chủ đề học tập</h3>
-                {topics.length ? <ol className="academic-topic-links">
-                  {topics.map(item => <li key={item.id}>
-                    <button className="text-button" onClick={() => go('topic', { topicId: item.id })}>
-                      {item.code} · {item.title}
-                    </button>
-                    {!teacher && <span className="workspace-badge">{quizState(item)}</span>}
-                  </li>)}
-                </ol> : <p>Chưa có chủ đề.</p>}
-              </section>
-              <section className="workspace-card">
-                <h3>{teacher ? 'Quản lý học phần' : 'Theo dõi việc học'}</h3>
-                <div className="academic-course-shortcuts">
-                  <button className="button button-secondary" onClick={() => go('materials')}>Mở tài liệu</button>
-                  <button className="button button-secondary" onClick={() => go(teacher ? 'report' : 'progress')}>
-                    {teacher ? 'Xem kết quả lớp' : 'Tiến độ học tập'}
-                  </button>
-                  <button className="button button-secondary" onClick={() => go(teacher ? 'classes' : 'roadmap')}>
-                    {teacher ? 'Quản lý lớp' : 'Lộ trình học tập'}
-                  </button>
-                </div>
-              </section>
-            </div>
-          </div>
+          <CourseOverview teacher={teacher} run={run} topics={topics} documentCount={documents.length} quizState={quizState} go={go} />
         )}
         {error && (
           <p className="notice notice-error" role="alert">
@@ -657,6 +592,9 @@ export default function LearningWorkspace({
           </p>
         )}
         {loading && <p role="status">Đang tải tài liệu và bài làm…</p>}
+        {[documentsResource, ...(!teacher ? [historyResource] : reportVisible ? [reportResource] : [])].map((resource, index) => resource.error && (
+          <p className="notice notice-error" role="alert" key={index}>{resource.error} <button className="button button-secondary" onClick={resource.retry}>Thử tải lại dữ liệu</button></p>
+        ))}
         {pending > 0 && (
           <p className="notice" role="status">
             {logError || `Đang gửi ${pending} log học tập…`}
@@ -695,9 +633,9 @@ export default function LearningWorkspace({
               </div>
             ) : (
               <div className="workspace-grid">
-                {topics.map((value) => (
+                {topics.map((value, index) => (
                   <article className="workspace-card topic-card" key={value.id}>
-                    <span className="eyebrow">{value.code}</span>
+                    <div className="topic-card-top"><span className="eyebrow">{value.code}</span><span className="topic-number">{String(index + 1).padStart(2, '0')}</span></div>
                     <h3>{value.title}</h3>
                     <p className="muted">
                       {value.materials.length} mục tài liệu ·{' '}
@@ -916,15 +854,16 @@ export default function LearningWorkspace({
             </div>
           </>
         )}
-        {['topic', 'quiz', 'quiz-editor'].includes(route.view) && !topic && (
+        {['topic', 'quiz', 'quiz-editor', 'skills'].includes(route.view) && !topic && (
           <p role="status">
             {topicsLoading
               ? 'Đang tải chủ đề…'
               : 'Không tìm thấy chủ đề. Quay lại nội dung học phần để chọn lại.'}
           </p>
         )}
+        {teacher && ['quiz-editor', 'skills'].includes(route.view) && topics.length > 0 && <label className="studio-topic-selector">Chủ đề đang biên tập<select value={topic?.id || ''} onChange={e => go(route.view, {topicId: e.target.value})}>{topics.map(t => <option key={t.id} value={t.id}>{t.code} · {t.title}</option>)}</select></label>}
         {teacher && topic && editorVisited === topic.id && (
-          <div hidden={route.view !== 'quiz-editor'}>
+          <div hidden={route.view !== 'quiz-editor' && route.view !== 'skills'}>
             {heading(
               'Biên soạn quiz: ' + topic.title,
               <button className="button button-secondary" onClick={() => go('topic')}>
@@ -932,6 +871,7 @@ export default function LearningWorkspace({
               </button>,
             )}
             <TeacherQuizEditor
+              mode={route.view === 'skills' ? 'skills' : 'quiz'}
               courseId={courseId}
               key={topic.id}
               topic={topic}
@@ -960,7 +900,7 @@ export default function LearningWorkspace({
               quiz={topic.quiz}
               csrfToken={csrfToken}
               attempt={attempt}
-              historyLoading={loading}
+              historyLoading={historyResource.loading}
               history={history.filter(value => value.topic_id === topic.id)}
               onBack={() => go('topics')}
               onAttempt={updateAttempt}
@@ -1015,8 +955,8 @@ export default function LearningWorkspace({
                         ? 'Về chủ đề'
                         : viewerReturn.current === 'document'
                           ? 'Về tài liệu'
-                          : viewerReturn.current === 'progress' || viewerReturn.current === 'roadmap'
-                            ? viewerReturn.current === 'roadmap' ? 'Về lộ trình' : 'Về tiến độ'
+                          : ['progress', 'roadmap', 'skills'].includes(viewerReturn.current)
+                            ? viewerReturn.current === 'skills' ? 'Về bàn học' : viewerReturn.current === 'roadmap' ? 'Về lộ trình' : 'Về tiến độ'
                             : viewerReturn.current === 'topics'
                               ? 'Về nội dung học phần'
                               : 'Về thư viện'
@@ -1045,20 +985,22 @@ export default function LearningWorkspace({
           </p>
         )}
         {!teacher && run && guidanceVisited && (
-          <div hidden={route.view !== 'progress' && route.view !== 'roadmap'}>
+          <div hidden={!['progress', 'roadmap', 'skills'].includes(route.view)}>
             <GuidancePanel
-              key={`guidance:${run.id}`}
+              key={`guidance:${session.user.id}:${run.id}`}
+              userId={session.user.id}
               run={run}
               csrfToken={csrfToken}
               refresh={reload}
               activityRefresh={activityReload}
               topics={topics}
-              view={route.view === 'roadmap' ? 'roadmap' : 'progress'}
+              view={route.view === 'skills' ? 'skills' : route.view === 'roadmap' ? 'roadmap' : 'progress'}
               history={history}
               firstMaterial={firstPublished && {
                 document_version_id: firstPublished.id, title: firstPublished.document.title, page_start: 1,
               }}
               onExpired={onExpired}
+              onOpenTopic={id => go('topic', {topicId:id})}
               onTopic={(id, expectedVersion) => { void openPathQuiz(id, expectedVersion) }}
               onRead={readMaterial}
               onAsk={(id, skill) => {
@@ -1066,6 +1008,7 @@ export default function LearningWorkspace({
                   if (changed) { setSkillChat(skill ? { id: skill.id, version: skill.material.document_version_id, topic: id, prompt: {key: crypto.randomUUID(), text: `Giải thích giúp mình kiến thức về ${skill.title} trong tài liệu này.`} } : null); setChatVisited(true); setChatOpen(true) }
                 })
               }}
+              onSkills={() => go('skills')}
               onLibrary={() => go('materials')}
               onSwitchRun={(target) => go('progress', {
                 courseId: target.course_id, runId: target.id, topicId: '', versionId: '',
@@ -1195,93 +1138,11 @@ export default function LearningWorkspace({
             const detail = route.view === 'document' && route.versionId === version.id
             const latest = version.document.versions[0]?.id === version.id
             return (
-              <article
-                key={version.id}
-                hidden={!detail && !(route.view === 'materials' && latest)}
-                className={detail ? 'workspace-document-detail' : 'document-card'}
-              >
-                <div className="section-heading">
-                  <div>
-                    <h3>{version.document.title}</h3>
-                    <span className="rag-badge">
-                      {documentTypeLabels[version.document.document_type || 'lecture']}
-                    </span>
-                    <p className="muted">
-                      {version.document.code} · Bản {version.version} · {version.page_count} trang ·{' '}
-                      {version.document.status === 'published'
-                        ? 'Đã công bố'
-                        : version.document.status === 'draft'
-                          ? 'Bản nháp'
-                          : 'Đã lưu trữ'}
-                    </p>
-                  </div>
-                  {detail && (
-                    <button className="button button-secondary" onClick={() => go('materials')}>
-                      Về danh sách
-                    </button>
-                  )}
-                </div>
-                {detail && (
-                  <>
-                    <label>
-                      Phiên bản PDF
-                      <select
-                        className="document-version-picker"
-                        value={version.id}
-                        onChange={(e) => go('document', { versionId: e.target.value })}
-                      >
-                        {version.document.versions.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            Bản {v.version} · {v.page_count} trang
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <div className="workspace-actions">
-                      <button
-                        className="button button-secondary"
-                        onClick={() => readPdf(version.id)}
-                      >
-                        Xem PDF
-                      </button>
-                      <button
-                        className="button button-secondary"
-                        disabled={busy}
-                        onClick={() => void setDocumentStatus(version.document, version.id)}
-                      >
-                        {' '}
-                        {version.document.status === 'published'
-                          ? 'Lưu trữ PDF'
-                          : 'Chỉ công bố PDF'}
-                      </button>
-                    </div>
-                    <details>
-                      <summary>Thêm phiên bản PDF</summary>
-                      <label>
-                        Tệp PDF mới
-                        <input
-                          type="file"
-                          accept="application/pdf,.pdf"
-                          disabled={busy}
-                          onChange={(e) => {
-                            void addVersion(version.document, e.target.files?.[0])
-                            e.target.value = ''
-                          }}
-                        />
-                      </label>
-                    </details>
-                    {pendingLink?.versionId === version.id && (
-                      <p className="notice">
-                        Sau khi công bố và dùng cho trợ giảng, tài liệu sẽ được gắn vào chủ đề đã
-                        chọn, trang {pendingLink.start}–{pendingLink.end}.
-                      </p>
-                    )}
-                  </>
-                )}
-                <DocumentActions
-                  document={version.document}
-                  csrfToken={csrfToken}
-                  onFailure={fail}
+              <TeacherDocumentCard key={version.id}
+                version={version} detail={detail} latest={latest} route={route} busy={busy}
+                csrfToken={csrfToken} topics={topics} pendingLink={pendingLink} go={go}
+                readPdf={readPdf} setDocumentStatus={setDocumentStatus} addVersion={addVersion}
+                fail={fail} onExpired={onExpired} afterPublished={afterPublished}
                   onSaved={(updated, replaced) => {
                     setDocuments((all) =>
                       all.map((item) => (item.id === updated.id ? updated : item)),
@@ -1310,71 +1171,15 @@ export default function LearningWorkspace({
                     changed()
                     go('materials', { versionId: undefined })
                   }}
-                />
-                <RagDocumentPanel
-                  versionId={version.id}
-                  documentStatus={version.document.status}
-                  csrfToken={csrfToken}
-                  topics={topics}
-                  pageCount={version.page_count}
-                  onExpired={onExpired}
-                  compact={!detail}
-                  onReview={() => go('document', { versionId: version.id })}
-                  onPublished={() => void afterPublished(version.id)}
-                />
-              </article>
+              />
             )
           })}
         {!teacher && route.view === 'materials' && (
-          <section>
-            {heading('Giáo trình')}
-            {!documents.length && <p className="muted">Chưa có tài liệu được công bố.</p>}
-            {(['textbook', 'supplement', 'lecture'] as const).map((kind) => (
-              documents.some((d) => (d.document_type || 'lecture') === kind) && (
-                <section key={kind} className="course-library-group">
-                  <h3>{documentTypeLabels[kind]}</h3>
-                  {documents.filter((d) => (d.document_type || 'lecture') === kind).map((d) => (
-                      <article className="document-card" key={d.id}>
-                        <h4>{d.title}</h4>
-                        {d.versions.map((v) => (
-                          <div className="workspace-actions" key={v.id}>
-                            <span>
-                              {v.page_count} trang{d.versions.length > 1 && ` · Bản ${v.version}`}
-                            </span>
-                            <button className="text-button" onClick={() => readPdf(v.id)}>
-                              <span aria-hidden="true">Đọc</span>
-                              <span className="sr-only">Đọc {d.title} · bản {v.version}</span>
-                            </button>
-                          </div>
-                        ))}
-                      </article>
-                  ))}
-                </section>
-              )
-            ))}
-          </section>
+          <CourseLibrary documents={documents} readPdf={readPdf} />
         )}
         {!teacher && run && route.view === 'results' && (
           <section className="learning-history">
-            {heading('Kết quả và lịch sử bài làm')}
-            {!history.length ? (
-              <p className="muted">Chưa có bài làm.</p>
-            ) : (
-              history.map((value) => (
-                <div className="history-row" key={value.id}>
-                  <span>
-                    {topics.find((t) => t.id === value.topic_id)?.code} ·{' '}
-                    {value.status === 'completed'
-                      ? `${value.score_percent?.toFixed(1)}% · ${value.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt'}`
-                      : 'Đang làm'}
-                    <small>{new Date(value.started_at).toLocaleString('vi-VN')}</small>
-                  </span>
-                  <button className="text-button" onClick={() => void resume(value)}>
-                    {value.status === 'completed' ? 'Xem kết quả' : 'Làm tiếp'}
-                  </button>
-                </div>
-              ))
-            )}
+            <ResultsOverview attempts={history} topics={topics} onResume={value => void resume(value)} />
             <details>
               <summary>Log học tập của tôi ({eventCount} sự kiện)</summary>
               <p className="muted">
@@ -1392,14 +1197,15 @@ export default function LearningWorkspace({
         {teacher && route.view === 'report' && (
           <section className="learning-report">
             {heading(run ? 'Kết quả lớp · ' + run.code : 'Kết quả lớp học')}
+            {reportResource.loading && <p role="status">Đang tải kết quả lớp…</p>}
             {!run ? (
               <p className="muted">Chọn lớp để xem kết quả.</p>
-            ) : !report.length && !loading ? (
+            ) : !report.length && !reportResource.loading && !reportResource.error ? (
               <p className="muted">Chưa có sinh viên hoặc kết quả trong lớp.</p>
             ) : (
               report.map((value) => (
-                <article className="student-report" key={value.enrollment_id}>
-                  <strong>{value.display_name}</strong>
+                <details className="student-report" key={value.enrollment_id}>
+                  <summary><strong>{value.display_name}</strong> · {value.attempt_count} bài làm · {value.page_views} lượt xem</summary>
                   <p>
                     {value.student_email} ·{' '}
                     {value.enrollment_status === 'active' ? 'Đang đăng ký' : 'Ngừng đăng ký'}
@@ -1427,7 +1233,7 @@ export default function LearningWorkspace({
                       {!result.counts_for_current_mastery && ' · Có quiz mới'}
                     </p>
                   ))}
-                </article>
+                </details>
               ))
             )}
           </section>
@@ -1439,12 +1245,9 @@ export default function LearningWorkspace({
           hidden={!chatOpen}
           aria-label="Trợ giảng học phần"
         >
-          <div className="section-heading">
-            <span>Trợ giảng AI</span>
-            <button className="text-button" onClick={closeChat}>
-              Đóng trợ giảng
-            </button>
-          </div>
+          <button className="chat-widget-close" aria-label="Đóng trợ giảng" title="Đóng Chatbox AI" onClick={closeChat}>
+            <Icon name="close" size={20} />
+          </button>
           <ChatPanel
             key={`chat:${run.id}`}
             run={run}

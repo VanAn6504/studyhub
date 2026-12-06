@@ -21,9 +21,10 @@ function describe({ feature, value }: Contribution, activeDays: number | null | 
   }
 }
 
-export default function ForecastSummary({ prediction, synthetic }: {
+export default function ForecastSummary({ prediction, synthetic, compact = false }: {
   prediction: PredictionResult
   synthetic: boolean
+  compact?: boolean
 }) {
   const score = prediction.risk_score
   if (prediction.status !== 'ok' || score === null || !Number.isFinite(score)) return null
@@ -42,7 +43,7 @@ export default function ForecastSummary({ prediction, synthetic }: {
       {attention === true ? 'Nên chú ý việc học' : attention === false ? 'Ít dấu hiệu cần chú ý' : 'Đã có dự báo tham khảo'}
       <span>{synthetic ? 'Dữ liệu mô phỏng' : 'Dữ liệu học tập của bạn'}</span>
     </p>
-    <p>Điểm cảnh báo tham khảo <strong>{scoreFormat.format(score * 100)} trên 100</strong>. Điểm càng cao, việc xem lại tiến độ càng đáng ưu tiên.</p>
+    {!compact && <p>Điểm cảnh báo tham khảo <strong>{scoreFormat.format(score * 100)} trên 100</strong>. Điểm càng cao, việc xem lại tiến độ càng đáng ưu tiên.</p>}
     {synthetic && <p>Ví dụ này dùng hoạt động mô phỏng để minh họa cách hệ thống đưa ra dự báo.</p>}
     {(factors.length > 0 || missingQuiz) && <details>
       <summary>Vì sao có dự báo này?</summary>

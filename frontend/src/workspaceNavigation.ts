@@ -10,6 +10,7 @@ export type WorkspaceView =
   | 'topic-editor'
   | 'progress'
   | 'roadmap'
+  | 'skills'
   | 'results'
   | 'materials'
 export type WorkspaceRoute = {
@@ -35,6 +36,7 @@ const views = new Set([
   'topic-editor',
   'progress',
   'roadmap',
+  'skills',
   'results',
   'materials',
   'home',
@@ -86,6 +88,7 @@ export function readWorkspaceRoute(value = location.href): WorkspaceRoute {
       'quiz',
       'progress',
       'roadmap',
+      'skills',
       'results',
       'overview',
     ].includes(params.get('from') || '')

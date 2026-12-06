@@ -84,7 +84,7 @@
   display: inline-block;
   padding: 5px 9px;
   border-radius: 6px;
-  background: #e8f0e2;
+  background: var(--primary-tint);
   font-size: 13px;
 }
 .workspace-empty {

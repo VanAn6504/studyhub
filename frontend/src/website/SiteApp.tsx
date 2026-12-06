@@ -1,18 +1,31 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, errorMessage, request } from '../api'
 import type { Session } from '../api'
-import CourseDashboard from '../CourseDashboard'
+// Keep the existing global cascade order while workspace JavaScript loads on demand.
+import '../ui/learningReview.css'
+import '../learning.css'
+import '../workspace.css'
+import '../workspace/learningShell.css'
+import { deferred } from '../ui/deferred'
+const CourseDashboard = deferred(() => import('../CourseDashboard'))
 import { isWorkspaceUrl, readWorkspaceRoute, routeHash } from '../workspaceNavigation'
 import SiteLayout from './SiteLayout'
 import AuthPage from './AuthPage'
 import { CatalogPage, CourseDetailPage, HomePage } from './CatalogPages'
-import { EnrollmentRequestsPage, LearnerOverview, MyCoursesPage } from './LearnerPages'
-import { ProfilePage, SecurityPage } from './AccountPages'
-import { AdmissionsPage, PublicationPage, TeacherOverview } from './TeacherPages'
+const EnrollmentRequestsPage = deferred(async () => { const module = await import('./LearnerPages'); return { default: module.EnrollmentRequestsPage } })
+const LearnerOverview = deferred(async () => { const module = await import('./LearnerPages'); return { default: module.LearnerOverview } })
+const MyCoursesPage = deferred(async () => { const module = await import('./LearnerPages'); return { default: module.MyCoursesPage } })
+const ProfilePage = deferred(async () => { const module = await import('./AccountPages'); return { default: module.ProfilePage } })
+const SecurityPage = deferred(async () => { const module = await import('./AccountPages'); return { default: module.SecurityPage } })
+const AdmissionsPage = deferred(async () => { const module = await import('./TeacherPages'); return { default: module.AdmissionsPage } })
+const PublicationPage = deferred(async () => { const module = await import('./TeacherPages'); return { default: module.PublicationPage } })
+const TeacherOverview = deferred(async () => { const module = await import('./TeacherPages'); return { default: module.TeacherOverview } })
 import InformationPage from './InformationPages'
 import { canLeave, getLocation, navigate, safeReturn, useLocation } from './navigation'
 import { Empty, Link, Notice, State } from './ui'
 import './website.css'
+import '../ui/university.css'
+import '../ui/learningStudio.css'
 
 function decodeSegment(value: string) {
   try {
@@ -167,14 +180,7 @@ export default function SiteApp() {
     )
   else if (workspace && session)
     content = (
-      <CourseDashboard
-        session={session}
-        onLogout={() => {
-          setSession(null)
-          void navigate('/login', { replace: true, force: true })
-        }}
-        onExpired={expired}
-      />
+      <CourseDashboard session={session} onLogout={() => void logout()} onExpired={expired} />
     )
   else if (path === '/') content = <HomePage session={session} />
   else if (path === '/courses') content = <CatalogPage search={url.search} />

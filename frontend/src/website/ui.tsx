@@ -1,3 +1,4 @@
+import { Icon } from '../ui/AcademicUI'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { errorMessage, request } from '../api'
@@ -154,8 +155,8 @@ export function CourseCard({ course }: { course: PublicCourse }) {
         className={`catalog-cover ${course.category_code === 'data-science' ? 'cover-data' : ''}`}
         aria-hidden="true"
       >
-        <span>{course.category_name || 'StudyHub'}</span>
-        <strong>{course.code}</strong>
+        <span>{course.code} · {course.category_name || 'StudyHub'}</span>
+        <Icon name={course.category_code === 'data-science' ? 'chart' : 'book'} size={36} />
       </div>
       <div className="catalog-card-body">
         <span className="site-badge">{levels[course.level]}</span>

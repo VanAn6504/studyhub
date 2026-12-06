@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, request } from './api'
 import type { Topic } from './api'
 import RagScopeEditor from './RagScopeEditor'
@@ -43,6 +43,7 @@ export default function RagDocumentPanel({
   onReview,
   topics = [],
   pageCount = 1,
+  active = true,
 }: {
   versionId: string
   documentStatus: string
@@ -53,6 +54,7 @@ export default function RagDocumentPanel({
   onReview?: () => void
   topics?: Topic[]
   pageCount?: number
+  active?: boolean
 }) {
   const [state, setState] = useState<RagStatus | null>(null)
   const [loading, setLoading] = useState(true)
@@ -68,6 +70,7 @@ export default function RagDocumentPanel({
   const [transcription, setTranscription] = useState('')
   const [preview, setPreview] = useState(false)
   const [refresh, setRefresh] = useState(0)
+  const statusFlight = useRef<{ key: string; promise: Promise<RagStatus> } | null>(null)
   const page = pages.find((p) => p.pdf_page === selected)
   const processing = state?.status === 'processing' || state?.status === 'queued'
   const canReview = !!state?.enabled && !state.legacy && !processing && !busy
@@ -79,11 +82,19 @@ export default function RagDocumentPanel({
     [onExpired],
   )
   useEffect(() => {
+    if (!active) return
     let stopped = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    setLoading(true)
+    setError('')
     async function load() {
+      const key = `${versionId}:${documentStatus}:${refresh}`
+      const flight = statusFlight.current?.key === key
+        ? statusFlight.current
+        : { key, promise: request<RagStatus>(`/document-versions/${versionId}/rag`) }
+      statusFlight.current = flight
       try {
-        const value = await request<RagStatus>(`/document-versions/${versionId}/rag`)
+        const value = await flight.promise
         if (!stopped) {
           setState(value)
           setLoading(false)
@@ -95,6 +106,9 @@ export default function RagDocumentPanel({
           fail(value)
           setLoading(false)
         }
+      } finally {
+        // Reuse only an in-flight read for this version/revision (including StrictMode setup).
+        if (statusFlight.current === flight) statusFlight.current = null
       }
     }
     void load()
@@ -102,10 +116,10 @@ export default function RagDocumentPanel({
       stopped = true
       clearTimeout(timer)
     }
-  }, [versionId, documentStatus, refresh, fail])
+  }, [active, versionId, documentStatus, refresh, fail])
   useEffect(() => {
     let stopped = false
-    if (!open || processing) return
+    if (!active || !open || processing) return
     setPagesLoading(true)
     request<{ items: RagPage[]; total: number }>(
       `/document-versions/${versionId}/rag/pages?needs_review_only=${filter}&limit=10&offset=${pageIndex * 10}`,
@@ -132,7 +146,7 @@ export default function RagDocumentPanel({
     return () => {
       stopped = true
     }
-  }, [open, filter, versionId, refresh, processing, fail, pageIndex])
+  }, [active, open, filter, versionId, refresh, processing, fail, pageIndex])
   async function toggle(enable: boolean) {
     setBusy(true)
     setError('')

@@ -1,0 +1,547 @@
+/* Scoped to learning insights; the shared workspace shell retains its layout. */
+.learning-insights.learning-review-v3 {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  gap: 16px;
+  position: relative;
+  --review-border: #e2e5eb;
+}
+.learning-review-v3 .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.learning-review-v3 > .section-heading {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.learning-review-v3.is-progress > .section-heading {
+  display: none;
+}
+.learning-review-v3.is-roadmap > .section-heading {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.learning-review-v3.is-roadmap .roadmap-summary {
+  padding-right: 180px;
+}
+.learning-review-v3 .guidance-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.learning-review-v3 .guidance-layout > * {
+  min-width: 0;
+}
+.learning-review-v3 .insight-card {
+  padding: 18px;
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #142d4e05;
+}
+.learning-review-v3 .insight-overview {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.65fr);
+  gap: 24px;
+}
+.learning-review-v3 .insight-completion {
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+.learning-review-v3 .insight-completion h3 {
+  font-size: 16px;
+}
+.learning-review-v3 .insight-ring {
+  flex: 0 0 82px;
+  width: 82px;
+  height: 82px;
+}
+.learning-review-v3 .insight-ring strong {
+  width: 64px;
+  height: 64px;
+}
+.learning-review-v3 .insight-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.learning-review-v3 .insight-kpis div {
+  padding: 10px 12px;
+  background: var(--primary-tint, #eaf0f7);
+}
+.learning-review-v3 .insight-kpis dt {
+  font-size: 14px;
+}
+.learning-review-v3 .insight-kpis dd {
+  font-size: 22px;
+}
+.learning-review-v3 .next-study-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--gold-soft, #f6ebd8);
+  border: 1px solid #c69b6038;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.learning-review-v3 .next-study-strip h3 {
+  font-size: 14px;
+  color: #805e2e;
+  margin: 0 0 4px;
+}
+.learning-review-v3 .next-study-strip .next-study-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0 0 4px;
+}
+.learning-review-v3 .next-study-strip p {
+  margin: 0;
+  font-size: 14px;
+}
+.learning-review-v3 .next-study-strip button {
+  flex: 0 1 auto;
+}
+.learning-review-v3.is-progress .insight-overview {
+  grid-row: 1;
+}
+.learning-review-v3.is-progress .next-study-strip {
+  grid-row: 2;
+}
+.learning-review-v3 .progress-activity {
+  grid-column: 1;
+  grid-row: 3;
+}
+.learning-review-v3 .risk-panel {
+  grid-column: 2;
+  grid-row: 3;
+}
+.learning-review-v3 .progress-table-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.learning-review-v3 table {
+  min-width: 550px;
+  margin-bottom: 16px;
+}
+.learning-review-v3 table :is(th, td) {
+  padding: 12px 10px;
+  font-size: 14px;
+}
+.learning-review-v3 table th[scope='row'] {
+  background: white;
+  color: var(--ink);
+  font-weight: 600;
+  max-width: 260px;
+}
+.learning-review-v3 table td progress {
+  display: block;
+  width: 100%;
+  min-width: 80px;
+  margin-bottom: 4px;
+  height: 6px;
+  accent-color: var(--primary);
+}
+.learning-review-v3 .activity-inline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--review-border);
+  margin: 0;
+}
+.learning-review-v3 .activity-inline dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.learning-review-v3 .activity-inline dd {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.learning-review-v3 .activity-inline div:last-child dd {
+  font-size: 14px;
+}
+.learning-review-v3 .risk-panel > p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.learning-review-v3 .risk-panel > details {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.learning-review-v3 .risk-panel .guidance-actions {
+  display: grid;
+  gap: 8px;
+}
+.learning-review-v3 .roadmap-summary {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+.learning-review-v3 .roadmap-summary > div {
+  border-inline-start: 2px solid var(--review-border);
+  padding: 0 14px;
+}
+.learning-review-v3 .roadmap-summary dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.learning-review-v3 .roadmap-summary dd {
+  margin: 4px 0 0;
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+.learning-review-v3 .insight-roadmap:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.learning-review-v3 .roadmap-topics {
+  grid-column: 1;
+  grid-row: 1;
+}
+.learning-review-v3 .insight-roadmap > .practice-results {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.learning-review-v3 .practice-results .practice-result {
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  padding: 18px;
+  background: white;
+}
+.learning-review-v3 .insight-roadmap > div {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.learning-review-v3 .insight-roadmap:has(> .practice-results) > .roadmap-topics {
+  grid-row: 2;
+}
+.learning-review-v3 .insight-roadmap:has(> .practice-results) > div {
+  grid-row: 2;
+}
+.learning-review-v3 .compact-topic-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  counter-reset: none;
+}
+.learning-review-v3 .compact-topic-timeline > .insight-topic {
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-bottom: 1px solid var(--review-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.learning-review-v3 .compact-topic-timeline > .insight-topic:last-child {
+  border-bottom: 0;
+}
+.learning-review-v3 .compact-topic-timeline > .insight-topic::before {
+  display: none;
+}
+.learning-review-v3 .topic-row-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.learning-review-v3 .topic-position {
+  color: #9b723d;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.learning-review-v3 .topic-name {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.learning-review-v3 .topic-name small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.learning-review-v3 .topic-name strong {
+  font-size: 15px;
+}
+.learning-review-v3 .topic-score {
+  font-size: 14px;
+  font-weight: 600;
+}
+.learning-review-v3 .topic-row-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-left: 26px;
+}
+.learning-review-v3 .compact-topic-timeline .insight-topic > details {
+  margin: 8px 0 0 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.learning-review-v3 .insight-topic > details > summary {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-review-v3 .insight-topic .guidance-actions {
+  gap: 6px;
+}
+.learning-review-v3 .insight-topic .guidance-actions button {
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.learning-review-v3 .skill-progress {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--review-border);
+  border-radius: 12px;
+  background: white;
+}
+.learning-review-v3 .skill-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.learning-review-v3 .skill-summary dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.learning-review-v3 .skill-summary dd {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.learning-review-v3 .skill-progress > progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--primary);
+}
+.learning-review-v3 .skill-filter {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.learning-review-v3 .skill-method {
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.learning-review-v3 .skill-tier {
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.learning-review-v3 .skill-tier h4 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.learning-review-v3 .skill-tier ul {
+  display: block;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.learning-review-v3 .skill-tier li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.learning-review-v3 .skill-row-details {
+  border: 0;
+  border-top: 1px solid var(--review-border);
+  border-radius: 0;
+  padding: 12px 0;
+  margin: 0;
+}
+.learning-review-v3 .skill-row-details summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  align-items: center;
+  cursor: pointer;
+}
+.learning-review-v3 .skill-row-details summary strong {
+  flex: 1 1 100%;
+  font-size: 15px;
+}
+.learning-review-v3 .skill-row-details summary small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.learning-review-v3 .skill-row-details summary span {
+  font-size: 14px;
+}
+.learning-review-v3 .skill-state {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #eaf0f7;
+  color: #475569;
+}
+.learning-review-v3 .skill-needs_review {
+  background: #fff3df;
+  color: #92400e;
+}
+.learning-review-v3 .skill-expanded {
+  padding-top: 10px;
+  font-size: 14px;
+}
+.learning-review-v3 .skill-material-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+.learning-review-v3 .skill-material-chips strong {
+  font-size: 14px;
+  margin-right: 4px;
+}
+.learning-review-v3 .skill-material-chips button {
+  padding: 5px 8px;
+  background: var(--primary-tint);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.learning-review-v3 .skill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.learning-review-v3 .skill-actions > .skill-practice {
+  display: contents;
+}
+.learning-review-v3 .skill-actions button {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.learning-review-v3 .skill-actions form {
+  flex: 1 1 100%;
+  order: 1;
+}
+.learning-review-v3 .skill-practice fieldset {
+  min-width: 0;
+  padding: 12px;
+}
+.learning-review-v3 .skill-practice fieldset label {
+  overflow-wrap: anywhere;
+}
+.learning-review-v3 .skill-show-all {
+  width: 100%;
+  border-top: 1px solid var(--review-border);
+  padding: 12px;
+}
+.learning-review-v3 .mastered-skills {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.learning-review-v3 .mastered-skills ul {
+  padding-left: 16px;
+}
+.learning-review-v3 .mastered-skills li {
+  margin: 10px 0;
+}
+.learning-review-v3 .mastered-skills small {
+  display: block;
+  color: var(--muted);
+}
+.learning-review-v3 [hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .learning-review-v3 .guidance-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-review-v3 .progress-activity,
+  .learning-review-v3 .risk-panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .learning-review-v3 .insight-overview {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .learning-review-v3 .insight-roadmap:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-review-v3 .insight-roadmap > div,
+  .learning-review-v3 .roadmap-topics {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .learning-review-v3 .insight-roadmap:has(> .practice-results) > div {
+    grid-row: auto;
+  }
+}
+@media (max-width: 600px) {
+  .learning-review-v3.is-roadmap > .section-heading {
+    position: static;
+  }
+  .learning-review-v3.is-roadmap .roadmap-summary {
+    padding-right: 0;
+  }
+  .learning-review-v3 .insight-kpis,
+  .learning-review-v3 .activity-inline,
+  .learning-review-v3 .roadmap-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .learning-review-v3 .next-study-strip {
+    display: grid;
+    padding: 16px;
+    gap: 12px;
+  }
+  .learning-review-v3 .next-study-strip button {
+    width: 100%;
+  }
+  .learning-review-v3 .insight-completion {
+    align-items: center;
+  }
+  .learning-review-v3 .insight-card,
+  .learning-review-v3 .skill-progress {
+    padding: 14px;
+  }
+  .learning-review-v3 .topic-row-actions {
+    width: 100%;
+  }
+  .learning-review-v3 .skill-summary {
+    gap: 8px;
+  }
+  .learning-review-v3 .skill-summary dt {
+    font-size: 14px;
+  }
+}
