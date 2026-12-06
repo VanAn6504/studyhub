@@ -3,7 +3,6 @@ import type { FormEvent } from 'react'
 import { request } from './api'
 import type { LearningDocument } from './learningTypes'
 import DocumentSettings, { defaultDocumentSettings } from './DocumentSettings'
-import ActionMenu from './workspace/ActionMenu'
 
 export default function DocumentActions({
   document,
@@ -96,15 +95,13 @@ export default function DocumentActions({
         >
           Chỉnh sửa thông tin
         </button>
-        <ActionMenu label="Thao tác tài liệu">
-          <button
-            className="button button-secondary document-delete"
-            disabled={busy}
-            onClick={() => void remove()}
-          >
-            Xóa tài liệu
-          </button>
-        </ActionMenu>
+        <button
+          className="button button-danger document-delete"
+          disabled={busy}
+          onClick={() => void remove()}
+        >
+          Xóa tài liệu
+        </button>
       </div>
       {editing && (
         <form className="learning-form" onSubmit={save}>
@@ -159,9 +156,10 @@ export default function DocumentActions({
                   />
                 </label>
                 <p className="notice">
-                  Khi lưu, các file PDF cũ sẽ bị xóa vĩnh viễn. Tài liệu về nháp; bạn cần gắn lại
-                  vào chủ đề và công bố sau khi kiểm tra. Điểm và log cũ được giữ, nguồn PDF cũ
-                  trong quiz sẽ không mở được.
+                  Tệp mới phải qua kiểm tra mã độc trước khi thay thế. Khi lưu thành công, các file
+                  PDF cũ sẽ bị xóa vĩnh viễn. Tài liệu về nháp; bạn cần gắn lại vào chủ đề và công
+                  bố sau khi kiểm tra. Điểm và log cũ được giữ, nguồn PDF cũ trong quiz sẽ không mở
+                  được.
                 </p>
               </>
             )}

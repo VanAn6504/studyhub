@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import UploadScanStatus, { failedScan } from './UploadScanStatus'
+import type { UploadScan } from './UploadScanStatus'
 import type { FormEvent } from 'react'
 import { errorMessage, listAll, request } from './api'
 import type { QuizMetadata, Session, Topic } from './api'
@@ -73,6 +75,8 @@ export default function TeacherQuizEditor({
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
+  const [importError, setImportError] = useState('')
+  const [importScan, setImportScan] = useState<UploadScan | null>(null)
   const [importRows, setImportRows] = useState<ImportRow[]>([])
   const [file, setFile] = useState<File | null>(null)
   const [saved, setSaved] = useState<Record<string, number> | null>(null)
@@ -185,9 +189,12 @@ export default function TeacherQuizEditor({
     }
   }
   async function importFile(selected: File, confirm: boolean, createDraft = false) {
+    let scanConfirmed = false
     onActionStart?.()
     setBusy(true)
     setMessage('')
+    setImportError('')
+    setImportScan({ filename: selected.name, status: 'checking' })
     if (!confirm) {
       setFile(null)
       setImportRows([])
@@ -199,6 +206,8 @@ export default function TeacherQuizEditor({
       body.append('file', selected)
       body.append('confirm', String(confirm))
       const result = await request<ImportResult>(importUrl, { method: 'POST', csrfToken, body })
+      scanConfirmed = true
+      setImportScan({ filename: selected.name, status: 'clean' })
       setFile(selected)
       setImportRows(result.rows)
       setFilter('all')
@@ -214,7 +223,8 @@ export default function TeacherQuizEditor({
           )
       }
     } catch (error) {
-      setMessage(errorMessage(error))
+      if (!scanConfirmed) setImportScan(failedScan(selected.name, error))
+      setImportError(errorMessage(error))
     } finally {
       setBusy(false)
     }
@@ -254,7 +264,9 @@ export default function TeacherQuizEditor({
   }
   return (
     <section className="teacher-quiz-editor" data-editor-mode={mode}>
-      <h3>{mode === 'skills' ? 'Kỹ năng' : 'Biên soạn quiz'} · {topic.code}</h3>
+      <h3>
+        {mode === 'skills' ? 'Kỹ năng' : 'Biên soạn quiz'} · {topic.code}
+      </h3>
       <nav className="quiz-editor-navigation" aria-label="Công cụ biên soạn">
         <a href="#editor-skills">Kỹ năng</a>
         <a href="#editor-question">Thêm câu hỏi</a>
@@ -384,13 +396,13 @@ export default function TeacherQuizEditor({
         </form>
       </details>
       <section id="editor-import" className="quiz-import-card" aria-labelledby="quiz-import-title">
-        <h3 id="quiz-import-title">Nhập câu hỏi Excel hoặc JSON</h3>
-        <p className="muted">
-          Tối đa 2.000 câu và 10 MiB mỗi tệp. Các câu được lưu theo mã chủ đề.
-        </p>
+        <div className="import-section-heading">
+          <h3 id="quiz-import-title">Nhập câu hỏi từ tệp</h3>
+          <a href={`/api/v1${importUrl}/template`}>Tải file Excel mẫu</a>
+        </div>
+        <UploadScanStatus scan={importScan} />
         <div className="academic-import-layout">
           <div className="academic-import-file">
-            <a href={`/api/v1${importUrl}/template`}>Tải file Excel mẫu</a>
             <label className="draft-import">
               Chọn hoặc đổi tệp câu hỏi
               <input
@@ -404,9 +416,24 @@ export default function TeacherQuizEditor({
                 }}
               />
             </label>
-            {busy && <p role="status">Đang xử lý tệp…</p>}
+            <details className="import-help">
+              <summary>Định dạng và yêu cầu tệp</summary>
+              <p>
+                Excel (.xlsx) hoặc JSON · tối đa 10 MiB, 2.000 câu. Câu hỏi được lưu theo mã chủ đề
+                trong tệp.
+              </p>
+              <p>
+                Tệp được kiểm tra mã độc trước khi xem trước và xác nhận nhập. Tệp không an toàn
+                hoặc chưa kiểm tra được sẽ bị chặn.
+              </p>
+            </details>
           </div>
           <div className="academic-import-preview">
+            {importError && (
+              <p className="notice notice-error" role="alert">
+                {importError}
+              </p>
+            )}
             {file && (
               <>
                 <p>
@@ -415,16 +442,23 @@ export default function TeacherQuizEditor({
                   {importRows.length} câu
                 </p>
                 <div className="workspace-actions">
-                  {(Object.keys(importLabels) as ImportRow['status'][]).map((status) => (
-                    <span key={status}>
-                      {importLabels[status]}:{' '}
-                      {importRows.filter((row) => row.status === status).length}
+                  {(Object.keys(importLabels) as ImportRow['status'][])
+                    .filter(
+                      (status) =>
+                        status === 'ready' || importRows.some((row) => row.status === status),
+                    )
+                    .map((status) => (
+                      <span key={status}>
+                        {importLabels[status]}:{' '}
+                        {importRows.filter((row) => row.status === status).length}
+                      </span>
+                    ))}
+                  {importRows.some((row) => row.topic && row.topic !== topic.code) && (
+                    <span>
+                      Khác chủ đề đang mở:{' '}
+                      {importRows.filter((row) => row.topic && row.topic !== topic.code).length}
                     </span>
-                  ))}
-                  <span>
-                    Khác chủ đề đang mở:{' '}
-                    {importRows.filter((row) => row.topic && row.topic !== topic.code).length}
-                  </span>
+                  )}
                 </div>
                 {saved && (
                   <p role="status">

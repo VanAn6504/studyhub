@@ -178,6 +178,8 @@ def import_questions(course_id: UUID, file: UploadFile, confirm: bool = Form(Fal
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ApiError(413, 'IMPORT_SIZE', 'Tệp tối đa 10 MiB.')
+    from app.malware import scan_upload
+    scan_upload(BytesIO(data), max_bytes=MAX_BYTES, kind='quiz_import')
     try:
         items = parse(file.filename, data)
     except Exception as error:

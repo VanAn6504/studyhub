@@ -12,9 +12,11 @@ export const defaultDocumentSettings: DocumentSettingsValue = {
 export default function DocumentSettings({
   value,
   onChange,
+  showHelp = true,
 }: {
   value: DocumentSettingsValue
   onChange: (value: DocumentSettingsValue) => void
+  showHelp?: boolean
 }) {
   return (
     <>
@@ -40,10 +42,12 @@ export default function DocumentSettings({
         />
         Hiển thị trong thư viện học phần
       </label>
-      <p className="muted">
-        Loại và thư viện không thay đổi trạng thái công bố, liên kết chủ đề hay quyền làm nguồn trợ
-        giảng. Nguồn trợ giảng phải được công bố để sinh viên mở trang trích dẫn.
-      </p>
+      {showHelp && (
+        <p className="muted">
+          Loại và thư viện không thay đổi trạng thái công bố, liên kết chủ đề hay quyền làm nguồn
+          trợ giảng. Nguồn trợ giảng phải được công bố để sinh viên mở trang trích dẫn.
+        </p>
+      )}
     </>
   )
 }

@@ -602,14 +602,12 @@ test(
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await screenshot(p, 'document-replaced-mobile.png')
       p.once('dialog', (d) => d.dismiss())
-      await p.getByText('Thao tác tài liệu', { exact: true }).click()
       await p.getByRole('button', { name: 'Xóa tài liệu', exact: true }).click()
       assert.equal(f.requests.filter((r) => r.method === 'DELETE').length, 0)
       p.once('dialog', (d) => {
         assert.match(d.message(), /Xóa vĩnh viễn/)
         return d.accept()
       })
-      await p.getByText('Thao tác tài liệu', { exact: true }).click()
       await p.getByRole('button', { name: 'Xóa tài liệu', exact: true }).click()
       await p.getByText('Đã xóa vĩnh viễn tài liệu và các file PDF.', { exact: true }).waitFor()
       assert.equal(await p.getByRole('button', { name: 'Mở tài liệu', exact: true }).count(), 0)
@@ -648,6 +646,12 @@ test('JSON import previews and creates the quiz directly', { timeout: 60000 }, a
     const action = p.getByRole('button', { name: 'Nhập và tạo quiz nháp (120 câu)', exact: true })
     await upload([...items, items[0], { ...items[0], id: 'INVALID', correct_option: null }])
     await p.getByText('Trùng trong tệp: 1', { exact: true }).waitFor()
+    await p.locator('.quiz-import-card .scan-clean').getByText('Không phát hiện mã độc',{exact:true}).waitFor()
+    const preview = p.locator('.academic-import-preview')
+    const card = p.locator('.quiz-import-card')
+    assert.ok((await preview.boundingBox()).width > (await card.boundingBox()).width * .9, 'Preview uses the full card width')
+    await preview.scrollIntoViewIfNeeded()
+    await screenshot(p, 'quiz-import-desktop.png')
     assert.equal(f.questions.length, 0)
     assert.equal(f.quizzes.length, 0)
     await action.click()
@@ -661,6 +665,8 @@ test('JSON import previews and creates the quiz directly', { timeout: 60000 }, a
     assert.equal(f.questions.length, 120)
     assert.equal(f.quizzes[1].items.length, 120)
     await p.setViewportSize({ width: 390, height: 844 })
+    await preview.scrollIntoViewIfNeeded()
+    await screenshot(p, 'quiz-import-mobile.png')
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.deepEqual(f.errors, [])
   } finally { await f.context.close() }
@@ -1695,4 +1701,244 @@ test('phase C: obsolete class report cannot overwrite the newly selected class',
   assert.equal(await p.getByText('Sinh viên lớp mới',{exact:true}).isVisible(),true)
   assert.deepEqual(f.errors,[])
  } finally {releaseOld();await f.context.close()}
+})
+
+
+test('security SHAP: top three real factors use natural language and point units on desktop/mobile', {timeout:60000}, async()=>{
+ const prediction={status:'ok',risk_score:.45,threshold_exceeded:true,data_origin:'real',explanation:{base_value:.3,contributions:[
+  {feature:'active_days',value:4,contribution:-.1},
+  {feature:'assessment_count',value:2,contribution:.01},
+  {feature:'material_interactions',value:12,contribution:.04},
+  {feature:'mean_assessment_score',value:35,contribution:.2},
+ ]}}
+ const f=await workspace('student',false,{savedForecast:prediction}),p=f.page
+ try{
+  const panel=p.locator('.risk-panel')
+  await panel.locator('.forecast-explanation-summary').waitFor()
+  assert.match(await panel.locator('.forecast-explanation-summary').innerText(),/35 trên 100/)
+  await panel.getByText('Vì sao có dự báo này?',{exact:true}).click()
+  assert.equal(await panel.locator('.forecast-explanation li').count(),3)
+  const text=await panel.innerText()
+  assert.match(text,/\+20 điểm cảnh báo/);assert.match(text,/−10 điểm cảnh báo/)
+  assert.doesNotMatch(text,/assessment_count|mean_assessment_score|internal_fixture|20%|10%/)
+  assert.match(text,/không chứng minh nguyên nhân/)
+  await panel.locator('.forecast-explanation').scrollIntoViewIfNeeded()
+  await screenshot(p,'shap-desktop.png')
+  await p.setViewportSize({width:390,height:844})
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await panel.locator('.forecast-explanation').scrollIntoViewIfNeeded()
+  await screenshot(p,'shap-mobile.png')
+  assert.deepEqual(f.errors,[])
+ }finally{await f.context.close()}
+})
+
+test('security upload: scan failure keeps PDF form and retries the same selected file', {timeout:60000}, async()=>{
+ let calls=0
+ const f=await workspace('teacher',false,{onPage:async p=>{
+  await p.route('**/api/v1/documents/*/file',async route=>{
+   calls++
+   if(calls===1) await route.fulfill({status:503,json:{error:{code:'UPLOAD_SCAN_UNAVAILABLE',message:'Chưa kiểm tra được mã độc cho tệp.'}}})
+   else await route.fallback()
+  })
+ }}),p=f.page
+ try{
+  await p.getByRole('button',{name:'Chỉnh sửa thông tin',exact:true}).click()
+  await p.getByLabel('Thay file PDF — xóa file cũ',{exact:true}).check()
+  await p.getByLabel('PDF thay thế',{exact:true}).setInputFiles({name:'replacement.pdf',mimeType:'application/pdf',buffer:fixturePdf()})
+  await p.getByRole('button',{name:'Lưu thông tin',exact:true}).click()
+  await p.getByText('Chưa kiểm tra được mã độc cho tệp.',{exact:true}).waitFor()
+  assert.equal(await p.getByLabel('Tên tài liệu',{exact:true}).inputValue(),'PDF regression fixture')
+  assert.equal(await p.getByLabel('PDF thay thế',{exact:true}).evaluate(el=>el.files.length),1)
+  await p.getByRole('button',{name:'Lưu thông tin',exact:true}).click()
+  await p.getByText('Đã thay PDF và xóa file cũ. Kiểm tra, gắn vào chủ đề và công bố lại tài liệu.',{exact:true}).waitFor()
+  assert.equal(calls,2)
+ }finally{await f.context.close()}
+})
+
+
+test('security upload: blocked Excel is an error and cannot create questions or drafts', {timeout:60000}, async()=>{
+ const f=await workspace('teacher',false,{onPage:async p=>{
+  await p.route('**/api/v1/courses/*/question-import',route=>route.fulfill({status:422,json:{error:{code:'UPLOAD_MALWARE_DETECTED',message:'Tệp bị chặn vì phát hiện mã độc.'}}}))
+ }}),p=f.page
+ try{
+  await p.getByRole('button',{name:'Chủ đề',exact:true}).click()
+  await p.getByRole('button',{name:'Quản lý chủ đề',exact:true}).click()
+  await p.getByRole('button',{name:'Biên soạn quiz',exact:true}).click()
+  await p.getByLabel('Chọn hoặc đổi tệp câu hỏi',{exact:true}).setInputFiles({name:'fixture.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('fixture only')})
+  const error=p.getByRole('alert').filter({hasText:'Tệp bị chặn vì phát hiện mã độc.'})
+  await error.waitFor()
+  assert.ok(await error.evaluate(el=>el.classList.contains('notice-error')))
+  await p.locator('.quiz-import-card .scan-blocked').waitFor()
+  assert.equal(await p.locator('.scan-clean').count(),0)
+  assert.equal(f.questions.length,0);assert.equal(f.quizzes.length,0)
+  assert.equal(await p.getByRole('button',{name:'Nhập và tạo quiz chủ đề',exact:true}).count(),0)
+ }finally{await f.context.close()}
+})
+
+
+test('upload layout: new document clears old notice and preserves fields across responsive layouts', {timeout:60000}, async()=>{
+ const f=await workspace('teacher',false,{listOnly:true}),p=f.page
+ try {
+  p.once('dialog',d=>d.accept())
+  await p.getByRole('button',{name:'Xóa tài liệu',exact:true}).click()
+  await p.getByText('Đã xóa vĩnh viễn tài liệu và các file PDF.',{exact:true}).waitFor()
+  await p.getByRole('button',{name:'Thêm tài liệu',exact:true}).click()
+  const form=p.locator('.document-upload-form')
+  await form.waitFor()
+  const sections=await form.locator('.upload-section').all()
+  assert.ok(Math.abs((await sections[0].boundingBox()).x-(await sections[1].boundingBox()).x)<2, 'Form sections share the full-width column')
+  assert.equal(await p.getByText('Đã xóa vĩnh viễn tài liệu và các file PDF.',{exact:true}).count(),0)
+  await p.getByLabel('Mã tài liệu',{exact:true}).fill('CH02')
+  await p.getByLabel('Tên tài liệu',{exact:true}).fill('Tài liệu mới')
+  await form.locator('input[type=file]').setInputFiles({name:'lesson.pdf',mimeType:'application/pdf',buffer:fixturePdf()})
+  await p.getByLabel('Gắn vào chủ đề sau khi công bố',{exact:true}).selectOption('topic-fixture')
+  await p.getByLabel('Từ trang',{exact:true}).fill('2')
+  assert.equal(await form.locator('.upload-help').getAttribute('open'),null)
+  assert.equal(await p.getByRole('button',{name:'Lưu nháp và xem trước',exact:true}).isEnabled(),true)
+  await form.scrollIntoViewIfNeeded()
+  await screenshot(p,'add-document-desktop.png')
+  for(const width of [768,390,360]) {
+   await p.setViewportSize({width,height:900})
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), `No overflow at ${width}px`)
+   assert.equal(await p.getByLabel('Tên tài liệu',{exact:true}).inputValue(),'Tài liệu mới')
+   assert.equal(await form.locator('input[type=file]').evaluate(el=>el.files.length),1)
+  }
+  await form.scrollIntoViewIfNeeded()
+  await screenshot(p,'add-document-mobile.png')
+  assert.deepEqual(f.errors,[])
+ }finally{await f.context.close()}
+})
+
+
+for(const failure of [null,'UPLOAD_SCAN_UNAVAILABLE','UPLOAD_MALWARE_DETECTED']) {
+ test(`scan status PDF: ${failure || 'success'} persists and clears for a new upload`,{timeout:60000},async()=>{
+  let calls=0,release,uploaded=false
+  const result={id:"document-uploaded",code:"CH02",title:"Tài liệu kiểm thử",status:"draft",document_type:"lecture",show_in_learning:true,versions:[{id:"version-uploaded",version:1,page_count:2,status:"ready"}]}
+  const gate=new Promise(resolve=>{release=resolve})
+  const f=await workspace('teacher',false,{listOnly:true,onPage:async p=>{
+   await p.route('**/api/v1/courses/*/documents*',async route=>{
+    if(route.request().method()!=='POST'){
+     if(uploaded)return route.fulfill({json:{items:[result],total:1,limit:100,offset:0}})
+     return route.fallback()
+    }
+    calls++
+    if(calls===1)await gate
+    if(calls===1 && failure)return route.fulfill({status:failure==='UPLOAD_MALWARE_DETECTED'?422:503,json:{error:{code:failure,message:'Tệp fixture chưa được chấp nhận.'}}})
+    uploaded=true
+    await route.fulfill({status:201,json:result})
+   })
+  }}),p=f.page
+  try{
+   await p.getByRole('button',{name:'Thêm tài liệu',exact:true}).click()
+   await p.getByLabel('Mã tài liệu',{exact:true}).fill('CH02')
+   await p.getByLabel('Tên tài liệu',{exact:true}).fill('Tài liệu kiểm thử')
+   const input=p.locator('.document-upload-form input[type=file]')
+   await input.setInputFiles({name:'scan-lesson.pdf',mimeType:'application/pdf',buffer:fixturePdf()})
+   assert.equal(await p.locator('.upload-scan-status').count(),0)
+   await p.getByLabel('Mã tài liệu',{exact:true}).fill('bad code')
+   await p.getByRole('button',{name:'Lưu nháp và xem trước',exact:true}).click()
+   assert.equal(calls,0,'Invalid code cannot submit')
+   await p.getByLabel('Mã tài liệu',{exact:true}).fill('CH02')
+   await p.getByRole('button',{name:'Lưu nháp và xem trước',exact:true}).click()
+   await p.locator('.scan-checking').waitFor()
+   assert.equal(await p.locator('.scan-clean').count(),0)
+   release()
+   if(failure){
+    await p.locator(failure==='UPLOAD_MALWARE_DETECTED'?'.scan-blocked':'.scan-unconfirmed').waitFor()
+    assert.equal(await p.locator('.scan-clean').count(),0)
+    assert.equal(await input.evaluate(el=>el.files.length),1)
+    await p.getByRole('button',{name:'Lưu nháp và xem trước',exact:true}).click()
+   }
+   await p.locator('.scan-clean').getByText('Không phát hiện mã độc',{exact:true}).waitFor()
+   await p.getByRole('button',{name:'Chỉnh sửa thông tin',exact:true}).waitFor()
+   assert.match(await p.locator('.scan-clean').innerText(),/scan-lesson.pdf/)
+   assert.equal(calls,failure?2:1)
+   await screenshot(p,`scan-pdf-${failure || 'success'}-desktop.png`)
+   await p.setViewportSize({width:390,height:844})
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   await p.locator('.scan-clean').scrollIntoViewIfNeeded()
+   await screenshot(p,'scan-pdf-mobile.png')
+   await p.getByRole('button',{name:'Về danh sách',exact:true}).click()
+   await p.getByRole('button',{name:'Thêm tài liệu',exact:true}).click()
+   assert.equal(await p.locator('.upload-scan-status').count(),0)
+   const expected=failure==='UPLOAD_MALWARE_DETECTED'?'422 (Unprocessable Entity)':'503 (Service Unavailable)'
+   assert.deepEqual(f.errors.filter(e=>!failure || e!==`Failed to load resource: the server responded with a status of ${expected}`),[])
+  }finally{release();await f.context.close()}
+ })
+}
+
+test('scan status Excel: pending then persistent clean, unknown error never shows clean',{timeout:60000},async()=>{
+ let release,mode='pending'
+ const gate=new Promise(resolve=>{release=resolve})
+ const f=await workspace('teacher',false,{onPage:async p=>{
+  await p.route('**/api/v1/courses/*/question-import',async route=>{
+   if(mode==='pending'){await gate;mode='clean';return route.fulfill({json:{rows:[],saved_by_topic:{}}})}
+   return route.fulfill({status:503,json:{error:{code:'UPLOAD_SCAN_UNAVAILABLE',message:'Chưa kiểm tra được mã độc cho tệp.'}}})
+  })
+ }}),p=f.page
+ try{
+  await p.getByRole('button',{name:'Chủ đề',exact:true}).click()
+  await p.getByRole('button',{name:'Quản lý chủ đề',exact:true}).click()
+  await p.getByRole('button',{name:'Biên soạn quiz',exact:true}).click()
+  const input=p.getByLabel('Chọn hoặc đổi tệp câu hỏi',{exact:true})
+  const upload=name=>input.setInputFiles({name,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('mock response; not a real Excel file')})
+  await upload('questions.xlsx')
+  await p.locator('.scan-checking').waitFor()
+  assert.equal(await p.locator('.scan-clean').count(),0)
+  release()
+  await p.locator('.scan-clean').waitFor()
+  assert.match(await p.locator('.scan-clean').innerText(),/questions.xlsx/)
+  await p.getByText('Định dạng và yêu cầu tệp',{exact:true}).click()
+  assert.equal(await p.locator('.scan-clean').isVisible(),true)
+  await p.locator('.scan-clean').scrollIntoViewIfNeeded()
+  await screenshot(p,'scan-excel-desktop.png')
+  await p.setViewportSize({width:390,height:844})
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.locator('.scan-clean').scrollIntoViewIfNeeded()
+  await screenshot(p,'scan-excel-mobile.png')
+  await upload('next.xlsx')
+  await p.locator('.scan-unconfirmed').waitFor()
+  assert.match(await p.locator('.scan-unconfirmed').innerText(),/next.xlsx/)
+  assert.equal(await p.locator('.scan-clean').count(),0)
+  assert.equal(await p.locator('.scan-checking').count(),0)
+  assert.deepEqual(f.errors.filter(e=>e!=='Failed to load resource: the server responded with a status of 503 (Service Unavailable)'),[])
+ }finally{release();await f.context.close()}
+})
+
+
+test('document UI: direct delete, compact source details and action hierarchy desktop/mobile',{timeout:60000},async()=>{
+ const f=await workspace('teacher',false,{onPage:async p=>{
+  await p.route('**/api/v1/document-versions/*/rag',route=>route.fulfill({json:{enabled:true,legacy:false,status:'needs_review',document_status:'published',usable_pages:2,total_pages:3,counts:{automatic:2,checked:0,needs_review:1,excluded:0},progress:{extracted_pages:3,selected_pages:3,chunked_pages:3,embedded_chunks:2,eligible_chunks:2}}}))
+ }}),p=f.page
+ try{
+  const detail=p.locator('.workspace-document-detail:visible')
+  await detail.getByText('Có trang cần kiểm tra',{exact:false}).waitFor()
+  assert.equal(await detail.getByText('Thao tác tài liệu',{exact:true}).count(),0)
+  const del=detail.getByRole('button',{name:'Xóa tài liệu',exact:true})
+  assert.equal(await del.isVisible(),true)
+  assert.equal(await detail.locator('.rag-processing-details').getAttribute('open'),null)
+  assert.equal(await detail.getByText('Chi tiết xử lý nguồn',{exact:true}).isVisible(),true)
+  assert.equal(await detail.locator('.rag-progress').isVisible(),false)
+  await detail.getByText('Chi tiết xử lý nguồn',{exact:true}).click()
+  assert.equal(await detail.locator('.rag-progress').isVisible(),true)
+  await detail.getByText('Chi tiết xử lý nguồn',{exact:true}).click()
+  const main=detail.getByRole('button',{name:'Xem PDF',exact:true})
+  assert.equal(await main.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(20, 45, 78)')
+  assert.ok((await detail.locator('.document-version-picker').boundingBox()).width<=310)
+  await del.focus()
+  await p.keyboard.press('Shift+Tab')
+  await p.keyboard.press('Tab')
+  assert.equal(await del.evaluate(el=>el===document.activeElement),true)
+  assert.equal(await del.evaluate(el=>getComputedStyle(el).outlineStyle),'solid')
+  await detail.scrollIntoViewIfNeeded()
+  await screenshot(p,'document-detail-desktop.png')
+  for(const width of [768,390,360]){
+   await p.setViewportSize({width,height:900})
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`No overflow ${width}`)
+   assert.ok((await del.boundingBox()).height>=44)
+  }
+  await del.scrollIntoViewIfNeeded()
+  await screenshot(p,'document-detail-mobile.png')
+  assert.deepEqual(f.errors,[])
+ }finally{await f.context.close()}
 })

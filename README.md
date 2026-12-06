@@ -22,6 +22,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1
 
 Script tạo `.env` với bí mật ngẫu nhiên nếu chưa có, build các dịch vụ, chạy migration rồi seed dữ liệu mẫu. Chạy lại giữ nguyên `.env`, tài khoản và dữ liệu đã có. Các port mặc định chỉ lắng nghe trên máy local.
 
+### Kiểm tra mã độc cho tệp upload
+
+PDF mới/thêm phiên bản/thay file và Excel/JSON nhập quiz đều phải qua ClamAV trước khi phân tích hoặc lưu. Preview và xác nhận nhập quiz đều quét file được gửi ở lượt đó. Scanner lỗi, timeout, chữ ký quá cũ hoặc không xác nhận quét hoàn tất sẽ chặn upload với lỗi503; phát hiện mã độc/nội dung bị chặn trả422. Không có chế độ tự bỏ qua scanner. File PDF cũ vẫn được giữ nếu file thay thế bị từ chối.
+
+Docker Compose có service `antivirus` dùng ClamAV1.5, không mở cổng ra host/Internet; backend gửi bytes qua mạng Docker. Cần chừa khoảng3GiB RAM cho scanner. Khi khởi động, scanner cập nhật chữ ký trước khi nhận file; FreshClam tiếp tục cập nhật trong nền, volume `antivirus_signatures` giữ chữ ký. Lần khởi động đầu có thể lâu hơn. Đây là lớp phát hiện mã độc, không bảo đảm mọi file đều an toàn tuyệt đối; file cũ không tự được quét lại hoặc thay đổi.
+
+Backend chạy native cần một `clamd` riêng trong mạng tin cậy: đặt `MALWARE_SCANNER_HOST`, `MALWARE_SCANNER_PORT` (mặc định127.0.0.1:3310). `MALWARE_SCAN_TIMEOUT_SECONDS` mặc định30; `MALWARE_SIGNATURE_MAX_AGE_DAYS` mặc định7. Không public cổng clamd. Cấu hình scanner phải bật chặn vượt giới hạn/quét thiếu, hỗ trợ stream ít nhất100MiB và kiểm soát archive; bản Docker đã có trong `infra/clamav/clamd.conf`.
+
+Kiểm tra vận hành: `docker compose ps antivirus`, `docker compose logs --tail 50 antivirus`, `docker compose logs backend`. Audit `upload_scan` chỉ ghi hash, kích thước, kết quả, thời điểm và phiên bản engine/chữ ký, không ghi nội dung tài liệu/câu hỏi, tên file hoặc API key. Giám sát lỗi cập nhật chữ ký; quá7ngày backend từ chối scan thay vì coi là sạch. Không xóa volume để sửa lỗi cập nhật.
+
+Dashboard giải thích tối đa3 yếu tố dự báo có đóng góp lớn nhất bằng tiếng Việt. Mức ảnh hưởng là điểm trên thang cảnh báo100, không phải phần trăm khả năng trượt hoặc bằng chứng nhân quả. Các gợi ý học tập không thay đổi điểm quiz hay thuật toán và không bảo đảm kết quả; dữ liệu mô phỏng vẫn được gắn nhãn riêng.
+
 - Web: [http://localhost:5173](http://localhost:5173).
 - API reference: [http://localhost:8000/api/docs](http://localhost:8000/api/docs).
 - Database local: `127.0.0.1:5433`; database `studyhub`. Backend trong Docker kết nối qua tên service `postgres`.

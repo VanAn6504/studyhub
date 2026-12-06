@@ -408,9 +408,46 @@
 .academic-quiz-layout .quiz-question-navigation { grid-column: 2; grid-row: 1; min-width: 0; }
 .academic-question-stage { grid-column: 1; grid-row: 1; min-width: 0; }
 .academic-question-stage [hidden] { display: none; }
-.academic-import-layout { grid-template-columns: minmax(175px,1fr) minmax(0,2fr); }
+.academic-import-layout { grid-template-columns: minmax(0,1fr); }
+.academic-import-file { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.academic-import-file .draft-import { flex: 1 1 360px; }
+.academic-import-file .import-help { flex: 1 1 260px; margin: 0; }
+.academic-import-file > [role="status"] { flex-basis: 100%; }
+.import-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.import-section-heading h3 { margin: 0; }
+.academic-import-preview > label { display: grid; gap: 6px; max-width: 280px; margin: 16px 0; }
+.academic-import-preview .workspace-actions { gap: 8px 16px; }
+.academic-import-preview .quiz-import-scroll table { min-width: 680px; }
+.academic-import-preview .quiz-import-scroll { max-height: 480px; }
+.academic-import-preview .quiz-import-scroll thead { position: sticky; top: 0; z-index: 1; }
+.academic-import-preview th:nth-child(3) { width: 52%; }
+.academic-import-preview td details { margin: 0; padding: 8px 10px; }
+.learning-shell .workspace .learning-form.document-upload-form > fieldset { grid-template-columns: minmax(0,1fr); gap: 20px; }
+.document-upload-form .upload-section { display: grid; gap: 16px; min-width: 0; }
+.document-upload-form .upload-section + .upload-section { border-top: 1px solid var(--line); padding-top: 20px; }
+.document-upload-form .upload-section h3 { margin: 0; }
+.document-upload-form .learning-form-grid { margin: 0; align-items: center; }
+.document-upload-form .upload-file-field { padding: 16px; border: 1px dashed var(--line); border-radius: 10px; background: var(--primary-tint); }
+.document-upload-form .upload-section > label:has(select), .document-upload-form .upload-section > .learning-form-grid { width: 100%; }
+.document-upload-form .upload-help { margin: 0; }
+.document-upload-form .upload-form-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 700px) {
+  .document-upload-form .upload-form-footer .button { width: 100%; }
+}
 .academic-import-file, .academic-import-preview { min-width: 0; }
 @media (max-width: 700px) {
   .academic-course-banner, .academic-course-columns, .academic-quiz-layout, .academic-import-layout { grid-template-columns: minmax(0,1fr); }
   .academic-quiz-layout .quiz-question-navigation, .academic-question-stage { grid-column: auto; grid-row: auto; }
 }
+
+
+/* Persistent upload feedback; success is shown only after the scan-gated API succeeds. */
+.upload-scan-status { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin: 12px 0; border: 1px solid #b9cce5; border-radius: 10px; background: #f0f5fc; color: #183b65; }
+.upload-scan-status > div { display: grid; gap: 4px; min-width: 0; }
+.upload-scan-status strong { font-size: 14px; }
+.upload-scan-status span { overflow-wrap: anywhere; }
+.upload-scan-status .upload-scan-filename { font-size: 13px; font-weight: 400; }
+.upload-scan-icon { display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 24px; border: 1px solid currentColor; border-radius: 50%; font-weight: 700; }
+.upload-scan-status.scan-clean { background: #eef8f1; border-color: #b4d7bf; color: #235d38; }
+.upload-scan-status.scan-blocked { background: #fff1f1; border-color: #e8bdbd; color: #912d2d; }
+.upload-scan-status.scan-unconfirmed { background: #fff8eb; border-color: #e5cea1; color: #795215; }

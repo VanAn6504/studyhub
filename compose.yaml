@@ -11,6 +11,8 @@ x-backend: &backend
     MODEL_ARTIFACT_PATH: /models/current
     ENGAGEMENT_ARTIFACT_PATH: /models/engagement
     EMBEDDING_MODEL_PATH: /embedding
+    MALWARE_SCANNER_HOST: antivirus
+    MALWARE_SCANNER_PORT: 3310
   volumes:
     - ./content:/content:ro
     - pdf_storage:/data/pdfs
@@ -18,6 +20,19 @@ x-backend: &backend
     - ./.local/embedding:/embedding:ro
 
 services:
+  antivirus:
+    build:
+      context: ./infra/clamav
+    volumes:
+      - antivirus_signatures:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "studyhub-clamav-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    restart: unless-stopped
+    mem_limit: 3g
   storage-init:
     <<: *backend
     user: "0:0"
@@ -54,6 +69,8 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
+      antivirus:
+        condition: service_healthy
       storage-init:
         condition: service_completed_successfully
       migrate:
@@ -76,5 +93,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  antivirus_signatures:
   postgres_data:
   pdf_storage:

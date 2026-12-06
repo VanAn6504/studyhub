@@ -58,6 +58,7 @@ def document_output(db, document):
 
 
 def persist_pdf(db, document, file, commit=True):
+    from app.malware import scan_upload
     number = (db.scalar(select(func.max(DocumentVersion.version)).where(DocumentVersion.document_id == document.id)) or 0) + 1
     storage = get_settings().pdf_storage_path
     storage.mkdir(parents=True, exist_ok=True)
@@ -69,6 +70,7 @@ def persist_pdf(db, document, file, commit=True):
     try:
         size, digest = 0, hashlib.sha256()
         with temporary.open('xb') as target:
+            temporary.chmod(0o600)
             while block := file.file.read(IO_BLOCK_BYTES):
                 if size == 0 and not block.startswith(b'%PDF-'):
                     raise ApiError(415, 'PDF_REQUIRED', 'Tệp tải lên phải là PDF.')
@@ -81,6 +83,9 @@ def persist_pdf(db, document, file, commit=True):
             raise ApiError(415, 'PDF_REQUIRED', 'Tệp tải lên phải là PDF.')
         try:
             with temporary.open('rb') as source:
+                receipt = scan_upload(source, max_bytes=MAX_PDF_BYTES, kind='pdf')
+                if receipt.sha256 != digest.hexdigest() or receipt.byte_size != size:
+                    raise ApiError(503, 'UPLOAD_SCAN_UNAVAILABLE', 'Không xác minh được tệp vừa kiểm tra. Vui lòng tải lại.')
                 reader = PdfReader(source, strict=True)
                 if reader.is_encrypted:
                     raise ValueError('encrypted')
@@ -89,6 +94,8 @@ def persist_pdf(db, document, file, commit=True):
                     raise ValueError('page limit')
                 for page in reader.pages:
                     _ = page.mediabox
+        except ApiError:
+            raise
         except Exception:
             raise ApiError(422, 'PDF_UNREADABLE', 'PDF lỗi, mã hóa hoặc vượt giới hạn 2.000 trang.') from None
         version = DocumentVersion(document_id=document.id, learning_document_id=document.id,

@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080"
     cookie_secure: bool = False
     pdf_storage_path: Path = REPO_ROOT / ".local" / "pdfs"
+    malware_scanner_host: str = Field(default='127.0.0.1', min_length=1, max_length=253)
+    malware_scanner_port: int = Field(default=3310, ge=1, le=65535)
+    malware_scan_timeout_seconds: int = Field(default=30, ge=1, le=90)
+    malware_signature_max_age_days: int = Field(default=7, ge=1, le=30)
     model_artifact_path: Path = REPO_ROOT / 'ml' / 'artifacts' / 'current'
     engagement_artifact_path: Path = REPO_ROOT / 'ml' / 'artifacts' / 'engagement'
     chat_provider: str = 'gemini'

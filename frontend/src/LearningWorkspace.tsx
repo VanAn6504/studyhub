@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ApiError, errorMessage, request } from './api'
+import UploadScanStatus, { failedScan } from './UploadScanStatus'
+import type { UploadScan } from './UploadScanStatus'
 import type { CourseRun, Material, QuizMetadata, Session, Topic } from './api'
 import type {
   ActivityEvent,
@@ -104,6 +106,7 @@ export default function LearningWorkspace({
   const [busy, setBusy] = useState(false)
   const [activityReload, setActivityReload] = useState(0)
   const [file, setFile] = useState<File | null>(null)
+  const [pdfScan, setPdfScan] = useState<(UploadScan & { courseId: string; versionId?: string }) | null>(null)
   const [upload, setUpload] = useState({ code: '', title: '', ...defaultDocumentSettings })
   const [mapping, setMapping] = useState({ version: '', start: 1, end: 1 })
   const [pending, setPending] = useState(0)
@@ -265,6 +268,7 @@ export default function LearningWorkspace({
     event.preventDefault()
     if (!file) return
     if (file.size > 100 * 1024 * 1024) {
+      setPdfScan({ filename: file.name, courseId, status: 'unconfirmed' })
       fail(new Error('PDF tối đa 100 MiB.'))
       return
     }
@@ -276,6 +280,7 @@ export default function LearningWorkspace({
     body.append('show_in_learning', String(upload.show_in_learning))
     setBusy(true)
     setError('')
+    setPdfScan({ filename: file.name, courseId, status: 'checking' })
     try {
       const uploaded = await request<LearningDocument>(`/courses/${courseId}/documents`, {
         method: 'POST',
@@ -283,6 +288,7 @@ export default function LearningWorkspace({
         body,
       })
       const version = uploaded.versions[0]
+      setPdfScan({ filename: file.name, courseId, versionId: version.id, status: 'clean' })
       setDocuments((old) => [...old, uploaded])
       setFile(null)
       changed()
@@ -296,6 +302,7 @@ export default function LearningWorkspace({
       go('document', { versionId: version.id })
       setMessage('Đã lưu PDF nháp. Xem trước và công bố khi sẵn sàng.')
     } catch (failure) {
+      setPdfScan({ ...failedScan(file.name, failure), courseId })
       fail(failure)
     } finally {
       setBusy(false)
@@ -591,6 +598,9 @@ export default function LearningWorkspace({
             {message}
           </p>
         )}
+        {teacher && route.view === 'document' && pdfScan?.courseId === courseId && pdfScan.versionId === route.versionId && (
+          <UploadScanStatus scan={pdfScan} />
+        )}
         {loading && <p role="status">Đang tải tài liệu và bài làm…</p>}
         {[documentsResource, ...(!teacher ? [historyResource] : reportVisible ? [reportResource] : [])].map((resource, index) => resource.error && (
           <p className="notice notice-error" role="alert" key={index}>{resource.error} <button className="button button-secondary" onClick={resource.retry}>Thử tải lại dữ liệu</button></p>
@@ -772,6 +782,9 @@ export default function LearningWorkspace({
                     <button
                       className="button button-secondary"
                       onClick={() => {
+                        setMessage('')
+                        setError('')
+                        setPdfScan(null)
                         setUploadTarget({ topicId: topic.id, start: 1, end: '' })
                         go('upload')
                       }}
@@ -1025,88 +1038,118 @@ export default function LearningWorkspace({
                 Về danh sách
               </button>,
             )}
-            <form className="learning-form workspace-form" onSubmit={uploadPdf}>
+            <form
+              className="learning-form workspace-form document-upload-form"
+              onSubmit={uploadPdf}
+            >
               <fieldset disabled={busy}>
-                <label>
-                  Mã tài liệu (ví dụ CH01)
-                  <input
-                    required
-                    pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
-                    maxLength={64}
-                    value={upload.code}
-                    onChange={(e) => setUpload((v) => ({ ...v, code: e.target.value }))}
-                  />
-                </label>
-                <label>
-                  Tên tài liệu
-                  <input
-                    required
-                    maxLength={200}
-                    value={upload.title}
-                    onChange={(e) => setUpload((v) => ({ ...v, title: e.target.value }))}
-                  />
-                </label>
-                <label>
-                  Tệp PDF · tối đa 100 MiB, 2.000 trang
-                  <input
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  />
-                </label>
-                <DocumentSettings
-                  value={upload}
-                  onChange={(value) => setUpload((v) => ({ ...v, ...value }))}
-                />
-                <p className="muted">
-                  Giới hạn100MiB (104857600byte), tối đa2000trang. Upload chỉ lưu và kiểm tra PDF;
-                  chuẩn bị nguồn trợ giảng chạy riêng trong nền. Trang sử dụng số trang PDF từ1, có
-                  thể khác số in trên sách.
-                </p>
-                {file && <p className="muted">Đã chọn: {file.name}</p>}
-                <label>
-                  Gắn vào chủ đề sau khi công bố
-                  <select
-                    value={uploadTarget.topicId}
-                    onChange={(e) => setUploadTarget((v) => ({ ...v, topicId: e.target.value }))}
-                  >
-                    <option value="">Để gắn sau</option>
-                    {topics.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.code} · {t.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {uploadTarget.topicId && (
+                <section className="upload-section" aria-labelledby="upload-info-title">
+                  <h3 id="upload-info-title">Thông tin tài liệu</h3>
                   <div className="learning-form-grid">
                     <label>
-                      Từ trang
+                      Mã tài liệu
                       <input
-                        type="number"
-                        min={1}
-                        max={2000}
-                        value={uploadTarget.start}
-                        onChange={(e) =>
-                          setUploadTarget((v) => ({ ...v, start: Number(e.target.value) }))
-                        }
+                        required
+                        placeholder="Ví dụ: CH01"
+                        pattern="[A-Za-z0-9]([A-Za-z0-9_]|-)*"
+                        maxLength={64}
+                        value={upload.code}
+                        onChange={(e) => setUpload((v) => ({ ...v, code: e.target.value }))}
                       />
                     </label>
                     <label>
-                      Đến trang · để trống dùng hết PDF
+                      Tên tài liệu
                       <input
-                        type="number"
-                        min={uploadTarget.start}
-                        max={2000}
-                        value={uploadTarget.end}
-                        onChange={(e) => setUploadTarget((v) => ({ ...v, end: e.target.value }))}
+                        required
+                        maxLength={200}
+                        value={upload.title}
+                        onChange={(e) => setUpload((v) => ({ ...v, title: e.target.value }))}
                       />
                     </label>
                   </div>
-                )}
-                <button className="button button-primary" disabled={!file}>
-                  {busy ? 'Đang upload…' : 'Lưu nháp và xem trước'}
-                </button>
+                  <label className="upload-file-field">
+                    Tệp PDF · tối đa 100 MiB, 2.000 trang
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={(e) => { setFile(e.target.files?.[0] || null); setPdfScan(null) }}
+                    />
+                  </label>
+                </section>
+                <section className="upload-section" aria-labelledby="upload-settings-title">
+                  <h3 id="upload-settings-title">Sắp xếp trong học phần</h3>
+                  <div className="learning-form-grid">
+                    <DocumentSettings
+                      showHelp={false}
+                      value={upload}
+                      onChange={(value) => setUpload((v) => ({ ...v, ...value }))}
+                    />
+                  </div>
+                  <label>
+                    Gắn vào chủ đề sau khi công bố
+                    <select
+                      aria-label="Gắn vào chủ đề sau khi công bố"
+                      value={uploadTarget.topicId}
+                      onChange={(e) => setUploadTarget((v) => ({ ...v, topicId: e.target.value }))}
+                    >
+                      <option value="">Để gắn sau</option>
+                      {topics.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.code} · {t.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {uploadTarget.topicId && (
+                    <div className="learning-form-grid">
+                      <label>
+                        Từ trang
+                        <input
+                          type="number"
+                          min={1}
+                          max={2000}
+                          value={uploadTarget.start}
+                          onChange={(e) =>
+                            setUploadTarget((v) => ({ ...v, start: Number(e.target.value) }))
+                          }
+                        />
+                      </label>
+                      <label>
+                        Đến trang · để trống dùng hết PDF
+                        <input
+                          type="number"
+                          min={uploadTarget.start}
+                          max={2000}
+                          value={uploadTarget.end}
+                          onChange={(e) => setUploadTarget((v) => ({ ...v, end: e.target.value }))}
+                        />
+                      </label>
+                    </div>
+                  )}
+                </section>
+                <details className="upload-help">
+                  <summary>Lưu nháp, công bố và nguồn trợ giảng</summary>
+                  <p>
+                    PDF được kiểm tra mã độc và cấu trúc trước khi lưu. Lưu nháp chưa công bố tài
+                    liệu cho sinh viên.
+                  </p>
+                  <p>
+                    Sau khi xem trước, bạn có thể công bố và gắn tài liệu vào chủ đề. Loại tài liệu
+                    và lựa chọn thư viện không thay đổi quyền truy cập hoặc quyền làm nguồn trợ
+                    giảng.
+                  </p>
+                  <p>
+                    Nguồn trợ giảng được chuẩn bị trong nền. Số trang được tính từ trang đầu PDF, có
+                    thể khác số in trên sách.
+                  </p>
+                </details>
+                <UploadScanStatus scan={pdfScan?.courseId === courseId ? pdfScan : null} />
+                <div className="upload-form-footer">
+                  <span className="muted">Lưu bản nháp để kiểm tra trước khi công bố.</span>
+                  <button className="button button-primary" disabled={!file}>
+                    {busy ? 'Đang tải lên và kiểm tra tệp…' : 'Lưu nháp và xem trước'}
+                  </button>
+                </div>
               </fieldset>
             </form>
           </>
@@ -1118,6 +1161,9 @@ export default function LearningWorkspace({
             <button
               className="button button-primary"
               onClick={() => {
+                setMessage('')
+                setError('')
+                setPdfScan(null)
                 setUploadTarget({ topicId: '', start: 1, end: '' })
                 go('upload')
               }}

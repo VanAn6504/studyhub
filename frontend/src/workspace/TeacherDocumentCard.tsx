@@ -75,48 +75,47 @@ export default function TeacherDocumentCard({
       </div>
       {detail && (
         <>
-          <label>
-            Phiên bản PDF
-            <select
-              className="document-version-picker"
-              value={version.id}
-              onChange={(e) => go('document', { versionId: e.target.value })}
-            >
-              {version.document.versions.map((v) => (
-                <option key={v.id} value={v.id}>
-                  Bản {v.version} · {v.page_count} trang
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="workspace-actions">
-            <button className="button button-secondary" onClick={() => readPdf(version.id)}>
-              Xem PDF
-            </button>
-            <button
-              className="button button-secondary"
-              disabled={busy}
-              onClick={() => void setDocumentStatus(version.document, version.id)}
-            >
-              {' '}
-              {version.document.status === 'published' ? 'Lưu trữ PDF' : 'Chỉ công bố PDF'}
-            </button>
-          </div>
-          <details>
-            <summary>Thêm phiên bản PDF</summary>
+          <div className="document-version-toolbar">
             <label>
-              Tệp PDF mới
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                disabled={busy}
-                onChange={(e) => {
-                  void addVersion(version.document, e.target.files?.[0])
-                  e.target.value = ''
-                }}
-              />
+              Phiên bản PDF
+              <select
+                className="document-version-picker"
+                value={version.id}
+                onChange={(e) => go('document', { versionId: e.target.value })}
+              >
+                {version.document.versions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    Bản {v.version} · {v.page_count} trang
+                  </option>
+                ))}
+              </select>
             </label>
-          </details>
+            <div className="workspace-actions">
+              <button
+                className={
+                  version.document.status === 'published'
+                    ? 'button button-primary'
+                    : 'button button-secondary'
+                }
+                onClick={() => readPdf(version.id)}
+              >
+                <Icon name="file" size={17} />
+                Xem PDF
+              </button>
+              <button
+                className={
+                  version.document.status === 'published'
+                    ? 'button button-secondary'
+                    : 'button button-primary'
+                }
+                disabled={busy}
+                onClick={() => void setDocumentStatus(version.document, version.id)}
+              >
+                {' '}
+                {version.document.status === 'published' ? 'Lưu trữ PDF' : 'Chỉ công bố PDF'}
+              </button>
+            </div>
+          </div>
           {pendingLink?.versionId === version.id && (
             <p className="notice">
               Sau khi công bố và dùng cho trợ giảng, tài liệu sẽ được gắn vào chủ đề đã chọn, trang{' '}
@@ -144,6 +143,23 @@ export default function TeacherDocumentCard({
         onSaved={onSaved}
         onDeleted={onDeleted}
       />
+      {detail && (
+        <details className="document-version-upload">
+          <summary>Thêm phiên bản PDF</summary>
+          <label>
+            Tệp PDF mới
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={busy}
+              onChange={(e) => {
+                void addVersion(version.document, e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+        </details>
+      )}
       <RagSourceDisclosure
         visible={detail || (route.view === 'materials' && latest)}
         detail={detail}

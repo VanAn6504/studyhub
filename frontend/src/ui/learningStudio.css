@@ -39,6 +39,14 @@
   border: 1px solid #d7e0eb;
   color: #142d4e;
 }
+.learning-studio .button-primary:hover:not(:disabled) { background: #24466f; border-color: #24466f; }
+.learning-studio .button-secondary:hover:not(:disabled) { background: #edf3fa; border-color: #9fb2cb; color: #142d4e; }
+.learning-studio .button-quiet { background: transparent; border: 1px solid transparent; color: #53657b; }
+.learning-studio .button-quiet:hover:not(:disabled) { background: #edf2f7; color: #142d4e; }
+.learning-studio .button-danger { background: #fff7f6; border: 1px solid #d6a69f; color: #9b3026; }
+.learning-studio .button-danger:hover:not(:disabled) { background: #fce7e4; border-color: #b54c3e; }
+.learning-studio .button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.learning-studio .button:disabled { opacity: .52; cursor: not-allowed; box-shadow: none; }
 .learning-studio .text-button {
   min-height: var(--studio-hit-size);
   font-size: var(--studio-action-size);
@@ -1816,4 +1824,30 @@
   .learning-studio .studio-course-overview .academic-course-counts > div { min-width:0; padding:12px; }
   .learning-studio .studio-course-overview .academic-topic-links li { flex-wrap:wrap; gap:10px; }
   .learning-studio .studio-course-overview .academic-topic-links .text-button { min-width:170px; }
+}
+
+/* Human-readable model explanations; reuse the existing forecast layout. */
+.learning-studio .forecast-explanation-summary { margin-block:12px; line-height:1.6; }
+.learning-studio .forecast-explanation ul { padding-inline-start:20px; }
+.learning-studio .forecast-explanation li { margin-block:12px; }
+.learning-studio .forecast-explanation li p { margin-block:4px; }
+.learning-studio .forecast-impact { font-weight:600; font-size:13px; }
+
+/* Teacher documents: compact controls, quieter technical detail. */
+.learning-studio .workspace-document-detail { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.learning-studio .document-version-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; padding: 18px 0 12px; border-top: 1px solid var(--line); }
+.learning-studio .document-version-toolbar > label { display: grid; gap: 8px; flex: 0 1 300px; min-width: 0; }
+.learning-studio .document-version-toolbar .workspace-actions { margin: 0; }
+.learning-studio .workspace-document-detail .document-management { margin: 0 0 16px; }
+.learning-studio .document-version-upload { margin: 12px 0; background: #f8fafc; }
+.learning-studio .document-version-upload > label { display: grid; gap: 8px; padding-top: 12px; }
+.learning-studio .rag-document { padding: 0 4px; }
+.learning-studio .rag-document > p { margin: 10px 0; }
+.learning-studio .rag-review-hint { color: #795215; background: #fff8eb; border-radius: 8px; padding: 10px 12px; }
+.learning-studio .rag-processing-details { background: #f8fafc; }
+.learning-studio .rag-processing-details .rag-progress { background: transparent; padding: 0; margin: 10px 0; }
+@media (max-width: 600px) {
+ .learning-studio .workspace-document-detail { padding: 16px; }
+ .learning-studio .document-version-toolbar > label { flex-basis: 100%; }
+ .learning-studio .document-version-toolbar .workspace-actions { width: 100%; }
 }

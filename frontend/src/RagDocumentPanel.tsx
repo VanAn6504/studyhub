@@ -89,9 +89,10 @@ export default function RagDocumentPanel({
     setError('')
     async function load() {
       const key = `${versionId}:${documentStatus}:${refresh}`
-      const flight = statusFlight.current?.key === key
-        ? statusFlight.current
-        : { key, promise: request<RagStatus>(`/document-versions/${versionId}/rag`) }
+      const flight =
+        statusFlight.current?.key === key
+          ? statusFlight.current
+          : { key, promise: request<RagStatus>(`/document-versions/${versionId}/rag`) }
       statusFlight.current = flight
       try {
         const value = await flight.promise
@@ -189,7 +190,7 @@ export default function RagDocumentPanel({
   return (
     <section className="rag-document" aria-label="Trợ giảng cho phiên bản PDF">
       <p>
-        <strong>Trợ giảng:</strong>{' '}
+        <strong>Trạng thái:</strong>{' '}
         {loading
           ? 'Đang tải trạng thái…'
           : state?.legacy
@@ -200,8 +201,7 @@ export default function RagDocumentPanel({
       </p>
       {state && !processing && (
         <p className="muted">
-          {state.usable_pages} trang đủ điều kiện làm nguồn · {state.counts.needs_review} trang cần
-          kiểm tra.
+          {state.usable_pages} trang sẵn sàng · {state.counts.needs_review} trang cần kiểm tra.
         </p>
       )}
       {documentStatus !== 'published' && state?.enabled && (
@@ -222,7 +222,7 @@ export default function RagDocumentPanel({
         )}
         {state?.enabled && (
           <button
-            className="text-button"
+            className="button button-quiet"
             disabled={busy || loading}
             onClick={() => void toggle(false)}
           >
@@ -230,7 +230,7 @@ export default function RagDocumentPanel({
           </button>
         )}
         <button
-          className="text-button"
+          className="button button-secondary"
           disabled={busy || loading || processing}
           onClick={() => (compact ? onReview?.() : setOpen((v) => !v))}
         >
@@ -254,27 +254,40 @@ export default function RagDocumentPanel({
           Hệ thống đang trích văn bản và chuẩn bị tìm kiếm. Bạn có thể tiếp tục quản lý học phần.
         </p>
       )}
-      {state?.progress && (
-        <div className="rag-progress" role="status" aria-live="polite">
-          <p>
-            Đã trích chữ: {state.progress.extracted_pages}/{state.progress.selected_pages} trang đã
-            chọn · Tổ chức nguồn: {state.progress.chunked_pages}/{state.progress.selected_pages}{' '}
-            trang.
-          </p>
-          <p>
-            Chuẩn bị tìm kiếm: {state.progress.embedded_chunks}/{state.progress.eligible_chunks}{' '}
-            phần nội dung đủ điều kiện · Tổng PDF: {state.total_pages} trang.
-          </p>
-          {processing && (
-            <p>Bạn có thể rời trang. Tiến độ đã lưu sẽ tiếp tục khi dịch vụ hoạt động trở lại.</p>
-          )}
-        </div>
-      )}
       {state?.status === 'needs_review' && (
-        <p className="notice">
-          Nguồn sẵn sàng một phần: chỉ trang đủ điều kiện đã chuẩn bị xong được dùng. Các trang ít
-          chữ/scan cần đối chiếu hoặc phiên chép; hệ thống chưa thực hiện OCR.
+        <p className="rag-review-hint">
+          Chỉ các trang đã sẵn sàng được dùng để trả lời. Kiểm tra các trang còn lại trước khi cho
+          phép.
         </p>
+      )}
+      {(state?.progress || state?.status === 'needs_review') && (
+        <details className="rag-processing-details" open={processing || undefined}>
+          <summary>Chi tiết xử lý nguồn</summary>
+          {state?.progress && (
+            <div className="rag-progress" role="status" aria-live="polite">
+              <p>
+                Đã trích chữ: {state.progress.extracted_pages}/{state.progress.selected_pages} trang
+                đã chọn · Tổ chức nguồn: {state.progress.chunked_pages}/
+                {state.progress.selected_pages} trang.
+              </p>
+              <p>
+                Chuẩn bị tìm kiếm: {state.progress.embedded_chunks}/{state.progress.eligible_chunks}{' '}
+                phần nội dung đủ điều kiện · Tổng PDF: {state.total_pages} trang.
+              </p>
+              {processing && (
+                <p>
+                  Bạn có thể rời trang. Tiến độ đã lưu sẽ tiếp tục khi dịch vụ hoạt động trở lại.
+                </p>
+              )}
+            </div>
+          )}
+          {state?.status === 'needs_review' && (
+            <p className="notice">
+              Nguồn sẵn sàng một phần: chỉ trang đủ điều kiện đã chuẩn bị xong được dùng. Các trang
+              ít chữ/scan cần đối chiếu hoặc phiên chép; hệ thống chưa thực hiện OCR.
+            </p>
+          )}
+        </details>
       )}
       {!compact && state && (
         <RagScopeEditor
