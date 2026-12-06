@@ -57,12 +57,38 @@ def availability(run, count, now=None):
 
 
 def public_output(db, publication, course, teacher):
-    category = db.get(Category, publication.category_code) if publication.category_code else None
-    runs = []
-    for run in db.scalars(select(CourseRun).where(CourseRun.course_id == course.id, CourseRun.listed.is_(True), CourseRun.data_origin == 'real', CourseRun.status.in_(['active', 'closed'])).order_by(CourseRun.course_run_start_date, CourseRun.id)):
-        count = active_count(db, run.id)
-        runs.append(PublicRun(id=run.id, code=run.code, instructor_name=teacher.display_name, start_date=run.course_run_start_date, timezone=run.timezone, status=run.status, enrollment_mode=run.enrollment_mode, opens_at=run.opens_at, closes_at=run.closes_at, capacity=run.capacity, seats_remaining=max(0, run.capacity-count) if run.capacity else None, availability=availability(run, count), admissions_revision=run.admissions_revision))
-    return PublicCourse(**publication.snapshot, slug=publication.slug, code=course.code, category_name=category.name if category else None, instructor_name=teacher.display_name, published_at=publication.published_at, runs=runs)
+    return public_outputs(db, [(publication, course, teacher)])[0]
+
+
+def public_outputs(db, rows):
+    """Batch only metadata for the already-authorized/paginated catalog rows."""
+    rows = list(rows)
+    if not rows:
+        return []
+    course_ids = [course.id for _, course, _ in rows]
+    category_codes = {p.category_code for p, _, _ in rows if p.category_code}
+    categories_by_code = {category.code: category for category in db.scalars(
+        select(Category).where(Category.code.in_(category_codes)))} if category_codes else {}
+    runs_by_course = {course_id: [] for course_id in course_ids}
+    for run, count in db.execute(select(CourseRun, func.count(Enrollment.id)).outerjoin(
+            Enrollment, (Enrollment.course_run_id == CourseRun.id) & (Enrollment.status == 'active')).where(
+            CourseRun.course_id.in_(course_ids), CourseRun.listed.is_(True), CourseRun.data_origin == 'real',
+            CourseRun.status.in_(['active', 'closed'])).group_by(CourseRun.id).order_by(
+            CourseRun.course_run_start_date, CourseRun.id)):
+        runs_by_course[run.course_id].append((run, count))
+    output = []
+    for publication, course, teacher in rows:
+        category = categories_by_code.get(publication.category_code)
+        runs = [PublicRun(id=run.id, code=run.code, instructor_name=teacher.display_name,
+            start_date=run.course_run_start_date, timezone=run.timezone, status=run.status,
+            enrollment_mode=run.enrollment_mode, opens_at=run.opens_at, closes_at=run.closes_at,
+            capacity=run.capacity, seats_remaining=max(0, run.capacity-count) if run.capacity else None,
+            availability=availability(run, count), admissions_revision=run.admissions_revision)
+            for run, count in runs_by_course[course.id]]
+        output.append(PublicCourse(**publication.snapshot, slug=publication.slug, code=course.code,
+            category_name=category.name if category else None, instructor_name=teacher.display_name,
+            published_at=publication.published_at, runs=runs))
+    return output
 
 
 @router.get('/categories', response_model=list[CategoryOutput])
@@ -94,7 +120,7 @@ def catalog_courses(q: Annotated[str, Query(max_length=160)] = '', category: Ann
     elif sort == 'relevance' and normalized:
         order = [case((func.lower(Course.code) == normalized, 0), (CoursePublication.sort_title == normalized, 1), else_=2), CoursePublication.sort_title, Course.id]
     rows = db.execute(query.order_by(*order).limit(limit).offset(offset))
-    return dict(items=[public_output(db, p, c, u) for p, c, u in rows], total=total, limit=limit, offset=offset)
+    return dict(items=public_outputs(db, rows), total=total, limit=limit, offset=offset)
 
 
 @router.get('/courses/{slug}', response_model=PublicCourse)

@@ -30,14 +30,28 @@ def lock_enrollment(db, run, enrollment):
 def ensure_topic_path(db, run, enrollment):
     course = db.get(Course, run.course_id)
     topics = db.scalars(select(Topic).where(Topic.course_id == course.id).order_by(Topic.order_index, Topic.id)).all()
+    topic_ids = [topic.id for topic in topics]
+    quizzes = {quiz.topic_id: quiz for quiz in db.scalars(select(QuizVersion).where(
+        QuizVersion.topic_id.in_(topic_ids), QuizVersion.status == 'published'))} if topic_ids else {}
+    quiz_ids = [quiz.id for quiz in quizzes.values()]
+    counts = dict(db.execute(select(QuizItem.quiz_version_id, func.count()).where(
+        QuizItem.quiz_version_id.in_(quiz_ids)).group_by(QuizItem.quiz_version_id)).all()) if quiz_ids else {}
+    available_ids = {quiz.id for quiz in quizzes.values() if counts.get(quiz.id, 0) >= quiz.min_questions}
+    latest = {attempt.quiz_version_id: attempt for attempt in db.scalars(select(QuizAttempt).where(
+        QuizAttempt.enrollment_id == enrollment.id, QuizAttempt.quiz_version_id.in_(available_ids),
+        QuizAttempt.status == 'completed').distinct(QuizAttempt.quiz_version_id).order_by(
+        QuizAttempt.quiz_version_id, QuizAttempt.graded_at.desc(), QuizAttempt.id.desc()))} if available_ids else {}
+    unassessed_ids = [quiz.topic_id for quiz in quizzes.values() if quiz.id in available_ids and quiz.id not in latest]
+    previously_assessed = set(db.scalars(select(QuizVersion.topic_id).join(
+        QuizAttempt, QuizAttempt.quiz_version_id == QuizVersion.id).where(
+        QuizAttempt.enrollment_id == enrollment.id, QuizAttempt.status == 'completed',
+        QuizVersion.topic_id.in_(unassessed_ids)).distinct())) if unassessed_ids else set()
     states, attempts = {}, []
     for topic in topics:
-        quiz = db.scalar(select(QuizVersion).where(QuizVersion.topic_id == topic.id, QuizVersion.status == 'published'))
-        count = db.scalar(select(func.count()).select_from(QuizItem).where(QuizItem.quiz_version_id == quiz.id)) if quiz else 0
+        quiz = quizzes.get(topic.id)
+        count = counts.get(quiz.id, 0) if quiz else 0
         available = bool(quiz and count >= quiz.min_questions)
-        attempt = db.scalar(select(QuizAttempt).where(QuizAttempt.enrollment_id == enrollment.id,
-            QuizAttempt.quiz_version_id == quiz.id, QuizAttempt.status == 'completed')
-            .order_by(QuizAttempt.graded_at.desc(), QuizAttempt.id.desc()).limit(1)) if available else None
+        attempt = latest.get(quiz.id) if available else None
         state, score, reason = 'not_available', None, 'quiz_unavailable'
         if available:
             state, reason = 'not_assessed', 'no_current_assessment'
@@ -47,9 +61,7 @@ def ensure_topic_path(db, run, enrollment):
                     100 * attempt.correct_count >= quiz.pass_percent * attempt.total_questions) else 'weak'
                 reason = 'quiz_passed' if state == 'mastered' else 'low_quiz_score'
                 attempts.append(str(attempt.id))
-            elif db.scalar(select(QuizAttempt.id).join(QuizVersion).where(
-                    QuizAttempt.enrollment_id == enrollment.id, QuizVersion.topic_id == topic.id,
-                    QuizAttempt.status == 'completed').limit(1)):
+            elif topic.id in previously_assessed:
                 reason = 'content_changed'
         states[str(topic.id)] = dict(topic_id=str(topic.id), topic_code=topic.code, title=topic.title,
             order_index=topic.order_index, state=state, score_percent=score, reason=reason,
@@ -65,6 +77,15 @@ def ensure_topic_path(db, run, enrollment):
         prereqs[str(edge.topic_id)].append(str(edge.prerequisite_topic_id))
     for values in prereqs.values():
         values.sort(key=lambda key: states[key]['order_index'])
+    material_topic_ids = [UUID(key) for key, item in states.items() if item['state'] in ('weak', 'not_assessed')]
+    materials_by_topic = {}
+    if material_topic_ids:
+        for mapping, version, document in db.execute(select(TopicMaterial, DocumentVersion, Document)
+                .join(DocumentVersion, DocumentVersion.id == TopicMaterial.document_version_id)
+                .join(Document, Document.id == DocumentVersion.document_id)
+                .where(TopicMaterial.topic_id.in_(material_topic_ids), Document.status == 'published', DocumentVersion.status == 'ready')
+                .order_by(TopicMaterial.order_index)):
+            materials_by_topic.setdefault(str(mapping.topic_id), []).append((mapping, version, document))
     steps, visited, warnings = [], set(), []
 
     def visit(key, prerequisite=False):
@@ -80,11 +101,7 @@ def ensure_topic_path(db, run, enrollment):
             return
         for dependency in prereqs[key]:
             visit(dependency, True)
-        materials = db.execute(select(TopicMaterial, DocumentVersion, Document)
-            .join(DocumentVersion, DocumentVersion.id == TopicMaterial.document_version_id)
-            .join(Document, Document.id == DocumentVersion.document_id)
-            .where(TopicMaterial.topic_id == UUID(key), Document.status == 'published', DocumentVersion.status == 'ready')
-            .order_by(TopicMaterial.order_index)).all()
+        materials = materials_by_topic.get(key, [])
         steps.append({**item, 'position': len(steps) + 1, 'state_at_generation': item['state'],
             'reason': 'unassessed_prerequisite' if prerequisite and item['state'] == 'not_assessed' else item['reason'],
             'prerequisite_topic_ids': prereqs[key], 'materials': [dict(document_version_id=str(v.id),
