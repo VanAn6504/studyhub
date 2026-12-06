@@ -18,7 +18,7 @@ from app.learning_models import Document, DocumentVersion, LearningEvent, QuizAt
 from app.learning_schemas import EventsInput
 from app.models import CourseRun, Enrollment, User
 from app.quiz_schedule import learner_schedule
-from app.quizzes import attempt_output, student_enrollment
+from app.quizzes import attempt_outputs, student_enrollment
 from app.resources import version_access
 from app.security import AuthContext, get_auth, require_teacher, utcnow
 
@@ -160,20 +160,36 @@ def report(run_id: UUID, limit: Limit = 20, offset: Offset = 0, context: AuthCon
     run, _ = owner_run(db, run_id, context.user.id, lock=True)
     query = select(Enrollment, User).join(User, User.id == Enrollment.student_id).where(Enrollment.course_run_id == run.id)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
-    rows = []
-    for enrollment, user in db.execute(query.order_by(User.email, Enrollment.id).limit(limit).offset(offset)):
-        page_views = db.scalar(select(func.count()).select_from(LearningEvent).where(LearningEvent.enrollment_id == enrollment.id, LearningEvent.type == 'page_view'))
-        attempts = db.scalars(select(QuizAttempt).where(QuizAttempt.enrollment_id == enrollment.id).order_by(QuizAttempt.graded_at.asc().nullsfirst(), QuizAttempt.id)).all()
+    page = db.execute(query.order_by(User.email, Enrollment.id).limit(limit).offset(offset)).all()
+    enrollment_ids = [enrollment.id for enrollment, _ in page]
+    page_views = dict(db.execute(select(LearningEvent.enrollment_id, func.count()).where(
+        LearningEvent.enrollment_id.in_(enrollment_ids), LearningEvent.type == 'page_view').group_by(
+        LearningEvent.enrollment_id)).all()) if enrollment_ids else {}
+    attempts_by_enrollment = {enrollment_id: [] for enrollment_id in enrollment_ids}
+    quizzes = {}
+    if enrollment_ids:
+        for attempt, quiz in db.execute(select(QuizAttempt, QuizVersion).join(
+                QuizVersion, QuizVersion.id == QuizAttempt.quiz_version_id).where(
+                QuizAttempt.enrollment_id.in_(enrollment_ids)).order_by(
+                QuizAttempt.graded_at.asc().nullsfirst(), QuizAttempt.id)):
+            attempts_by_enrollment[attempt.enrollment_id].append(attempt)
+            quizzes[quiz.id] = quiz
+    latest_by_enrollment = {}
+    for enrollment_id, attempts in attempts_by_enrollment.items():
         latest = {}
         for attempt in attempts:
-            quiz = db.get(QuizVersion, attempt.quiz_version_id)
             if attempt.status == 'completed':
-                latest[quiz.topic_id] = attempt
+                latest[quizzes[attempt.quiz_version_id].topic_id] = attempt
+        latest_by_enrollment[enrollment_id] = list(latest.values())
+    outputs = attempt_outputs(db, [attempt for latest in latest_by_enrollment.values() for attempt in latest], quizzes)
+    rows = []
+    for enrollment, user in page:
         lock_enrollment(db, run, enrollment)
         path = ensure_path(db, run, enrollment)
         rows.append({'enrollment_id': enrollment.id, 'student_email': user.email, 'display_name': user.display_name,
-                     'enrollment_status': enrollment.status, 'page_views': page_views, 'attempt_count': len(attempts),
-                     'latest_results': [attempt_output(db, attempt) for attempt in latest.values()],
+                     'enrollment_status': enrollment.status, 'page_views': page_views.get(enrollment.id, 0),
+                     'attempt_count': len(attempts_by_enrollment[enrollment.id]),
+                     'latest_results': [outputs[attempt.id] for attempt in latest_by_enrollment[enrollment.id]],
                      'learning_path': path})
     db.commit()
     return {'items': rows, 'total': total, 'limit': limit, 'offset': offset, 'data_origin': run.data_origin}

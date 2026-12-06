@@ -194,11 +194,34 @@ def own_attempt(db, attempt_id, context, writing=False):
 def attempt_output(db, attempt):
     quiz = db.get(QuizVersion, attempt.quiz_version_id)
     current = current_quiz(db, quiz.topic_id)
+    return _attempt_output(attempt, quiz, current, quiz_items(db, quiz.id))
+
+
+def attempt_outputs(db, attempts, quizzes):
+    """Serialize only attempts already scoped by the caller's authorization check."""
+    attempts = list(attempts)
+    if not attempts:
+        return {}
+    quiz_ids = {attempt.quiz_version_id for attempt in attempts}
+    topic_ids = {quizzes[quiz_id].topic_id for quiz_id in quiz_ids}
+    current = {quiz.topic_id: quiz for quiz in db.scalars(select(QuizVersion).where(
+        QuizVersion.topic_id.in_(topic_ids), QuizVersion.status == 'published'))}
+    items = {quiz_id: [] for quiz_id in quiz_ids}
+    for item, question in db.execute(select(QuizItem, QuestionVersion).join(
+            QuestionVersion, QuestionVersion.id == QuizItem.question_version_id).where(
+            QuizItem.quiz_version_id.in_(quiz_ids)).order_by(QuizItem.order_index)):
+        items[item.quiz_version_id].append((item, question))
+    return {attempt.id: _attempt_output(attempt, quizzes[attempt.quiz_version_id],
+        current.get(quizzes[attempt.quiz_version_id].topic_id), items[attempt.quiz_version_id])
+        for attempt in attempts}
+
+
+def _attempt_output(attempt, quiz, current, items):
     complete = attempt.status == 'completed'
     result = {'id': attempt.id, 'quiz_version_id': quiz.id, 'topic_id': quiz.topic_id, 'status': attempt.status,
               'answer_revision': attempt.answer_revision, 'started_at': attempt.started_at, 'completed_at': attempt.completed_at,
               'graded_at': attempt.graded_at, 'path_revision': attempt.path_revision, 'pass_percent': quiz.pass_percent, 'items': []}
-    for item, question in quiz_items(db, quiz.id):
+    for item, question in items:
         chosen = attempt.answers.get(str(item.id))
         row = {'quiz_version_item_id': item.id, 'stem': question.stem, 'options': question.options, 'selected_option': chosen}
         if complete:
