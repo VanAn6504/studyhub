@@ -16,6 +16,79 @@ EXPANSIONS = {
 }
 TECHNICAL = set('lib row column layoutbuilder sqlite methodchannel isolate listview gridview'.split())
 SEMANTIC_CONTEXT_SLOTS = 2
+REQUEST_WORDS = set('explain describe define compare summarize list why which giai thich trinh bay tom tat biet'.split())
+
+
+def literal_query_anchors(question):
+    anchors = set(tokens(question)) & TECHNICAL
+    anchors.update(normalize(t) for t in re.findall(r'\b[A-Za-z]+(?:[A-Z][a-z]+)+\b', question))
+    return anchors
+
+
+def query_anchors(question):
+    """Named APIs, acronyms and numbered identifiers need literal evidence.
+
+    E5 similarity alone can be high for an unrelated technical subject. PDF is
+    a presentation format in the question, not a required subject of the text.
+    Keep ordinary language free to match semantic paraphrases.
+    """
+    anchors = literal_query_anchors(question)
+    anchors.update(normalize(t) for t in re.findall(r'\b(?:[A-Z]{2,}[0-9]*|[A-Za-z]+[0-9]+)\b', question)
+                   if normalize(t) not in STOP | REQUEST_WORDS | {'pdf'}
+                   and not re.fullmatch(r'(?:cau|trang|chuong|page|chapter)\d+', t, re.I))
+    return anchors
+
+
+def source_anchor_terms(source, context_anchors):
+    # A page inherits a trusted document title such as "UML". Specific APIs
+    # (CamelCase/TECHNICAL) still require literal evidence in the chunk itself.
+    return set(tokens(source['text'])) | (set(tokens(source.get('title', ''))) & context_anchors)
+
+
+def evidence_terms(question):
+    """Do not count request verbs as the subject's lexical evidence."""
+    content = re.sub(r'\b(?:giải thích|giai thich|trình bày|trinh bay|cho biết|cho biet|đánh dấu|danh dau)\b',
+                     ' ', question, flags=re.I)
+    return set(tokens(content))
+
+
+def definition_subject(question):
+    """A short explicit term definition must mention that term in this corpus.
+
+    This conservative guard is not applied to long descriptions, why/how
+    paraphrases or the tutor's verified current-page context selection.
+    """
+    value = re.sub(r'^(?:(?:hãy|hay)\s+)?(?:giải thích|giai thich|cho biết|cho biet|cách|cach)\s+', '', question.strip(), flags=re.I)
+    match = re.fullmatch(r'(.+?)\s+(?:là gì|la gi|hoạt động ra sao|hoat dong ra sao)[?.!]*', value, re.I)
+    subject = set(tokens(match.group(1))) if match else set()
+    return subject if 0 < len(subject) <= 4 else set()
+
+
+def comparison_groups(question):
+    """The two subjects of an explicit comparison, without their shared words."""
+    value = normalize(question)
+    if 'khac nhau' in value:
+        value = value.split('khac nhau', 1)[0]
+        value = re.sub(r'^so sanh\s+', '', value)
+        parts = re.split(r'\s+(?:va|voi)\s+', value, maxsplit=1)
+    else:
+        match = re.search(r'\b(?:difference|differences) between (.+?) and (.+?)[?.]*$', value)
+        parts = list(match.groups()) if match else []
+    if len(parts) != 2:
+        return []
+    left, right = (set(tokens(part)) for part in parts)
+    shared = left & right
+    return [left - shared, right - shared] if left - shared and right - shared else []
+
+
+def direct_comparison(source, groups):
+    """Prefer explanatory labels for both subjects, not a generic co-mention."""
+    if not groups:
+        return False
+    fields = re.findall(r'(?:^|\n)[^\w\n]*([^:\n]{1,100}):[ \t]*([^\n]+)', normalize(source['text']))
+    labels = [set(tokens(label)) for label, explanation in fields if len(tokens(explanation)) >= 3]
+    return all(any(group <= label and not any(other <= label for other in groups if other != group)
+                   for label in labels) for group in groups)
 
 
 def normalize(value):
@@ -44,8 +117,8 @@ def retrieve(question, sources, *, limit=4):
             expanded += ' ' + words
     query = set(tokens(expanded))
     # Named APIs/identifiers must occur in the returned evidence, not just an alias.
-    anchors = original & TECHNICAL
-    anchors.update(normalize(t) for t in re.findall(r'\b[A-Za-z]+(?:[A-Z][a-z]+)+\b', question))
+    anchors = query_anchors(question)
+    context_anchors = anchors - literal_query_anchors(question)
     if not query or not sources:
         return []
     counts = [Counter(tokens(s['text'])) for s in sources]
@@ -66,7 +139,7 @@ def retrieve(question, sources, *, limit=4):
         results.append((score, source))
     results.sort(key=lambda row: (-row[0], row[1]['pdf_page'], row[1]['chunk_index'], row[1]['id']))
     selected = [source for _, source in results[:limit]]
-    if anchors and not anchors.issubset(set(t for s in selected for t in tokens(s['text']))):
+    if anchors and not anchors.issubset(set(t for s in selected for t in source_anchor_terms(s, context_anchors))):
         return []
     return selected
 
@@ -92,10 +165,12 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
     first=next(iterator,None)
     if first is None:return []
     iterator=chain([first],iterator)
-    normalized,original=normalize(question),set(tokens(question))
+    normalized,original=normalize(question),evidence_terms(question)
     if not original:return []
-    anchors=original & TECHNICAL
-    anchors.update(normalize(t) for t in re.findall(r'\b[A-Za-z]+(?:[A-Z][a-z]+)+\b',question))
+    anchors=query_anchors(question)
+    context_anchors=anchors-literal_query_anchors(question)
+    subject=definition_subject(question)
+    subject_seen=not subject
     encoder=get_encoder(settings)
     try:
         vector=np.asarray(encoder.encode([question],query=True)[0],dtype=np.float32)
@@ -104,7 +179,7 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
     semantic_heap,lexical_heap=[],[]
     while batch:=list(islice(iterator,128)):
         batch=[s for s in batch if not (('ma nguon' in normalized or 'code' in original) and 'contains_images' in s['flags'] and s['extraction_method']!='manual')]
-        if anchors:batch=[s for s in batch if anchors.intersection(tokens(s['text']))]
+        if anchors:batch=[s for s in batch if anchors.intersection(source_anchor_terms(s,context_anchors))]
         if not batch:continue
         if any(s['embedding_code']!=encoder.code or not s['embedding'] for s in batch):raise unavailable()
         try:
@@ -115,6 +190,7 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
         for source, similarity in zip(batch, similarities):
             similarity = float(similarity)
             terms = Counter(tokens(source['text']))
+            subject_seen = subject_seen or subject <= terms.keys()
             overlap = original & terms.keys()
             # Exact identifiers can qualify on their own. Ordinary words need
             # substantial overlap so isolated or generic words do not qualify.
@@ -125,6 +201,7 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
             if lexical_match:
                 weight = sum(min(terms[t], 3) * (3 if t in anchors else 1) for t in overlap)
                 _keep_candidate(lexical_heap, weight, source)
+    if not subject_seen:return []
     semantic = [source for _, _, source in sorted(semantic_heap, key=lambda row: (-row[0], row[1]))]
     lexical_candidates = [source for _, _, source in lexical_heap]
     lexical = retrieve(question, lexical_candidates, limit=None) if lexical_candidates else []
@@ -146,5 +223,14 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
     leader_ids = {source['id'] for source in semantic_leaders}
     if not leader_ids.issubset(source['id'] for source in selected):
         selected = (semantic_leaders + [source for source in ranked if source['id'] not in leader_ids])[:4]
-    if anchors and not anchors.issubset(set(t for source in selected for t in tokens(source['text']))):return []
+    groups = comparison_groups(question)
+    direct = next((source for source in ranked if direct_comparison(source, groups)), None)
+    if direct is not None:
+        # One explicit comparison anchor, the existing semantic leaders, then
+        # RRF. Still at most four authorized chunks and no relaxed threshold.
+        unique = {}
+        for source in [direct, *semantic_leaders, *ranked]:
+            unique.setdefault(source['id'], source)
+        selected = list(unique.values())[:4]
+    if anchors and not anchors.issubset(set(t for source in selected for t in source_anchor_terms(source,context_anchors))):return []
     return selected

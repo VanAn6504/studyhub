@@ -152,3 +152,91 @@ def test_quality_manifest_has_unique_cases_and_versioned_pdf_gold():
             assert group
             for code, version, page in group:
                 assert code and version >= 1 and page >= 1
+
+
+def test_hybrid_rejects_absent_acronym_and_alphanumeric_subject(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+        def encode(self, *_, **__):
+            return [[1.] + [0.] * 383]
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    source = dict(id='unrelated', text='Giải thích cơ chế xử lý dữ liệu và sửa thông tin trong hệ thống.',
+                  flags=[], extraction_method='pypdf', pdf_page=3, chunk_index=0,
+                  embedding_code='fixture', embedding=[.99, (1 - .99**2)**.5] + [0.] * 382)
+    assert rag_retrieval.retrieve_hybrid(None, 'Giải thích cơ chế CRISPR-Cas9 trong chỉnh sửa gen.', iter([source])) == []
+    assert rag_retrieval.retrieve_hybrid(None, 'JWT được xử lý như thế nào?', iter([source])) == []
+
+
+def test_hybrid_keeps_acronym_in_authorized_evidence_and_ignores_pdf_format(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+        def encode(self, *_, **__):
+            return [[1.] + [0.] * 383]
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    source = dict(id='jwt', text='JWT là định dạng token chứa các claims được ký.',
+                  flags=[], extraction_method='manual', pdf_page=3, chunk_index=0,
+                  embedding_code='fixture', embedding=[.71, (1 - .71**2)**.5] + [0.] * 382)
+    assert rag_retrieval.retrieve_hybrid(None, 'Trong PDF, JWT chứa gì?', iter([source])) == [source]
+    assert rag_retrieval.retrieve_hybrid(None, 'WHAT IS JWT?', iter([source])) == [source]
+    assert rag_retrieval.retrieve_hybrid(None, 'EXPLAIN JWT', iter([source])) == [source]
+    assert rag_retrieval.retrieve_hybrid(None, 'Ở trang3, JWT chứa gì?', iter([source])) == [source]
+
+
+def test_direct_comparison_needs_explanations_for_both_distinct_subjects():
+    groups = rag_retrieval.comparison_groups('Phân tích hệ thống và thiết kế hệ thống khác nhau thế nào?')
+    assert not rag_retrieval.direct_comparison({'text': 'Phân tích và thiết kế: Xử lý hệ thống theo chức năng.'}, groups)
+    assert not rag_retrieval.direct_comparison({'text': 'Phân tích:\nThiết kế:'}, groups)
+    assert not rag_retrieval.direct_comparison({'text': 'Phân tích: Tìm hiểu yêu cầu của hệ thống.'}, groups)
+
+
+def test_short_unknown_definition_requires_the_subject_not_only_high_cosine(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+        def encode(self, *_, **__):
+            return [[1.] + [0.] * 383]
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    source = dict(id='unrelated', text='Mô hình hướng đối tượng quản lý dữ liệu và hoạt động của hệ thống.',
+                  flags=[], extraction_method='pypdf', pdf_page=3, chunk_index=0,
+                  embedding_code='fixture', embedding=[.99, (1 - .99**2)**.5] + [0.] * 382)
+    for question in ['Kubernetes hoạt động ra sao?', 'Cách nấu phở bò là gì?', 'Quang hợp ở thực vật là gì?']:
+        assert rag_retrieval.retrieve_hybrid(None, question, iter([source])) == []
+    supported = dict(source, text='Bao gói kết hợp dữ liệu và phương thức trong cùng một lớp.')
+    assert rag_retrieval.retrieve_hybrid(None, 'Bao gói là gì?', iter([supported])) == [supported]
+
+
+def test_request_phrase_removal_keeps_vietnamese_word_and_latin_symbols():
+    assert rag_retrieval.evidence_terms('Đánh dấu đỉnh đầu T') == {'dinh', 'dau', 't'}
+    assert not rag_retrieval.definition_subject('Vì sao tách phần chấm cuối?')
+
+
+def test_acronym_context_can_be_in_trusted_title_but_api_must_be_in_chunk(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+        def encode(self, *_, **__):
+            return [[1.] + [0.] * 383]
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    source = dict(id='sequence', title='Các mô hình UML', text='Biểu đồ tuần tự mô tả thông điệp theo thứ tự thời gian.',
+                  flags=[], extraction_method='pypdf', pdf_page=13, chunk_index=0,
+                  embedding_code='fixture', embedding=[.95, (1 - .95**2)**.5] + [0.] * 382)
+    assert rag_retrieval.retrieve_hybrid(None, 'Trong UML, biểu đồ tuần tự mô tả gì?', iter([source])) == [source]
+    source = dict(source, title='NovaLatch', text='Mô tả thao tác với dữ liệu.')
+    assert rag_retrieval.retrieve_hybrid(None, 'NovaLatch dùng làm gì?', iter([source])) == []
+
+
+def test_comparison_prefers_both_definition_labels_over_generic_mentions(monkeypatch):
+    class Encoder:
+        code = 'fixture'
+        def encode(self, *_, **__):
+            return [[1.] + [0.] * 383]
+    monkeypatch.setattr(rag_retrieval, 'get_encoder', lambda _: Encoder())
+    def source(id, cosine, value):
+        return dict(id=id, text=value, flags=[], extraction_method='pypdf', pdf_page=3,
+                    chunk_index=0, embedding_code='fixture',
+                    embedding=[cosine, (1 - cosine**2)**.5] + [0.] * 382)
+    noise = [source(f'noise-{i}', .95-i*.01, 'Phân tích thiết kế hệ thống theo phương pháp phân rã chức năng.') for i in range(6)]
+    direct = source('definition', .8, 'Phân tích: xác định hệ thống nên làm gì.\nThiết kế: xác định hệ thống thực hiện như thế nào.')
+    question = 'Phân tích hệ thống và thiết kế hệ thống khác nhau như thế nào?'
+    selected = rag_retrieval.retrieve_hybrid(None, question, iter(noise+[direct]))
+    assert selected[0]['id'] == 'definition'
+    assert len(selected) <= 4
+    assert selected == rag_retrieval.retrieve_hybrid(None, question, iter(reversed(noise+[direct])))
