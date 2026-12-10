@@ -22,6 +22,7 @@ import TopicEditor from './TopicEditor'
 import DocumentSettings, { defaultDocumentSettings } from './DocumentSettings'
 import type { NavigationGuard, WorkspaceRoute, WorkspaceView } from './workspaceNavigation'
 import './learning.css'
+import './workspace/topicStudy.css'
 import { replacePosition } from './website/navigation'
 import { routeHash } from './workspaceNavigation'
 import { savedPosition } from './pdf/readerState'
@@ -725,145 +726,185 @@ export default function LearningWorkspace({
                 ) : null}
               </div>,
             )}
-            <div className="workspace-topic-detail">
-              <h3>Mục tiêu học tập</h3>
-              {topic.objectives.length ? (
-                <ul>
-                  {topic.objectives.map((text, i) => (
-                    <li key={i}>{text}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">Chưa có mục tiêu.</p>
-              )}
-              {!!topic.prerequisite_topic_ids.length && (
-                <p className="muted">
-                  Kiến thức tiên quyết:{' '}
-                  {topic.prerequisite_topic_ids
-                    .map((id) => topics.find((t) => t.id === id)?.code || '')
-                    .join(', ')}
-                </p>
-              )}
-              <h2>Tài liệu học tập</h2>
-              {!topic.materials.length && (
-                <p className="muted">Chưa có tài liệu gắn với chủ đề này.</p>
-              )}
-              {topic.materials.map((material) => (
-                <div className="workspace-row" key={material.order_index}>
+            <div className="topic-study-layout">
+              <section
+                className="topic-study-card topic-study-materials"
+                aria-labelledby="topic-materials-heading"
+              >
+                <div className="topic-study-section-heading">
+                  <span className="topic-study-icon">
+                    <Icon name="book" size={22} />
+                  </span>
                   <div>
-                    <strong>{material.title}</strong>
-                    <p className="muted">
-                      {material.document_code} · Bản {material.version} · Trang{' '}
-                      {material.page_start}–{material.page_end}
-                    </p>
+                    <span className="topic-study-eyebrow">Đọc & tìm hiểu</span>
+                    <h2 id="topic-materials-heading">Tài liệu học tập</h2>
                   </div>
-                  <div className="workspace-actions">
-                    <button
-                      className="button button-secondary"
-                      onClick={() => readMaterial(material)}
-                    >
-                      {teacher ? 'Xem trước PDF' : 'Đọc tài liệu'}
-                    </button>
-                    {teacher && (
+                  <span className="topic-study-count">{topic.materials.length} tài liệu</span>
+                </div>
+                {!topic.materials.length && (
+                  <p className="muted">Chưa có tài liệu gắn với chủ đề này.</p>
+                )}
+                {topic.materials.map((material) => (
+                  <div className="topic-study-document" key={material.order_index}>
+                    <div>
+                      <strong>{material.title}</strong>
+                      <p className="muted">
+                        {material.document_code} · Bản {material.version} · Trang{' '}
+                        {material.page_start}–{material.page_end}
+                      </p>
+                    </div>
+                    <div className="workspace-actions">
                       <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => removeMaterial(material)}
+                        className="button button-secondary"
+                        onClick={() => readMaterial(material)}
                       >
-                        Bỏ liên kết
+                        <Icon name="book" size={18} />
+                        {teacher ? 'Xem trước PDF' : 'Đọc tài liệu'}
                       </button>
-                    )}
+                      {teacher && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => removeMaterial(material)}
+                        >
+                          Bỏ liên kết
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {teacher && (
+                  <>
+                    <div className="workspace-actions" style={{ marginTop: 15 }}>
+                      <button
+                        className="button button-secondary"
+                        onClick={() => {
+                          setMessage('')
+                          setError('')
+                          setPdfScan(null)
+                          setUploadTarget({ topicId: topic.id, start: 1, end: '' })
+                          go('upload')
+                        }}
+                      >
+                        Upload tài liệu mới
+                      </button>
+                    </div>
+                    <details>
+                      <summary>Gắn tài liệu đã công bố</summary>
+                      <form className="learning-form" onSubmit={mapMaterial}>
+                        <fieldset disabled={busy}>
+                          <label>
+                            Phiên bản PDF đã công bố
+                            <select
+                              required
+                              value={mapping.version}
+                              onChange={(e) =>
+                                setMapping((v) => ({ ...v, version: e.target.value }))
+                              }
+                            >
+                              <option value="">Chọn PDF</option>
+                              {sourceVersions.map((value) => (
+                                <option key={value.id} value={value.id}>
+                                  {value.document.code} · Bản {value.version}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <div className="learning-form-grid">
+                            <label>
+                              Từ trang
+                              <input
+                                required
+                                type="number"
+                                min={1}
+                                max={2000}
+                                value={mapping.start}
+                                onChange={(e) =>
+                                  setMapping((v) => ({ ...v, start: Number(e.target.value) }))
+                                }
+                              />
+                            </label>
+                            <label>
+                              Đến trang
+                              <input
+                                required
+                                type="number"
+                                min={mapping.start}
+                                max={2000}
+                                value={mapping.end}
+                                onChange={(e) =>
+                                  setMapping((v) => ({ ...v, end: Number(e.target.value) }))
+                                }
+                              />
+                            </label>
+                          </div>
+                          <button className="button button-secondary">Gắn khoảng trang</button>
+                        </fieldset>
+                      </form>
+                    </details>
+                  </>
+                )}
+              </section>
+              <section
+                className="topic-study-card topic-study-objectives"
+                aria-labelledby="topic-objectives-heading"
+              >
+                <div className="topic-study-section-heading">
+                  <span className="topic-study-icon">
+                    <Icon name="target" size={22} />
+                  </span>
+                  <h2 id="topic-objectives-heading">Mục tiêu học tập</h2>
+                </div>
+                {topic.objectives.length ? (
+                  <ul>
+                    {topic.objectives.map((text, i) => (
+                      <li key={i}>{text}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">Chưa có mục tiêu.</p>
+                )}
+                {!!topic.prerequisite_topic_ids.length && (
+                  <p className="muted">
+                    Kiến thức tiên quyết:{' '}
+                    {topic.prerequisite_topic_ids
+                      .map((id) => topics.find((t) => t.id === id)?.code || '')
+                      .join(', ')}
+                  </p>
+                )}
+              </section>
+              <section
+                className="topic-study-card topic-study-quiz"
+                aria-labelledby="topic-quiz-heading"
+              >
+                <div className="topic-study-section-heading">
+                  <span className="topic-study-icon">
+                    <Icon name="quiz" size={22} />
+                  </span>
+                  <div>
+                    <span className="topic-study-eyebrow">Kiểm tra kiến thức</span>
+                    <h2 id="topic-quiz-heading">Quiz chủ đề</h2>
                   </div>
                 </div>
-              ))}
-              {teacher && (
-                <>
-                  <div className="workspace-actions" style={{ marginTop: 15 }}>
-                    <button
-                      className="button button-secondary"
-                      onClick={() => {
-                        setMessage('')
-                        setError('')
-                        setPdfScan(null)
-                        setUploadTarget({ topicId: topic.id, start: 1, end: '' })
-                        go('upload')
-                      }}
-                    >
-                      Upload tài liệu mới
+                <p>
+                  {topic.quiz
+                    ? `${topic.quiz.question_count} câu hỏi · Ngưỡng đạt ${topic.quiz.pass_percent}%`
+                    : 'Giảng viên chưa công bố quiz.'}
+                </p>
+                <div className="workspace-actions">
+                  {teacher ? (
+                    <button className="button button-primary" onClick={() => go('quiz-editor')}>
+                      Biên soạn quiz
                     </button>
-                  </div>
-                  <details>
-                    <summary>Gắn tài liệu đã công bố</summary>
-                    <form className="learning-form" onSubmit={mapMaterial}>
-                      <fieldset disabled={busy}>
-                        <label>
-                          Phiên bản PDF đã công bố
-                          <select
-                            required
-                            value={mapping.version}
-                            onChange={(e) => setMapping((v) => ({ ...v, version: e.target.value }))}
-                          >
-                            <option value="">Chọn PDF</option>
-                            {sourceVersions.map((value) => (
-                              <option key={value.id} value={value.id}>
-                                {value.document.code} · Bản {value.version}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <div className="learning-form-grid">
-                          <label>
-                            Từ trang
-                            <input
-                              required
-                              type="number"
-                              min={1}
-                              max={2000}
-                              value={mapping.start}
-                              onChange={(e) =>
-                                setMapping((v) => ({ ...v, start: Number(e.target.value) }))
-                              }
-                            />
-                          </label>
-                          <label>
-                            Đến trang
-                            <input
-                              required
-                              type="number"
-                              min={mapping.start}
-                              max={2000}
-                              value={mapping.end}
-                              onChange={(e) =>
-                                setMapping((v) => ({ ...v, end: Number(e.target.value) }))
-                              }
-                            />
-                          </label>
-                        </div>
-                        <button className="button button-secondary">Gắn khoảng trang</button>
-                      </fieldset>
-                    </form>
-                  </details>
-                </>
-              )}
-              <h2>Quiz chủ đề</h2>
-              <p>
-                {topic.quiz
-                  ? `${topic.quiz.question_count} câu hỏi · Ngưỡng đạt ${topic.quiz.pass_percent}%`
-                  : 'Giảng viên chưa công bố quiz.'}
-              </p>
-              <div className="workspace-actions">
-                {teacher ? (
-                  <button className="button button-primary" onClick={() => go('quiz-editor')}>
-                    Biên soạn quiz
-                  </button>
-                ) : (
-                  topic.quiz && (
-                    <button className="button button-primary" onClick={() => go('quiz')}>
-                      Làm quiz
-                    </button>
-                  )
-                )}
-              </div>
+                  ) : (
+                    topic.quiz && (
+                      <button className="button button-primary" onClick={() => go('quiz')}>
+                        Làm quiz
+                      </button>
+                    )
+                  )}
+                </div>
+              </section>
             </div>
           </>
         )}

@@ -291,13 +291,15 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
     else if (path.endsWith('/prediction-history'))
       payload = {items: reader.forecastHistory || []}
     else if ((path.endsWith('/engagement-forecast') || path.endsWith('/prediction')) && method === 'GET')
-      payload = reader.savedForecast || {
+      payload = reader.forecastByRun?.[path.split('/')[2]] || reader.savedForecast || {
         status: reader.forecast ? 'not_computed' : 'not_ready',
         risk_score: null,
         cutoff_end_at: '2026-11-17T17:00:00Z',
         data_origin: 'real',
       }
-    else if (path.endsWith('/engagement-forecast') && method === 'POST') {
+    else if ((path.endsWith('/engagement-forecast') || path.endsWith('/predictions')) && method === 'POST') {
+      reader.onForecastPost?.(path)
+      if (reader.forecastPostDelay) await reader.forecastPostDelay
       payload = reader.updatedForecast || { status: ++forecastAttempts === 1 ? 'model_unavailable' : 'outside_range',
         risk_score: null, cutoff_end_at: '2026-11-17T17:00:00Z', data_origin: 'real' }
     }
@@ -453,11 +455,76 @@ async function waitForEventTotal(f, expected) {
   assert.equal(f.events.length,expected,'Exactly the visible page events are delivered')
 }
 
+test('topic study teacher retains document mapping and quiz editing actions', { timeout: 60000 }, async () => {
+  const f = await workspace('teacher', false, { listOnly: true })
+  try {
+    const p = f.page
+    await p.getByRole('button', { name: 'Chủ đề', exact: true }).click()
+    await p.getByRole('button', { name: 'Quản lý chủ đề', exact: true }).click()
+    for (const name of ['Xem trước PDF', 'Bỏ liên kết', 'Upload tài liệu mới', 'Biên soạn quiz', 'Chỉnh chủ đề']) {
+      assert.ok(await p.getByRole('button', { name, exact: true }).isVisible())
+    }
+    await p.getByText('Gắn tài liệu đã công bố', { exact: true }).click()
+    await p.locator('.topic-study-materials details select').waitFor({ state: 'visible' })
+    assert.deepEqual(f.errors, [])
+  } finally {
+    await f.context.close()
+  }
+})
+
+test('topic study layout keeps documents and quiz readable on desktop and mobile', { timeout: 60000 }, async () => {
+  const f = await workspace()
+  try {
+    const p = f.page
+    await p.locator('.topic-study-layout').waitFor()
+    const output = path.resolve('../.local/topic-detail-ui')
+    await fs.mkdir(output, { recursive: true })
+    for (const width of [1440, 390]) {
+      await p.setViewportSize({ width, height: 1000 })
+      const materials = await p.locator('.topic-study-materials').boundingBox()
+      const goals = await p.locator('.topic-study-objectives').boundingBox()
+      assert.ok(width > 1000 ? goals.x > materials.x + materials.width : goals.y > materials.y + materials.height)
+      assert.ok(await p.getByRole('heading', { name: 'Quiz chủ đề', exact: true }).isVisible())
+      const read = p.getByRole('button', { name: 'Đọc tài liệu', exact: true })
+      assert.ok((await read.boundingBox()).height >= 44)
+      await read.focus()
+      assert.equal(await read.evaluate(el => el === document.activeElement), true)
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      await p.screenshot({ path: path.join(output, `topic-${width}.png`), fullPage: true })
+    }
+    await openPdf(p, p.getByRole('button', { name: 'Đọc tài liệu', exact: true }), 2)
+    await p.getByRole('button', { name: 'Về chủ đề', exact: true }).click()
+    await p.getByRole('button', { name: 'Làm quiz', exact: true }).click()
+    await p.getByRole('button', { name: 'Bắt đầu làm', exact: true }).waitFor()
+    assert.deepEqual(f.errors, [])
+  } finally {
+    await f.context.close()
+  }
+})
+
 function countRequests(fixture, suffix) {
   return fixture.requests.filter(
     (request) => request.method === 'GET' && request.path.endsWith(suffix),
   ).length
 }
+
+test('prediction keeps not-ready real and demo classes disabled without sending a compute request', async () => {
+  for (const demo of [false, true]) {
+    const f = await workspace('student', false, {
+      demo, forecast: true,
+      savedForecast: { status: 'not_ready', risk_score: null, data_origin: demo ? 'synthetic' : 'real' },
+    })
+    try {
+      await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
+      const panel = f.page.locator('.risk-panel')
+      await panel.getByText(demo ? 'Đang thu thập dữ liệu' : 'Chưa hoàn tất ngày học đầu tiên.', { exact: false }).waitFor()
+      assert.equal(await panel.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).isDisabled(), true)
+      assert.equal(await panel.locator('.forecast-score').count(), 0)
+      assert.equal(f.requests.filter(r => r.method === 'POST' && /\/(engagement-forecast|predictions)$/.test(r.path)).length, 0)
+      assert.deepEqual(f.errors, [])
+    } finally { await f.context.close() }
+  }
+})
 
 test('prediction separates uncomputed, unavailable model and unsupported day without a score', async () => {
   const fixture = await workspace('student', false, { forecast: true })
@@ -545,6 +612,70 @@ test('prediction presents the saved score and reasons in plain Vietnamese for re
   } finally {
     await demo.context.close()
   }
+})
+
+test('prediction uses one action for both methods and guards duplicate submissions', { timeout: 60000 }, async () => {
+  for (const demo of [false, true]) {
+    let release, started
+    const delay = new Promise(resolve => { release = resolve })
+    const post = new Promise(resolve => { started = resolve })
+    const saved = { status: 'ok', risk_score: .4, data_origin: demo ? 'synthetic' : 'real', cutoff_end_at: '2026-11-17T17:00:00Z' }
+    const f = await workspace('student', false, { demo, savedForecast: saved,
+      updatedForecast: { ...saved, risk_score: .2 }, forecastPostDelay: delay, onForecastPost: started })
+    try {
+      const panel = f.page.locator('.risk-panel')
+      await panel.getByText(demo ? 'Minh họa theo mốc 42 ngày' : 'Theo hoạt động đọc hằng ngày', { exact: true }).waitFor()
+      const button = panel.getByRole('button', { name: 'Cập nhật đánh giá', exact: true })
+      await button.evaluate(element => { element.click(); element.click() })
+      await post
+      const suffix = demo ? '/predictions' : '/engagement-forecast'
+      assert.equal(f.requests.filter(r => r.method === 'POST' && r.path.endsWith(suffix)).length, 1)
+      const response = f.page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(suffix))
+      release(); await response
+      await panel.locator('.forecast-score strong').getByText('20', { exact: true }).waitFor()
+      await fs.mkdir(path.resolve('../.local/round2/ui'), { recursive: true })
+      await panel.screenshot({ path: path.resolve(`../.local/round2/ui/forecast-${demo ? 'fixed' : 'daily'}-desktop.png`) })
+      assert.deepEqual(f.errors, [])
+    } finally { release(); await f.context.close() }
+  }
+})
+
+test('prediction discards a delayed response from the previous class and isolates history', { timeout: 60000 }, async () => {
+  let release, started
+  const delay = new Promise(resolve => { release = resolve })
+  const post = new Promise(resolve => { started = resolve })
+  const saved = { status: 'ok', risk_score: .4, data_origin: 'real', cutoff_end_at: '2026-11-17T17:00:00Z' }
+  const f = await workspace('student', false, { switchPracticeRun: true, savedForecast: saved,
+    forecastByRun: { 'run-other': { ...saved, risk_score: .2 } },
+    updatedForecast: { ...saved, risk_score: .99 }, forecastPostDelay: delay, onForecastPost: started })
+  try {
+    const p = f.page, panel = p.locator('.risk-panel')
+    await panel.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).click(); await post
+    await p.getByRole('combobox', { name: 'Lớp học', exact: true }).selectOption('run-other')
+    await panel.locator('.forecast-score strong').getByText('20', { exact: true }).waitFor()
+    const response = p.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/run-fixture/engagement-forecast'))
+    release(); await response
+    assert.equal(await panel.locator('.forecast-score strong').innerText(), '20')
+    assert.equal(await panel.getByText('99', { exact: true }).count(), 0)
+    assert.deepEqual(f.errors, [])
+  } finally { release(); await f.context.close() }
+})
+
+test('prediction has no score or compute outside its window and stays usable on mobile', async () => {
+  const f = await workspace('student', false, { savedForecast: {
+    status: 'outside_range', risk_score: null, cutoff_end_at: null, data_origin: 'real',
+  } })
+  try {
+    await f.page.setViewportSize({ width: 390, height: 844 })
+    const panel = f.page.locator('.risk-panel')
+    await panel.getByText('Không hỗ trợ giai đoạn này.', { exact: true }).waitFor()
+    assert.equal(await panel.locator('.forecast-score').count(), 0)
+    assert.equal(await panel.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).isDisabled(), true)
+    assert.equal(await f.page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
+    await fs.mkdir(path.resolve('../.local/round2/ui'), { recursive: true })
+    await panel.screenshot({ path: path.resolve('../.local/round2/ui/forecast-outside-window-mobile.png') })
+    assert.deepEqual(f.errors, [])
+  } finally { await f.context.close() }
 })
 
 test(
@@ -850,7 +981,11 @@ test(
   'event retry preserves IDs; explicit refresh and quiz submission still update the path',
   { timeout: 60000 },
   async () => {
-    const f = await workspace('student', true)
+    // This scenario computes a forecast: the default not_ready fixture correctly disables it.
+    const f = await workspace('student', true, {
+      forecast: true,
+      updatedForecast: { status: 'ok', risk_score: .4, data_origin: 'real', cutoff_end_at: '2026-11-17T17:00:00Z' },
+    })
     try {
       const pathBefore = countRequests(f, '/learning-path')
       await openPdf(f.page, f.page.getByRole('button', { name: 'Đọc tài liệu', exact: true }), 2)
@@ -862,8 +997,15 @@ test(
       assert.equal(countRequests(f, '/learning-path'), pathBefore)
       await f.page.getByRole('button', { name: 'Về chủ đề', exact: true }).click()
       await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
-      await f.page.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).click()
+      await f.page.getByText('Chưa có dự báo mới.', { exact: false }).waitFor()
+      const compute = f.page.locator('.risk-panel').getByRole('button', { name: 'Cập nhật đánh giá', exact: true })
+      assert.equal(await compute.isEnabled(), true)
+      const pathRefreshed = f.page.waitForResponse(response =>
+        response.request().method() === 'GET' && response.url().endsWith('/learning-path'))
+      await compute.click()
+      await pathRefreshed
       await f.page.waitForLoadState('networkidle')
+      assert.equal(f.requests.filter(r => r.method === 'POST' && r.path.endsWith('/engagement-forecast')).length, 1)
       assert.equal(countRequests(f, '/learning-path'), pathBefore + 1)
       await f.page.getByRole('button', { name: 'Nội dung học phần', exact: true }).click()
       await f.page.getByRole('button', { name: 'Vào học', exact: true }).click()
@@ -1483,7 +1625,14 @@ test('phase A: RAG list is lazy and only the opened document version loads', {ti
 test('phase A: synthetic forecast has no empty explanation disclosure', {timeout:60000}, async()=>{
  const f=await workspace('student',false,{demo:true,savedForecast:{status:'ok',risk_score:.2,threshold_exceeded:false,data_origin:'synthetic'}}),p=f.page
  try{
-  assert.equal(await p.locator('.forecast-help:visible').count(),0)
+  const panel=p.locator('.risk-panel')
+  // Method help now has real content for both models; absent SHAP must still
+  // never render an empty "why" disclosure.
+  assert.equal(await panel.getByText('Vì sao có dự báo này?',{exact:true}).count(),0)
+  await panel.getByText('Cách hiểu kết quả',{exact:true}).click()
+  const help=panel.locator('.forecast-help')
+  assert.match(await help.innerText(),/cửa sổ 42 ngày/)
+  assert.ok((await help.locator('p').allTextContents()).every(text=>text.trim().length>0))
   await p.locator('.risk-panel').getByText('Dữ liệu mô phỏng',{exact:true}).waitFor()
  }finally{await f.context.close()}
 })

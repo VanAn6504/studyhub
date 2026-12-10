@@ -1,12 +1,11 @@
 import ProgressPortrait from './ui/ProgressPortrait'
 import TopicJourney from './ui/TopicJourney'
 import './ui/learningReview.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError, errorMessage, request } from './api'
 import type { CourseRun, Topic } from './api'
-import type { Attempt, LearningActivity, LearningPath, PredictionResult } from './learningTypes'
-import PredictionHistory from './PredictionHistory'
-import PaceRadarWidget from './PaceRadarWidget'
+import type { Attempt, LearningActivity, LearningPath } from './learningTypes'
+import LearningForecastPanel from './LearningForecastPanel'
 import SkillPractice, { type Practice } from './SkillPractice'
 import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
@@ -128,17 +127,10 @@ export default function GuidancePanel({
   const [path, setPath] = useState<LearningPath | null>(null)
   const [activity, setActivity] = useState<LearningActivity | null>(null)
   const [activityError, setActivityError] = useState('')
-  const [prediction, setPrediction] = useState<PredictionResult | null>(null)
   const [pathError, setPathError] = useState('')
-  const [predictionError, setPredictionError] = useState('')
   const [loading, setLoading] = useState(true)
-  const [predictionLoading, setPredictionLoading] = useState(true)
-  const [computing, setComputing] = useState(false)
   const [reload, setReload] = useState(0)
-  const forecastSequence = useRef(0)
-  const forecastBusy = useRef(false)
   const synthetic = run.data_origin === 'synthetic'
-  const forecastUrl = `/course-runs/${run.id}/${synthetic ? 'prediction' : 'engagement-forecast'}`
   useEffect(() => {
     let stopped = false
     setLoading(true)
@@ -176,57 +168,6 @@ export default function GuidancePanel({
       stopped = true
     }
   }, [run.id, refresh, reload, activityRefresh])
-  useEffect(() => {
-    if (forecastBusy.current) return
-    let stopped = false
-    const sequence = ++forecastSequence.current
-    setPredictionLoading(true)
-    setPredictionError('')
-    request<PredictionResult>(forecastUrl)
-      .then((value) => {
-        if (!stopped && sequence === forecastSequence.current) setPrediction(value)
-      })
-      .catch((error) => {
-        if (stopped || sequence !== forecastSequence.current) return
-        setPrediction(null)
-        setPredictionError(errorMessage(error))
-        if (error instanceof ApiError && error.status === 401) onExpired()
-      })
-      .finally(() => {
-        if (!stopped && sequence === forecastSequence.current) setPredictionLoading(false)
-      })
-    return () => {
-      stopped = true
-    }
-  }, [forecastUrl, refresh, activityRefresh])
-  async function compute() {
-    if (forecastBusy.current) return
-    forecastBusy.current = true
-    ++forecastSequence.current
-    setComputing(true)
-    setPredictionLoading(false)
-    setPredictionError('')
-    if (!synthetic) setReload((value) => value + 1)
-    try {
-      setPrediction(
-        await request<PredictionResult>(synthetic ? forecastUrl + 's' : forecastUrl, {
-          method: 'POST',
-          csrfToken,
-          body: {},
-        }),
-      )
-    } catch (error) {
-      if (error instanceof ApiError && error.code === 'MODEL_UNAVAILABLE')
-        setPrediction((current) =>
-          current ? { ...current, status: 'model_unavailable', risk_score: null } : null,
-        )
-      else setPredictionError(errorMessage(error))
-      if (error instanceof ApiError && error.status === 401) onExpired()
-    } finally {
-      forecastBusy.current = false
-      setComputing(false)
-    }
-  }
   const mastered = path?.topic_states.filter((item) => item.state === 'mastered').length ?? 0
   const weak = path?.topic_states.filter((item) => item.state === 'weak').length ?? 0
   const unassessed = path?.topic_states.filter((item) => item.state === 'not_assessed').length ?? 0
@@ -632,129 +573,10 @@ export default function GuidancePanel({
           )}
         </div>
         {!roadmap && (
-          <section className="insight-card risk-panel">
-            <div className="forecast-panel-heading"><span className="forecast-heading-icon" aria-hidden="true">↗</span><div><span className="eyebrow">GÓC NHÌN TỪ DỮ LIỆU</span><h3>Dự báo học tập</h3></div><span className="forecast-experimental">Thử nghiệm</span></div>
-            <p className="muted">
-              Dự báo thử nghiệm, chỉ để tham khảo và không ảnh hưởng đến điểm.
-            </p>
-            {!synthetic && <details className="forecast-help">
-              <summary>Cách hiểu kết quả</summary>
-                <p>
-                  Mô hình dùng hoạt động đọc đến hết hôm trước trong 42 ngày đầu của lớp. Kết quả
-                  quiz được phản ánh ở tình hình học tập và lộ trình phía trên.
-                </p>
-            </details>}
-            {predictionLoading && <p role="status">Đang tải trạng thái dự báo…</p>}
-            {predictionError && (
-              <p className="notice notice-error" role="alert">
-                {predictionError}
-              </p>
-            )}
-            {synthetic && prediction?.status === 'not_ready' && (
-              <>
-                <p>
-                  <strong>Đang thu thập dữ liệu</strong> · Chưa có điểm dự báo.
-                </p>
-                {activity && (
-                  <p>
-                    Đã hoàn tất {activity.completed_days}/{activity.window_days} ngày lịch trong cửa
-                    sổ dự báo.
-                  </p>
-                )}
-                {prediction.cutoff_end_at && (
-                  <p>
-                    Có thể tính sớm nhất từ {dateTime(prediction.cutoff_end_at)} ({run.timezone}).
-                  </p>
-                )}
-              </>
-            )}
-            {!synthetic && prediction?.status === 'not_ready' && (
-              <p>Chưa hoàn tất ngày học đầu tiên. Bạn vẫn có thể cập nhật tình hình học tập.</p>
-            )}
-
-            {prediction?.status === 'outside_range' && (
-              <p>
-                <strong>Không hỗ trợ giai đoạn này.</strong> Mô hình sử dụng hoạt động trong 42 ngày
-                đầu của lớp. Bạn có thể xem các kết quả đã lưu trong lịch sử.
-              </p>
-            )}
-            {prediction?.status === 'not_computed' && (
-              <p>
-                {synthetic
-                  ? 'Bấm Tính dự báo để xem kết quả của lớp mô phỏng.'
-                  : 'Chưa có dự báo mới. Bấm Cập nhật đánh giá để xem.'}
-              </p>
-            )}
-            {prediction?.status === 'model_unavailable' && (
-              <p>Chưa thể tính dự báo lúc này. Bạn có thể thử lại sau.</p>
-            )}
-            {prediction?.status === 'insufficient_data' && (
-              <p>
-                Chưa đủ dữ liệu để dự báo vì chưa ghi nhận lượt xem tài liệu trong khoảng thời gian
-                được tính.
-              </p>
-            )}
-            {synthetic && activity && (
-              <p className="muted">
-                Dự báo dùng hoạt động mô phỏng trước {dateTime(activity.cutoff_end_at)} (giờ của
-                lớp).
-              </p>
-            )}
-            {prediction && (
-              <PaceRadarWidget prediction={prediction} synthetic={synthetic} onRead={onLibrary} />
-            )}
-            <PredictionHistory
-              runId={run.id}
-              timezone={run.timezone}
-              modelCode={prediction?.model_code}
-              updatedAt={prediction?.computed_at}
-              onExpired={onExpired}
-            />
-            {prediction?.status === 'ok' &&
-              (prediction.computed_at || (!synthetic && prediction.cutoff_end_at)) && (
-                <details className="progress-details">
-                  <summary>Thông tin dự báo</summary>
-                  {!synthetic && prediction.cutoff_end_at && (
-                    <p>Dữ liệu đến {dateTime(prediction.cutoff_end_at)} (giờ của lớp).</p>
-                  )}
-                  {prediction.computed_at && (
-                    <p>Cập nhật lúc {dateTime(prediction.computed_at)} (giờ của lớp).</p>
-                  )}
-                </details>
-              )}
-            <div className="guidance-actions">
-              {!synthetic && (
-                <button
-                  className="button button-primary"
-                  disabled={loading || computing}
-                  onClick={() => void compute()}
-                >
-                  {computing ? 'Đang cập nhật đánh giá…' : 'Cập nhật đánh giá'}
-                </button>
-              )}
-              {synthetic &&
-                !predictionLoading &&
-                prediction &&
-                prediction.status !== 'not_ready' && (
-                  <button
-                    className="button button-primary"
-                    disabled={computing}
-                    onClick={() => void compute()}
-                  >
-                    {computing ? 'Đang tính dự báo…' : 'Tính dự báo'}
-                  </button>
-                )}
-              {activity?.linked_run && (
-                <button
-                  className="button button-secondary"
-                  onClick={() => onSwitchRun(activity.linked_run!)}
-                >
-                  {synthetic ? 'Quay lại lớp thật' : 'Xem bản demo dự báo'} ·{' '}
-                  {activity.linked_run.code}
-                </button>
-              )}
-            </div>
-          </section>
+          <LearningForecastPanel run={run} userId={userId} csrfToken={csrfToken}
+            refresh={refresh} activityRefresh={activityRefresh} activity={activity}
+            onRead={onLibrary} onComputed={() => setReload(value => value + 1)}
+            onExpired={onExpired} onSwitchRun={onSwitchRun} />
         )}
       </div>
     </section>

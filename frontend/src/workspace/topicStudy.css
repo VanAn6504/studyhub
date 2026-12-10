@@ -1,0 +1,135 @@
+.site-workspace .topic-study-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  grid-template-areas: 'materials objectives' 'materials quiz';
+  gap: 20px;
+  align-items: start;
+  max-width: 1440px;
+}
+.topic-study-card {
+  min-width: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dce3ed;
+  border-radius: 16px;
+}
+.topic-study-materials {
+  grid-area: materials;
+}
+.topic-study-objectives {
+  grid-area: objectives;
+}
+.topic-study-quiz {
+  grid-area: quiz;
+  border-top: 3px solid #c59b55;
+}
+.topic-study-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.site-workspace .topic-study-section-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.topic-study-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #193451;
+  background: #eef3fa;
+}
+.topic-study-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #64748b;
+  font-size: 12px;
+}
+.topic-study-count {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.topic-study-document {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  margin-top: 12px;
+  background: #f7f9fc;
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+}
+.topic-study-document strong {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.topic-study-document p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.topic-study-layout .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.topic-study-objectives ul {
+  padding-left: 21px;
+  margin: 0;
+}
+.topic-study-objectives li {
+  padding-left: 3px;
+  margin: 10px 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.topic-study-objectives li::marker {
+  color: #ad803e;
+}
+.topic-study-quiz p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+.topic-study-layout .muted {
+  line-height: 1.7;
+}
+.topic-study-card :focus-visible {
+  outline: 3px solid #608bd3;
+  outline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .site-workspace .topic-study-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'materials' 'objectives' 'quiz';
+    gap: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .topic-study-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+  .topic-study-document {
+    padding: 16px;
+  }
+  .topic-study-count {
+    white-space: normal;
+    text-align: right;
+  }
+  .topic-study-section-heading {
+    gap: 10px;
+  }
+}
