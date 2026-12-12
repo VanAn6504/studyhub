@@ -288,6 +288,20 @@ export default function CourseDashboard({
             : route.view === 'new-class'
               ? 'classes'
               : route.view
+  const classSelector = ((!teacher && courseRuns.length > 1) || (teacher && route.view === 'report')) && (
+    <label className="workspace-class-selector">
+      <span className={route.view === 'pdf' ? 'sr-only' : undefined}>Lớp học</span>
+      <select aria-label="Lớp học" value={route.runId}
+        onChange={(e) => go(route.view, { runId: e.target.value })}>
+        <option value="">Chọn lớp học</option>
+        {courseRuns.map((value) => (
+          <option value={value.id} key={value.id}>
+            {value.code}{value.data_origin === 'synthetic' ? ' · Mô phỏng' : ''}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
   return (
     <div
       className={`app-shell course-dashboard learning-shell has-course ${collapsed ? 'nav-collapsed' : ''} ${route.view === 'pdf' ? 'is-reading' : ''} studio-view-${route.view}`}
@@ -487,6 +501,8 @@ export default function CourseDashboard({
                       </span>
                     )}
                 </div>
+                {(narrow || (route.view === 'pdf' && classSelector)) && <div className="course-context-tools">
+                {route.view === 'pdf' && classSelector}
                 {narrow && (
                   <div className="workspace-actions">
                     <button
@@ -497,29 +513,13 @@ export default function CourseDashboard({
                       onClick={() => narrow ? setDrawer(true) : setCollapsed(value => !value)}
                     >
                       <Icon name="menu" />
-                      Điều hướng
+                      <span className="reader-nav-caption">Điều hướng</span>
                     </button>
                   </div>
                 )}
+                </div>}
               </div>
-              {((!teacher && courseRuns.length > 1) || (teacher && route.view === 'report')) && (
-                <label className="workspace-class-selector">
-                  Lớp học
-                  <select
-                    aria-label="Lớp học"
-                    value={route.runId}
-                    onChange={(e) => go(route.view, { runId: e.target.value })}
-                  >
-                    <option value="">Chọn lớp học</option>
-                    {courseRuns.map((value) => (
-                      <option value={value.id} key={value.id}>
-                        {value.code}
-                        {value.data_origin === 'synthetic' ? ' · Mô phỏng' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              {route.view !== 'pdf' && classSelector}
               {teacher && route.view === 'classes' && (
                 <>
                   <div className="section-heading">

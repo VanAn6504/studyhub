@@ -29,6 +29,7 @@ const issueLabels: Record<string, string> = {
   possible_cover: 'Có thể là trang bìa',
   excluded_kind: 'Loại nội dung không dùng tự động',
   manual_transcription: 'Bản phiên chép cần kiểm tra',
+  ocr_transcription: 'Phiên chép từ OCR đã được giảng viên kiểm tra',
   page_text_limit:
     'Trang quá dày chữ để dùng tự động; cần chọn hoặc phiên chép nội dung đã kiểm tra',
 }
@@ -68,12 +69,22 @@ export default function RagDocumentPanel({
   const [pageIndex, setPageIndex] = useState(0)
   const [pageTotal, setPageTotal] = useState(0)
   const [transcription, setTranscription] = useState('')
+  const [transcriptionOrigin, setTranscriptionOrigin] = useState<'manual' | 'ocr'>('manual')
+  const [ocrDraft, setOcrDraft] = useState<{ confidence: number | null; truncated: boolean } | null>(null)
+  const [ocrError, setOcrError] = useState('')
+  const transcriptionPanel = useRef<HTMLDetailsElement>(null)
+  const ocrFlight = useRef(false)
   const [preview, setPreview] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const statusFlight = useRef<{ key: string; promise: Promise<RagStatus> } | null>(null)
   const page = pages.find((p) => p.pdf_page === selected)
+  const ocrSelection = useRef('')
+  ocrSelection.current = `${versionId}:${page?.pdf_page}:${page?.revision}`
   const processing = state?.status === 'processing' || state?.status === 'queued'
   const canReview = !!state?.enabled && !state.legacy && !processing && !busy
+  useEffect(() => {
+    setTranscription(''); setOcrDraft(null); setOcrError(''); setTranscriptionOrigin('manual')
+  }, [versionId, selected])
   const fail = useCallback(
     (value: unknown) => {
       setError(errorMessage(value))
@@ -175,17 +186,45 @@ export default function RagDocumentPanel({
         {
           method: 'PATCH',
           csrfToken,
-          body: { revision: page.revision, action, ...(text ? { transcription: text } : {}) },
+          body: { revision: page.revision, action, ...(text ? { transcription: text, transcription_origin: transcriptionOrigin } : {}) },
         },
       )
       setState(value)
       setRefresh((v) => v + 1)
       setTranscription('')
+      setOcrDraft(null)
+      setOcrError('')
+      setTranscriptionOrigin('manual')
     } catch (value) {
       fail(value)
     } finally {
       setBusy(false)
     }
+  }
+  async function readOcr() {
+    if (!page || busy || ocrFlight.current) return
+    ocrFlight.current = true
+    const target = ocrSelection.current
+    setBusy(true)
+    setOcrError('')
+    try {
+      const draft = await request<{ text: string; confidence: number | null; truncated: boolean }>(
+        `/document-versions/${versionId}/rag/pages/${page.pdf_page}/ocr`,
+        { method: 'POST', csrfToken, body: { revision: page.revision } },
+      )
+      if (ocrSelection.current !== target) return
+      setTranscription(draft.text)
+      setOcrDraft(draft)
+      setTranscriptionOrigin('ocr')
+      setPreview(true)
+      if (transcriptionPanel.current) transcriptionPanel.current.open = true
+    } catch (value) {
+      if (ocrSelection.current === target) {
+        setOcrError(errorMessage(value))
+        if (value instanceof ApiError && value.status === 401) onExpired()
+      }
+    }
+    finally { ocrFlight.current = false; setBusy(false) }
   }
   return (
     <section className="rag-document" aria-label="Trợ giảng cho phiên bản PDF">
@@ -284,7 +323,7 @@ export default function RagDocumentPanel({
           {state?.status === 'needs_review' && (
             <p className="notice">
               Nguồn sẵn sàng một phần: chỉ trang đủ điều kiện đã chuẩn bị xong được dùng. Các trang
-              ít chữ/scan cần đối chiếu hoặc phiên chép; hệ thống chưa thực hiện OCR.
+              ít chữ/scan cần đối chiếu hoặc phiên chép. Có thể dùng OCR local để tạo bản nháp rồi kiểm tra trước khi cho phép.
             </p>
           )}
         </details>
@@ -375,6 +414,8 @@ export default function RagDocumentPanel({
                 onChange={(e) => {
                   setSelected(Number(e.target.value))
                   setTranscription('')
+                  setOcrDraft(null)
+                  setTranscriptionOrigin('manual')
                 }}
               >
                 {pages.map((p) => (
@@ -435,8 +476,18 @@ export default function RagDocumentPanel({
                       Loại trang khỏi trợ giảng
                     </button>
                   </div>
-                  <details>
+                  <details ref={transcriptionPanel}>
                     <summary>Thêm bản phiên chép cho trang {page.pdf_page}</summary>
+                    <button className="button button-secondary" disabled={!canReview}
+                      onClick={() => void readOcr()}>
+                      {busy ? 'Đang xử lý…' : 'Đọc chữ từ ảnh (OCR Việt–Anh)'}
+                    </button>
+                    {ocrError && <p role="alert" className="notice error">{ocrError}</p>}
+                    {ocrDraft && <p role="status">
+                      Đã tạo bản nháp OCR local, chưa dùng làm nguồn. Hãy đối chiếu PDF và sửa chữ trước khi lưu.
+                      {ocrDraft.confidence !== null && ocrDraft.confidence < 65 && ' Chữ có thể chưa rõ, cần kiểm tra kỹ.'}
+                      {ocrDraft.truncated && ' Trang dài: bản nháp chỉ chứa 3500 ký tự đầu; hãy kiểm tra phần bị thiếu.'}
+                    </p>}
                     <form
                       onSubmit={(e) => {
                         e.preventDefault()
@@ -444,9 +495,11 @@ export default function RagDocumentPanel({
                       }}
                     >
                       <fieldset disabled={!canReview}>
-                        <label>
+                        <label htmlFor={`ocr-transcription-${versionId}-${page.pdf_page}`}>
                           Văn bản đã đối chiếu (20–3500 ký tự)
+                        </label>
                           <textarea
+                            id={`ocr-transcription-${versionId}-${page.pdf_page}`}
                             required
                             minLength={20}
                             maxLength={3500}
@@ -454,7 +507,6 @@ export default function RagDocumentPanel({
                             value={transcription}
                             onChange={(e) => setTranscription(e.target.value)}
                           />
-                        </label>
                         <button className="button button-secondary">
                           Lưu phiên chép và cho phép trang
                         </button>

@@ -967,28 +967,23 @@ export default function LearningWorkspace({
         )}
         {route.view === 'pdf' && selectedVersion && (
           <>
-            {route.topicId && topic && (
+            {((route.topicId && topic) || (fromCitation && !chatOpen)) && (
               <div className="reader-topic-context">
-                <span>
+                {route.topicId && topic && <span>
                   Chủ đề {topic.code} · {topic.title}
-                </span>
-                {topic.quiz && !teacher && (
+                </span>}
+                <div className="reader-context-actions">
+                {fromCitation && !chatOpen && <button className="text-button" onClick={() => {
+                  setChatOpen(true)
+                  setChatVisited(true)
+                }}>Trở lại hội thoại</button>}
+                {topic?.quiz && !teacher && (
                   <button className="text-button" onClick={() => go('quiz')}>
                     Chuyển sang quiz
                   </button>
                 )}
+                </div>
               </div>
-            )}
-            {fromCitation && (
-              <button
-                className="text-button return-to-chat"
-                onClick={() => {
-                  setChatOpen(true)
-                  setChatVisited(true)
-                }}
-              >
-                Trở lại hội thoại
-              </button>
             )}
             <div className="workspace-reader">
               <Suspense fallback={<p role="status">Đang mở trình xem PDF…</p>}>

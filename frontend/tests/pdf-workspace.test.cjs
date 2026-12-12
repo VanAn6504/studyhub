@@ -326,6 +326,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
       if (method === 'POST') {
         const data = request.postDataJSON()
         ;(reader.chatPosts ||= []).push(data)
+        if (reader.chatGate) await reader.chatGate
         if (reader.chatFailOnce) {
           reader.chatFailOnce = false
           await route.fulfill({status:503,json:{error:{code:'CHAT_UNAVAILABLE',message:'Provider fixture chưa sẵn sàng.'}}})
@@ -878,9 +879,9 @@ test('virtual reader keeps visible-only logs, Enter navigation, outline, search 
     assert.equal(f.events.length,before,'Pixel scrolling/zoom does not duplicate page events')
     await screenshot(p,'reader-desktop.png')
     await input.fill('3');await input.press('Enter');await p.locator('.pdf-page[data-page="3"] .pdf-text summary').click()
-    await p.getByText('Trang này không có lớp văn bản. Có thể là ảnh/scan; StudyHub chưa có OCR.',{exact:true}).waitFor()
+    await p.getByText('Trang này không có lớp văn bản để đọc trực tiếp; nội dung có thể nằm trong ảnh/scan.',{exact:true}).waitFor()
     assert.deepEqual(f.errors,[])
-  }catch(error){await screenshot(p,'virtual-reader-failure.png');console.log(await p.locator('.pdf-search').innerText());throw error}finally{await f.context.close()}
+  }catch(error){console.log(error);await screenshot(p,'virtual-reader-failure.png');console.log(await p.locator('.pdf-search').allTextContents());throw error}finally{await f.context.close()}
 })
 
 test(
@@ -1160,6 +1161,56 @@ test(
   },
 )
 
+test('compact PDF workspace preserves reading height with display menu and class selector', {timeout:90000}, async()=>{
+ const {readerPdf}=require('./fixtures.cjs')
+ const f=await workspace('student',false,{pdf:readerPdf(),count:160,kind:'textbook',switchPracticeRun:true}),p=f.page
+ const dimensions=[]
+ try{
+  await openPdf(p,p.getByRole('button',{name:'Đọc tài liệu',exact:true}),2)
+  await waitForEventTotal(f,2)
+  await p.evaluate(()=>document.fonts.ready)
+  await p.waitForLoadState('networkidle')
+  for(const width of [1920,1280,390]){
+   await p.setViewportSize({width,height:900})
+   await p.waitForFunction(()=>![...document.querySelectorAll('.learning-content > [role="status"]')]
+    .some(el=>el.textContent.includes('Đang gửi')))
+   const scroll=p.locator('.reader-v2 .pdf-scroll')
+   const before=await scroll.boundingBox()
+   const summary=p.locator('.pdf-display-options > summary')
+   await summary.click()
+   await p.getByRole('combobox',{name:'Chế độ đọc',exact:true}).waitFor()
+   const opened=await scroll.boundingBox()
+   dimensions.push({width,closed:before,opened})
+   await screenshot(p,`reader-menu-${width}.png`)
+   if(process.env.UI_SCREENSHOT_DIR)await fs.writeFile(path.join(process.env.UI_SCREENSHOT_DIR,'reader-dimensions.json'),JSON.stringify(dimensions,null,2))
+   if(!process.env.UI_LAYOUT_BASELINE){
+    assert.ok(Math.abs(before.height-opened.height)<2,'Menu overlays the PDF instead of shrinking it')
+    assert.ok(opened.height>=(width>=1280?500:400),`Reading surface has enough height at ${width}`)
+    const menu=await p.locator('.pdf-display-controls').boundingBox()
+    assert.ok(menu.x>=0&&menu.x+menu.width<=width+1,'Menu fits viewport')
+    await summary.press('Escape')
+    assert.equal(await p.locator('.pdf-display-options').getAttribute('open'),null)
+    await summary.click()
+    await p.locator('.pdf-document-heading strong').click()
+    assert.equal(await p.locator('.pdf-display-options').getAttribute('open'),null)
+   }else{await summary.click()}
+   await screenshot(p,`reader-compact-${width}.png`)
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  if(!process.env.UI_LAYOUT_BASELINE){
+   await p.setViewportSize({width:1280,height:900})
+   assert.equal(await p.locator('.course-context').getByRole('combobox',{name:'Lớp học',exact:true}).count(),1)
+   await p.getByRole('button',{name:'Chatbox AI',exact:true}).click()
+   await p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true}).fill('Bản nháp trong khi đọc PDF')
+   const rect=await p.locator('.reader-v2 .pdf-scroll').boundingBox()
+   assert.ok(rect.height>=500,'Chat does not consume PDF reading height')
+   await screenshot(p,'reader-chat-1280.png')
+  }
+  assert.deepEqual(f.errors,[])
+  if(process.env.UI_SCREENSHOT_DIR)await fs.writeFile(path.join(process.env.UI_SCREENSHOT_DIR,'reader-dimensions.json'),JSON.stringify(dimensions,null,2))
+ }finally{await f.context.close()}
+})
+
 test('mobile reader/chat/citation and drawer preserve the reading session and draft', {timeout:60000}, async()=>{
  const f=await workspace(),p=f.page
  try{
@@ -1220,14 +1271,15 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
   await input.fill('Giải thích bài này')
   await input.press('Enter')
   await p.getByRole('alert').filter({hasText:'Provider fixture'}).waitFor()
-  assert.equal(await input.inputValue(),'Giải thích bài này')
+  assert.equal(await input.inputValue(),'')
+  assert.equal(await p.getByLabel('Tin nhắn trợ giảng',{exact:true}).getByText('Bạn: Giải thích bài này',{exact:true}).count(),1)
   const original=reader.chatPosts[0]
   assert.equal(original.document_version_id,'version-fixture');assert.equal(original.pdf_page,2)
   await p.getByRole('button',{name:'Đóng trợ giảng',exact:true}).click()
   await p.getByRole('button',{name:'Chatbox AI',exact:true}).click()
-  assert.equal(await input.inputValue(),'Giải thích bài này')
-  await p.getByRole('button',{name:'Thử gửi lại câu hỏi',exact:true}).click()
-  await p.waitForFunction(()=>document.querySelector('textarea')?.value==='')
+  assert.equal(await input.inputValue(),'')
+  await p.getByRole('button',{name:'Thử lại câu hỏi này',exact:true}).click()
+  await p.waitForFunction(()=>document.querySelectorAll('.chat-turn').length===2 && !document.querySelector('.chat-send-spinner'))
   assert.equal(reader.chatPosts.length, 2, 'Enter and retry each submit once')
   assert.equal(reader.chatPosts[1].request_key,original.request_key,'Same context retries keep request key')
   const history=p.getByLabel('Tin nhắn trợ giảng',{exact:true})
@@ -1274,6 +1326,82 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
  }finally{await f.context.close()}
 })
 
+test('tutor clears composer while waiting and retries from history without losing a new draft', {timeout:60000}, async()=>{
+ let release
+ const reader={chatFailOnce:true,chatGate:new Promise(resolve=>{release=resolve})}
+ const f=await workspace('student',false,reader),p=f.page
+ try{
+  await openPdf(p,p.getByRole('button',{name:'Đọc tài liệu',exact:true}),2)
+  await p.getByRole('button',{name:'Chatbox AI',exact:true}).click()
+  const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+  await input.fill('Giải thích bài này')
+  await input.press('Enter')
+  await p.getByText('Trợ giảng đang tìm nguồn và trả lời…',{exact:true}).waitFor()
+  assert.equal(await input.inputValue(),'')
+  assert.equal(reader.chatPosts.length,1)
+  const original=reader.chatPosts[0]
+  release()
+  await p.getByRole('alert').filter({hasText:'Provider fixture'}).waitFor()
+  await input.fill('Nháp câu hỏi khác chưa gửi')
+  await p.getByRole('button',{name:'Thử lại câu hỏi này',exact:true}).click()
+  await p.waitForFunction(()=>!document.querySelector('.chat-send-spinner'))
+  assert.equal(await input.inputValue(),'Nháp câu hỏi khác chưa gửi')
+  assert.equal(reader.chatPosts.length,2)
+  assert.equal(reader.chatPosts[1].request_key,original.request_key)
+  assert.equal(reader.chatPosts[1].document_version_id,original.document_version_id)
+  assert.equal(reader.chatPosts[1].pdf_page,original.pdf_page)
+  assert.equal(await p.getByLabel('Tin nhắn trợ giảng',{exact:true}).getByText('Bạn: Giải thích bài này',{exact:true}).count(),1)
+  reader.chatFailOnce=true
+  await input.press('Enter')
+  await p.getByRole('alert').filter({hasText:'Provider fixture'}).waitFor()
+  await input.fill('Câu tiếp theo vẫn gửi được')
+  await input.press('Enter')
+  await p.waitForFunction(()=>!document.querySelector('.chat-send-spinner'))
+  assert.equal(await p.getByLabel('Tin nhắn trợ giảng',{exact:true}).getByText('Bạn: Nháp câu hỏi khác chưa gửi',{exact:true}).count(),1)
+  assert.equal(await p.getByRole('button',{name:'Thử lại câu hỏi này',exact:true}).count(),1)
+ }finally{release();await f.context.close()}
+})
+
+test('teacher OCR is a local draft until explicit review and preserves text on engine error',{timeout:60000},async()=>{
+ let ocrCalls=0,patches=[]
+ const text='Học máy có giám sát dùng dữ liệu có nhãn. Labeled dataset.'
+ const state={enabled:true,legacy:false,status:'needs_review',document_status:'published',usable_pages:0,total_pages:3,counts:{automatic:0,checked:0,needs_review:1,excluded:0}}
+ const source={pdf_page:2,revision:'a'.repeat(64),state:'needs_review',issues:['contains_images'],usable_segments:0,text:'',has_transcription:false,text_only:false}
+ const f=await workspace('teacher',false,{onPage:async p=>{
+  await p.route('**/api/v1/document-versions/*/rag',route=>route.fulfill({json:state}))
+  await p.route('**/api/v1/document-versions/*/rag/pages?*',route=>route.fulfill({json:{items:[source],total:1,limit:10,offset:0}}))
+  await p.route('**/api/v1/document-versions/*/rag/pages/2/ocr',async route=>{
+   ocrCalls++
+   assert.deepEqual(route.request().postDataJSON(),{revision:source.revision})
+   await route.fulfill(ocrCalls===1?{status:503,json:{error:{code:'OCR_UNAVAILABLE',message:'OCR fixture chưa sẵn sàng.'}}}:{json:{text,confidence:58,truncated:true,status:'draft',languages:['vie','eng'],document_version_id:'version-fixture',pdf_page:2,revision:source.revision}})
+  })
+  await p.route('**/api/v1/document-versions/*/rag/pages/2',async route=>{patches.push(route.request().postDataJSON());await route.fulfill({json:state})})
+ }}),p=f.page
+ try{
+  const detail=p.locator('.workspace-document-detail:visible')
+  await detail.getByRole('button',{name:'Kiểm tra nguồn',exact:true}).click()
+  await detail.getByText('Thêm bản phiên chép cho trang 2',{exact:true}).click()
+  const input=detail.getByLabel('Văn bản đã đối chiếu (20–3500 ký tự)',{exact:true})
+  await input.fill('Phiên chép đang soạn phải được giữ khi OCR lỗi.')
+  const ocr=detail.getByRole('button',{name:'Đọc chữ từ ảnh (OCR Việt–Anh)',exact:true})
+  await ocr.click()
+  await detail.getByRole('alert').filter({hasText:'OCR fixture'}).waitFor()
+  assert.equal(await input.inputValue(),'Phiên chép đang soạn phải được giữ khi OCR lỗi.')
+  await ocr.click()
+  await detail.getByRole('status').filter({hasText:'Đã tạo bản nháp OCR local'}).waitFor()
+  assert.equal(await input.inputValue(),text)
+  assert.equal(patches.length,0,'OCR never approves a source automatically')
+  assert.match(await detail.getByRole('status').filter({hasText:'Đã tạo bản nháp OCR local'}).innerText(),/3500 ký tự đầu/)
+  await input.fill(text+' Đã đối chiếu PDF.')
+  await detail.getByRole('button',{name:'Lưu phiên chép và cho phép trang',exact:true}).click()
+  await p.waitForLoadState('networkidle')
+  assert.equal(patches.length,1)
+  assert.equal(patches[0].transcription_origin,'ocr')
+  assert.equal(patches[0].revision,source.revision)
+  assert.equal(patches[0].transcription,text+' Đã đối chiếu PDF.')
+ }finally{await f.context.close()}
+})
+
 test('tutor mobile keeps composer visible and draft while closing, without forcing focus', {timeout:60000}, async()=>{
  const f=await workspace(),p=f.page
  try{
@@ -1307,7 +1435,7 @@ test('page-list fallback, scan notice, search empty and withdrawn PDF have usabl
   await p.getByRole('button',{name:'Tìm trong PDF',exact:true}).click()
   await p.getByLabel('Tìm văn bản trong PDF',{exact:true}).fill('no-such-phrase')
   await p.getByLabel('Tìm văn bản trong PDF',{exact:true}).press('Enter')
-  await p.getByText('Không tìm thấy văn bản. Trang scan/ảnh chưa được OCR.',{exact:true}).waitFor()
+  await p.getByText('Không tìm thấy trong lớp văn bản của PDF. Nội dung nằm trong ảnh/scan có thể không tìm được.',{exact:true}).waitFor()
   await p.getByRole('button',{name:'Về chủ đề',exact:true}).click()
   reader.denied=true
   await p.getByRole('button',{name:'Đọc tài liệu',exact:true}).click()

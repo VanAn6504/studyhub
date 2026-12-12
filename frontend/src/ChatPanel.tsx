@@ -4,6 +4,8 @@ import { ApiError, errorMessage, listAll, request } from './api'
 import type { CourseRun } from './api'
 import type { ChatSession, ChatTurn, Citation, TutorReading } from './ragTypes'
 
+type SendQuestion = { message: string; key: string; topicId: string | null; reading: TutorReading | null }
+
 export default function ChatPanel({
   run,
   csrfToken,
@@ -46,7 +48,12 @@ export default function ChatPanel({
   selectedSession.current = sessionId
   const initialHistory = useRef<{id: string; turns: ChatTurn[]} | null>(null)
   const sendFlight = useRef(false)
-  const [submitted, setSubmitted] = useState('')
+  const [outgoing, setOutgoing] = useState<{
+    message: string; key: string; topicId: string | null; reading: TutorReading | null
+    status: 'pending' | 'failed'
+  } | null>(null)
+  const [failedQuestions, setFailedQuestions] = useState<SendQuestion[]>([])
+  const submitted = outgoing?.message || ''
   const retry = useRef<{ message: string; key: string; topicId: string | null; reading: TutorReading | null } | null>(null)
   const canWrite = run.status === 'active' && run.data_origin === 'real'
   useEffect(() => {
@@ -137,8 +144,8 @@ export default function ChatPanel({
   }, [active, loading])
   useEffect(() => {
     if (active && historyBox.current) historyBox.current.scrollTop = historyBox.current.scrollHeight
-  }, [active, turns, submitted])
-  async function newSession() {
+  }, [active, turns, submitted, failedQuestions])
+  async function newSession(clearDraft = true) {
     const session = await request<ChatSession>(`/course-runs/${run.id}/chat-sessions`, {
       method: 'POST',
       csrfToken,
@@ -146,7 +153,7 @@ export default function ChatPanel({
     if (alive.current) {
       setSessions((v) => [session, ...v])
       setSessionId(session.id)
-      setQuestion('')
+      if (clearDraft) { setQuestion(''); setOutgoing(null); setFailedQuestions([]) }
       retry.current = null
     }
     return session.id
@@ -162,7 +169,6 @@ export default function ChatPanel({
     if (optionsMenu.current) optionsMenu.current.open = false
     setBusy(true)
     setError('')
-    setSubmitted(message)
     const requestKey =
       key ||
       (retry.current?.message === message && retry.current.topicId === contextTopicId &&
@@ -170,28 +176,36 @@ export default function ChatPanel({
         retry.current.reading?.pdf_page === contextReading?.pdf_page && retry.current.reading?.skill_id === contextReading?.skill_id
         ? retry.current.key
         : crypto.randomUUID())
+    if (message === question.trim()) setQuestion('')
+    setOutgoing({ message, key: requestKey, topicId: contextTopicId, reading: contextReading, status: 'pending' })
     try {
-      const id = sessionId || (await newSession())
+      const id = sessionId || (await newSession(false))
       retry.current = { message, key: requestKey, topicId: contextTopicId, reading: contextReading }
-      await request<ChatTurn>(`/chat-sessions/${id}/messages`, {
+      const result = await request<ChatTurn>(`/chat-sessions/${id}/messages`, {
         method: 'POST',
         csrfToken,
         body: { skill_id: contextReading?.skill_id || null, message, request_key: requestKey, topic_id: contextTopicId || null,
           document_version_id: contextReading?.document_version_id || null, pdf_page: contextReading?.pdf_page || null },
       })
       if (alive.current) {
-        setQuestion('')
+        setTurns(values => values.some(turn => turn.id === result.id || (result.request_key && turn.request_key === result.request_key))
+          ? values.map(turn => turn.id === result.id || (result.request_key && turn.request_key === result.request_key) ? result : turn)
+          : [...values, result])
+        setFailedQuestions(values => values.filter(value => value.key !== requestKey))
+        setOutgoing(null)
         retry.current = null
         setRefresh((v) => v + 1)
       }
     } catch (value) {
       if (alive.current) {
-        setQuestion(message)
+        setFailedQuestions(values => [...values.filter(value => value.key !== requestKey),
+          { message, key: requestKey, topicId: contextTopicId, reading: contextReading }])
+        setOutgoing(null)
         fail(value)
       }
     } finally {
       sendFlight.current = false
-      if (alive.current) { setBusy(false); setSubmitted('') }
+      if (alive.current) setBusy(false)
     }
   }
   return (
@@ -226,6 +240,8 @@ export default function ChatPanel({
               onChange={(e) => {
                 setSessionId(e.target.value)
                 setQuestion('')
+                setOutgoing(null)
+                setFailedQuestions([])
                 setError('')
                 retry.current = null
               }}
@@ -305,7 +321,9 @@ export default function ChatPanel({
             </p>
             <p className="chat-answer">
               <strong>Trợ giảng:</strong>{' '}
-              {turn.status === 'pending'
+              {outgoing && outgoing.key === turn.request_key && outgoing.status === 'pending'
+                ? 'Trợ giảng đang tìm nguồn và trả lời…'
+                : turn.status === 'pending'
                 ? 'Đang xử lý. Hãy tải lại lịch sử sau ít giây.'
                 : turn.status === 'provider_error'
                   ? 'Mô hình chưa trả lời được. Có thể thử lại câu hỏi này.'
@@ -319,7 +337,7 @@ export default function ChatPanel({
                 </button>
               ))}
             </div>
-            {(turn.status === 'provider_error' || turn.status === 'pending') && canWrite && (
+            {(turn.status === 'provider_error' || turn.status === 'pending') && canWrite && !busy && (
               <button
                 className="text-button"
                 disabled={busy}
@@ -331,7 +349,22 @@ export default function ChatPanel({
             )}
           </article>
         ))}
-        {busy && submitted && <article className="chat-turn"><p><strong>Bạn:</strong> {submitted}</p><p role="status">Trợ giảng đang tìm nguồn và trả lời…</p></article>}
+        {failedQuestions.filter(value => value.key !== outgoing?.key && !turns.some(turn => turn.request_key === value.key)).map(value => (
+          <article className="chat-turn" key={value.key}>
+            <p><strong>Bạn:</strong> {value.message}</p>
+            <p>Chưa nhận được câu trả lời. Bạn có thể thử lại câu hỏi này.</p>
+            {canWrite && <button className="text-button" disabled={busy}
+              onClick={() => void send(value.message, value.key, value.topicId, value.reading)}>
+              Thử lại câu hỏi này
+            </button>}
+          </article>
+        ))}
+        {outgoing && !turns.some(turn => turn.request_key === outgoing.key) && (
+          <article className="chat-turn">
+            <p><strong>Bạn:</strong> {outgoing.message}</p>
+            <p role="status">Trợ giảng đang tìm nguồn và trả lời…</p>
+          </article>
+        )}
       </div>
       <form
         className="chat-composer"

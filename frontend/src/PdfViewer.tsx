@@ -74,6 +74,7 @@ export default function PdfViewer({
     [searchError, setSearchError] = useState('')
   const root = useRef<HTMLElement>(null),
     scroll = useRef<HTMLDivElement>(null)
+  const displayOptions = useRef<HTMLDetailsElement>(null)
   const pageNow = useRef(initialPage),
     incomingPage = useRef(initialPage),
     anchor = useRef<ReadingPosition>({ page: initialPage, fraction: 0 })
@@ -534,8 +535,16 @@ export default function PdfViewer({
         setNavigation(false)
       }
     }
+    function outsideOptions(event: PointerEvent) {
+      if (event.target instanceof Node && displayOptions.current && !displayOptions.current.contains(event.target))
+        displayOptions.current.open = false
+    }
     window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
+    document.addEventListener('pointerdown', outsideOptions)
+    return () => {
+      window.removeEventListener('keydown', escape)
+      document.removeEventListener('pointerdown', outsideOptions)
+    }
   }, [])
   return (
     <section
@@ -616,7 +625,15 @@ export default function PdfViewer({
         >
           <Icon name="search" size={18}/><span className="sr-only">Tìm trong PDF</span>
         </button>
-        <details className="pdf-display-options">
+        <details className="pdf-display-options" ref={displayOptions} onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            if (displayOptions.current) {
+              displayOptions.current.open = false
+              displayOptions.current.querySelector('summary')?.focus()
+            }
+          }
+        }}>
           <summary>Tùy chọn hiển thị</summary>
           <div className="pdf-display-controls">
             <label>
@@ -720,7 +737,7 @@ export default function PdfViewer({
               : searchDone
                 ? hits.length
                   ? `${hit + 1}/${hits.length} kết quả${hits.length === 10000 ? ' (tối đa 10.000)' : ''} · trang PDF ${hits[hit].page}`
-                  : 'Không tìm thấy văn bản. Trang scan/ảnh chưa được OCR.'
+                  : 'Không tìm thấy trong lớp văn bản của PDF. Nội dung nằm trong ảnh/scan có thể không tìm được.'
                 : 'Nhập cụm từ và nhấn Enter hoặc Tìm.'}
           </div>
           {searchError && <p role="alert">{searchError}</p>}

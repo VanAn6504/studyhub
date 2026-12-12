@@ -344,9 +344,10 @@
   }
 }
 
-.pdf-display-options {
+.reader-v2 .pdf-toolbar .pdf-display-options {
+  position: relative;
+  margin: 0 0 0 auto;
   max-width: 100%;
-  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -357,15 +358,28 @@
   border-radius: 10px;
   background: white;
 }
-.pdf-display-options[open] { flex-basis: 100%; }
+.reader-v2 .pdf-toolbar .pdf-display-options[open] { flex-basis: auto; padding: 0; border: 0; }
 .pdf-display-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 7px);
+  right: 0;
+  width: min(320px, calc(100vw - 56px));
+  max-height: min(340px, 50dvh);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line, #d9e2ef);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 12px 28px #142d4e24;
 }
+.reader-v2 .pdf-display-controls > label { grid-column: 1 / -1; }
+.reader-v2 .pdf-display-controls select { width: 100%; }
 
 .reader-v2 .pdf-toolbar { background: var(--surface); border-color: var(--line); }
 .reader-v2 .pdf-toolbar .pdf-display-options { box-shadow: none; }

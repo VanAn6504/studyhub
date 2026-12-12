@@ -139,7 +139,7 @@ export default function PdfPage({
         <details className="pdf-text">
           <summary>Đọc văn bản của trang</summary>
           <p>
-            {text || 'Trang này không có lớp văn bản. Có thể là ảnh/scan; StudyHub chưa có OCR.'}
+            {text || 'Trang này không có lớp văn bản để đọc trực tiếp; nội dung có thể nằm trong ảnh/scan.'}
           </p>
         </details>
       )}
