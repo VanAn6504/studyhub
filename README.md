@@ -271,9 +271,9 @@ docker compose exec -T backend python -m app.seed_prediction_demo --course-code 
 
 Giảng viên upload PDF nháp, xem trước rồi bấm **Công bố và dùng cho trợ giảng** ngay trên thẻ phiên bản PDF. Một thao tác công bố tài liệu và cho phép phiên bản đó làm nguồn; hệ thống tự trích văn bản, lọc trang có cảnh báo và tạo embedding trong nền. **Chỉ công bố PDF** vẫn có sẵn để phát tài liệu mà chưa bật nguồn mới cho chatbot. Trạng thái hiển thị **Đang chuẩn bị nguồn**, **Sẵn sàng**, **Có trang cần kiểm tra**, lỗi hoặc **Đã tắt**. Không cần thao tác trích/duyệt từng đoạn/lập chỉ mục trong luồng chính.
 
-**Cho phép tài liệu** khác với **giảng viên đã kiểm tra trang**. Các đoạn mới vẫn giữ review_status=pending; auto_eligible ghi riêng điều kiện sử dụng tự động, không giả mạo reviewed_by/reviewed_at. Trang đầu nghi là bìa, mục lục, ít chữ, trích lỗi hoặc phiên chép chưa kiểm tra bị giữ lại. Trang có ảnh nhưng trích đủ chữ được dùng theo chế độ **chỉ dùng phần chữ**, không hiểu/OCR ảnh; mã nguồn chỉ nằm trong ảnh vẫn cần bản phiên chép. Logo/ảnh trang trí không khiến giảng viên phải duyệt mọi slide. Bộ lọc có thể loại nhầm/bỏ sót, không chứng minh nội dung đúng.
+**Cho phép tài liệu** khác với **giảng viên đã kiểm tra trang**. Các đoạn mới vẫn giữ review_status=pending; auto_eligible ghi riêng điều kiện sử dụng tự động, không giả mạo reviewed_by/reviewed_at. Trang đầu nghi là bìa, mục lục, ít chữ, trích lỗi hoặc phiên chép chưa kiểm tra bị giữ lại. Trang có ảnh nhưng trích đủ chữ được dùng theo chế độ **chỉ dùng phần chữ**, không tự hiểu nội dung ảnh; mã nguồn chỉ nằm trong ảnh vẫn cần bản phiên chép. Logo/ảnh trang trí không khiến giảng viên phải duyệt mọi slide. Bộ lọc có thể loại nhầm/bỏ sót, không chứng minh nội dung đúng.
 
-Mở **Kiểm tra nguồn** trên phiên bản để xem **Chỉ hiện trang cần kiểm tra**, chọn trang, **Đối chiếu PDF trang …** xem PDF cạnh văn bản rồi **Đã đối chiếu, cho phép trang** hoặc **Loại trang khỏi trợ giảng**. Cần bật nguồn trước khi lưu quyết định. Có thể bỏ bộ lọc để xem nguồn tự động và trang đã kiểm tra. Trang ảnh/thiếu chữ: thêm bản phiên chép (20–3500 ký tự) → **Lưu phiên chép và cho phép trang**; đoạn cũ giữ nguyên text/hash và được loại, đoạn mới được ghi riêng. Hệ thống tự cập nhật embedding sau quyết định theo trang. Không có OCR tự động. **Tắt trợ giảng cho bản này** ngừng sử dụng nguồn và ẩn câu trả lời/trích dẫn liên quan trong lịch sử, nhưng PDF vẫn công bố và xem được. Lưu trữ PDF cũng thu hồi nguồn. Không đưa ngân hàng đáp án quiz vào corpus.
+Mở **Kiểm tra nguồn** trên phiên bản để xem **Chỉ hiện trang cần kiểm tra**, chọn trang, **Đối chiếu PDF trang …** xem PDF cạnh văn bản rồi **Đã đối chiếu, cho phép trang** hoặc **Loại trang khỏi trợ giảng**. Cần bật nguồn trước khi lưu quyết định. Có thể bỏ bộ lọc để xem nguồn tự động và trang đã kiểm tra. Trang ảnh/thiếu chữ: thêm bản phiên chép (20–3500 ký tự) → **Lưu phiên chép và cho phép trang**; đoạn cũ giữ nguyên text/hash và được loại, đoạn mới được ghi riêng. Hệ thống tự cập nhật embedding sau quyết định theo trang. OCR local do giảng viên chủ động chạy và đối chiếu, không tự duyệt nguồn. **Tắt trợ giảng cho bản này** ngừng sử dụng nguồn và ẩn câu trả lời/trích dẫn liên quan trong lịch sử, nhưng PDF vẫn công bố và xem được. Lưu trữ PDF cũng thu hồi nguồn. Không đưa ngân hàng đáp án quiz vào corpus.
 
 Corpus chia đoạn trong từng trang, giữ ID/version/trang 1-based và hash, không ghi đè hoặc nhân đôi khi thử lại. Migration `0006_rag_workflow` giữ corpus/review/chat cũ, thêm auto_eligible=false và trạng thái chuẩn bị theo phiên bản. Nguồn đã duyệt của luồng cũ tiếp tục hoạt động; chưa tự bật các đoạn pending cũ. Phiên bản PDF mới cần được bật riêng. Retrieval v1 dùng **embedding đa ngôn ngữ local + BM25**, chỉ lấy nội dung đã kiểm tra hoặc đủ điều kiện tự động trong PDF đã công bố của học phần đang enroll, nguồn không bị tắt và đã chuẩn bị xong; tối đa 4 đoạn. Các thuật ngữ như LayoutBuilder phải xuất hiện trong nguồn. Kiểm tra ID/quote không tự chứng minh mọi diễn giải của mô hình đúng.
 
@@ -351,7 +351,7 @@ Yêu cầu Docker Desktop/Postgres đang chạy, môi trường Python dev, `fro
 
 Trong học phần, dùng sidebar **Tổng quan học phần / Nội dung học phần / Giáo trình và tài liệu bổ sung / Lộ trình & tiến độ / Kết quả**. Có thể thu gọn sidebar; mobile mở **Điều hướng học phần** dưới dạng drawer. Các thao tác cấu hình/làm mới nằm trong **Tùy chọn học phần**. Mở trợ giảng bên cạnh nội dung trên desktop; mobile chuyển giữa tài liệu và hội thoại. Hội thoại và câu hỏi đang nhập được giữ khi đóng panel hoặc xem citation; dùng **Trở lại hội thoại** sau khi xem nguồn.
 
-Viewer mặc định **Từng trang + Vừa trang** cho bài giảng, **Cuộn liên tục + Vừa chiều rộng** cho giáo trình/bổ sung; nhớ lựa chọn theo tài khoản/lớp/loại tài liệu trên trình duyệt. Nhập số trang rồi Enter, chọn mục lục thật hoặc danh sách trang khi PDF không có outline; có zoom, vừa chiều rộng/vừa trang, tìm văn bản bằng Enter/Tìm, chế độ tập trung và fullscreen nếu trình duyệt hỗ trợ. Trang PDF tính từ1, có thể khác số in trên sách. Lớp chữ cho phép chọn/copy; trang ảnh/scan chưa có OCR. Vị trí cục bộ tách tài khoản/lớp/phiên bản; resume server hiện có tiếp tục lưu trang gần nhất. Vị trí đọc và số lượt xem không chứng minh đã hiểu bài.
+Viewer mặc định **Từng trang + Vừa trang** cho bài giảng, **Cuộn liên tục + Vừa chiều rộng** cho giáo trình/bổ sung; nhớ lựa chọn theo tài khoản/lớp/loại tài liệu trên trình duyệt. Nhập số trang rồi Enter, chọn mục lục thật hoặc danh sách trang khi PDF không có outline; có zoom, vừa chiều rộng/vừa trang, tìm văn bản bằng Enter/Tìm, chế độ tập trung và fullscreen nếu trình duyệt hỗ trợ. Trang PDF tính từ1, có thể khác số in trên sách. Lớp chữ cho phép chọn/copy; tìm kiếm chỉ dựa vào lớp chữ gốc của PDF; phiên chép OCR không sửa PDF gốc. Vị trí cục bộ tách tài khoản/lớp/phiên bản; resume server hiện có tiếp tục lưu trang gần nhất. Vị trí đọc và số lượt xem không chứng minh đã hiểu bài.
 
 Chỉ trang đã render và nhìn thấy ổn định500ms mới ghi hoạt động; preload không ghi lượt xem. Chế độ cuộn chỉ vẽ các trang gần vùng đọc và giải phóng canvas cũ. Teacher preview không ghi log sinh viên. Quiz có trạng thái lưu, giữ lựa chọn khi lỗi và nút thử lại; xác nhận trước khi nộp. Không đổi ngưỡng đạt, cách chấm hoặc ý nghĩa dữ liệu cũ.
 
@@ -414,6 +414,34 @@ Cần đủ câu hỏi đã gắn mapping để đánh giá kỹ năng. Quy tắ
 
 ## Hướng triển khai
 
+### Hoàn thiện học phần mẫu và demo dự báo
+
+Hai CLI bổ sung hoạt động trên dữ liệu đã có, không seed lại hoặc huấn luyện model. Chạy từ thư mục `backend`, với `DATABASE_URL` đã xác minh. Khi kiểm thử, database phải có hậu tố `_test`, `PDF_STORAGE_PATH` riêng và provider tắt. Mặc định cả hai CLI chỉ lập kế hoạch trong transaction `READ ONLY`:
+
+```powershell
+.venv/Scripts/python.exe -m app.complete_sample_courses --publish
+.venv/Scripts/python.exe -m app.configure_forecast_demo --course-code MACHINE_LEARNING --student-email student@example.com
+```
+
+Lệnh đầu kiểm tra các học phần mẫu hiện có, nguồn PDF/trang và ít nhất ba câu hỏi logic đã ánh xạ cho mỗi kỹ năng. Nó chỉ đề xuất liên kết tài liệu còn thiếu và phiên bản quiz đủ độ phủ; không sửa câu hỏi, đáp án, lần làm hoặc điểm cũ. Câu của quiz hiện hành được giữ nguyên phiên bản. Nếu các phiên bản câu hỏi xung đột, lệnh dừng để rà soát. Không truyền `--publish` nếu chỉ muốn chuẩn bị bản nháp.
+
+Để áp dụng trên database test, thêm `--apply --expect-plan-sha256 <plan_sha256>` vào **đúng lệnh đã lập kế hoạch**. Nội dung thay đổi sau dry-run sẽ làm digest không khớp và giao dịch bị hủy. Chạy lại không tạo quiz hoặc liên kết trùng. Khi công bố quiz mới, bản cũ chuyển thành retired và lịch sử bài làm vẫn giữ; trạng thái chủ đề có thể được đánh giá lại theo quiz hiện hành.
+
+Lệnh demo yêu cầu tài khoản sinh viên đang hoạt động đã tồn tại. Nó tạo bốn lớp riêng tư, `synthetic`, `invite_only`, không nằm trong catalog: `DEMO_STEADY`, `DEMO_SUPPORT`, `DEMO_NO_DATA`, `DEMO_EARLY`. Chỉ thêm hoạt động mô phỏng có định danh ổn định; không bịa điểm, đáp án quiz hoặc mastery, không đổi ngày lớp thật và không kích hoạt lại enrollment bị vô hiệu. Tính dự báo qua chức năng hiện có; nhãn kết quả phụ thuộc artifact model đang dùng, không được gán sẵn theo tên kịch bản.
+
+Database đang sử dụng bị chặn ghi theo mặc định. Chỉ thêm `--allow-existing-database` khi đã được duyệt kế hoạch dữ liệu cụ thể và sao lưu PostgreSQL **cùng** PDF. Không chạy migration, reset hoặc restore đè để hoàn thiện mẫu. Khi phục hồi, kiểm tra cặp backup trên database/storage cô lập trước; giữ dữ liệu học phát sinh sau backup.
+
+Giao diện dự báo dùng chung nút **Cập nhật đánh giá**, vẫn giữ hai nhánh độc lập: lớp thật dùng engagement theo ngày hoàn tất trong ngày 0–41; lớp mô phỏng dùng baseline mốc 42 ngày. SHAP, cutoff, nguồn dữ liệu và lịch sử giữ theo model tương ứng. Cửa sổ dữ liệu chưa đủ hoặc nằm ngoài phạm vi không được hiển thị thành điểm dự báo.
+
 FastAPI + SQLAlchemy + Alembic; React + TypeScript + Vite + PDF.js; PostgreSQL; Docker Compose và volume private dành cho PDF. Đã có RAG theo trang PDF, duyệt corpus, citation và xử lý thiếu nguồn/provider; cần cấu hình Gemini key và nghiệm thu câu trả lời trước demo.
 
 OULAD dùng cho thí nghiệm mô hình; điểm quiz theo chủ đề dùng cho lộ trình. Kết quả OULAD không được coi là độ chính xác đã xác nhận trên sinh viên StudyHub. Lượt học mô phỏng phải có provenance riêng.
+
+
+### OCR local Việt–Anh cho trang PDF
+
+Trong **Tài liệu → Kiểm tra nguồn**, chọn trang → **Thêm bản phiên chép → Đọc chữ từ ảnh (OCR Việt–Anh)**. Backend tạo bản nháp bằng Poppler/Tesseract trên máy chủ, không gọi Gemini. Giảng viên đối chiếu PDF, sửa chữ/mã nguồn rồi bấm **Lưu phiên chép và cho phép trang**; chỉ lúc này mới dùng workflow duyệt và lập chỉ mục hiện có. Không tự OCR/backfill tài liệu cũ, không sửa PDF gốc hoặc kết quả học tập.
+
+Dockerfile backend bổ sung `poppler-utils`, `tesseract-ocr`, `tesseract-ocr-vie`, `tesseract-ocr-eng`. Khi chạy backend trực tiếp cần cài các công cụ tương ứng vào PATH và đủ `vie`, `eng`; thiếu công cụ thì hiển thị lỗi và vẫn có thể phiên chép thủ công. Không có migration mới. Cần rebuild image backend và frontend khi được phép cập nhật môi trường; sửa source không tự cập nhật container đang chạy.
+
+OCR xử lý từng trang đúng version, yêu cầu quyền chủ học phần/CSRF và kiểm tra lại trạng thái nguồn/revision sau xử lý. Mỗi process backend chỉ nhận một tác vụ OCR đồng thời; mỗi công cụ có timeout, giới hạn kích thước ảnh và kết quả. Bản nháp tối đa 3.500 ký tự, trang dài có cảnh báo cắt ngắn. Đây là nhận dạng chữ, chưa diễn giải được sơ đồ, mũi tên hay cấu trúc mã; chữ nhỏ, dấu tiếng Việt, công thức có thể sai. Confidence của engine không phải độ chính xác đã kiểm chứng.

@@ -17,6 +17,10 @@ from app.rag import corpus_query, extract_corpus, index_corpus, owned_version
 from app.rag_models import DocumentChunk, RagPreparation, RagPageCheckpoint
 from app.rag_policy import automatic_candidate, eligible, eligible_clause, issues
 from app.rag_schemas import PageReviewInput, RagScopeInput
+from app.rag_schemas import PageOcrInput
+from app.config import get_settings
+from app.rag_worker import file_hash
+from app import pdf_ocr
 from app.rag_scope import selected_pages
 from app.security import AuthContext, require_teacher, utcnow
 
@@ -205,7 +209,7 @@ def review_page(version_id: UUID, pdf_page: int, body: PageReviewInput, tasks: B
         index = max(c.chunk_index for c in chunks) + 1
         new = DocumentChunk(document_version_id=version.id, pdf_page=pdf_page, chunk_index=index,
             text=body.transcription, source_hash=hashlib.sha256(f'{version.sha256}:{pdf_page}:{index}:{body.transcription}'.encode()).hexdigest(),
-            extraction_method='manual', flags=['manual_transcription'], kind='content', review_status='pending', revision=1)
+            extraction_method='manual', flags=['manual_transcription'] + (['ocr_transcription'] if body.transcription_origin == 'ocr' else []), kind='content', review_status='pending', revision=1)
         db.add(new)
         chunks.append(new)
     allowed = [c for c in chunks if len(c.text.strip()) >= 20 and (not body.transcription or c is new)]
@@ -222,3 +226,37 @@ def review_page(version_id: UUID, pdf_page: int, body: PageReviewInput, tasks: B
         begin(state)
     db.commit()
     return state_output(db, version, document)
+
+
+@router.post('/document-versions/{version_id}/rag/pages/{pdf_page}/ocr')
+def ocr_draft(version_id: UUID, pdf_page: int, body: PageOcrInput,
+              context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
+    def verify():
+        teacher = db.get(User, context.user.id, populate_existing=True)
+        if not teacher or not teacher.is_active or teacher.role != 'teacher':
+            raise ApiError(403, 'FORBIDDEN', 'Không còn quyền kiểm tra nguồn.')
+        version, document = owned_version(db, version_id, context)
+        if not 1 <= pdf_page <= version.page_count:
+            raise ApiError(422, 'PDF_PAGE_INVALID', 'Trang OCR nằm ngoài PDF.')
+        state = db.get(RagPreparation, version.id, populate_existing=True)
+        if not state or not state.enabled or document.status != 'published':
+            raise ApiError(409, 'RAG_NOT_ENABLED', 'Công bố và bật nguồn trợ giảng trước khi kiểm tra OCR.')
+        if processing(state):
+            raise ApiError(409, 'RAG_PROCESSING', 'Đợi chuẩn bị nguồn hoàn tất trước khi dùng OCR.')
+        chunks = list(db.scalars(corpus_query(version_id).where(DocumentChunk.pdf_page == pdf_page)
+                                 .execution_options(populate_existing=True)))
+        if not chunks or page_revision(chunks) != body.revision:
+            raise ApiError(409, 'PAGE_REVISION_CONFLICT', 'Trang đã thay đổi. Hãy tải lại nguồn trước khi dùng OCR.')
+        return version
+    version = verify()
+    root = get_settings().pdf_storage_path.resolve()
+    path = (root / version.storage_key).resolve()
+    if not path.is_relative_to(root) or not path.is_file() or file_hash(path) != version.sha256:
+        raise ApiError(409, 'OCR_FILE_CHANGED', 'PDF đã thay đổi hoặc không còn sẵn sàng để OCR.')
+    expected_hash = version.sha256
+    db.close()  # Do not hold transactions/locks while native OCR processes run.
+    draft = pdf_ocr.page_draft(path, pdf_page)
+    version = verify()  # Recheck owner, publication, version and page revision after work.
+    if version.sha256 != expected_hash or not path.is_file() or file_hash(path) != expected_hash:
+        raise ApiError(409, 'OCR_FILE_CHANGED', 'PDF đã thay đổi trong lúc OCR. Hãy tải lại nguồn.')
+    return {**draft, 'document_version_id': str(version_id), 'pdf_page': pdf_page, 'revision': body.revision}

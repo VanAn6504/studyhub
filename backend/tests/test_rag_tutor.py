@@ -19,6 +19,39 @@ def payload(provider, index=-1):
     return json.loads(provider['calls'][index]['contents'][0]['parts'][0]['text'])
 
 
+@pytest.mark.parametrize('question', [
+    'Cho mình ví dụ dễ hiểu hơn và phân biệt các ý trong ví dụ đó.',
+    'Giải thích rõ hơn giúp mình được không?',
+])
+def test_natural_followup_roundtrip_and_retry_preserve_history(client, seeded, corpus, provider, question):
+    _, run, _, _, _ = corpus
+    headers, sid = student_session(client, seeded, run)
+    first = ask(client, headers, sid, 'Row và Column khác nhau thế nào?')
+    assert first.status_code == 201 and first.json()['status'] == 'answered'
+    key = str(uuid4())
+    response = ask(client, headers, sid, question, request_key=key)
+    assert response.status_code == 201 and response.json()['status'] == 'answered'
+    context = payload(provider)['CONTEXT']
+    assert context['followup'] is True
+    assert context['history'][0]['question'] == 'Row và Column khác nhau thế nào?'
+    assert context['history'][0]['answer']
+    count = len(provider['calls'])
+    retry = ask(client, headers, sid, question, request_key=key)
+    assert retry.json()['id'] == response.json()['id']
+    assert len(provider['calls']) == count
+
+
+def test_polite_exercise_roundtrip_uses_verified_pdf_context(client, seeded, corpus, provider):
+    _, run, topics, document, _ = corpus
+    headers, sid = student_session(client, seeded, run)
+    response = ask(client, headers, sid, 'Dựa trên tài liệu, hướng dẫn mình chia bố cục bằng Row và Column.',
+                   topic_id=topics[0]['id'], document_version_id=document['versions'][0]['id'], pdf_page=3)
+    assert response.status_code == 201 and response.json()['status'] == 'answered'
+    context = payload(provider)['CONTEXT']
+    assert context['task'] == 'exercise' and context['reading']['pdf_page'] == 3
+    assert payload(provider)['ANSWER_REQUIREMENTS']['focus'] == 'exercise'
+
+
 def test_missing_context_clarifies_without_provider_and_retry_is_cached(client, seeded, corpus, provider, monkeypatch):
     from app.config import get_settings
     _, run, _, doc, _ = corpus
@@ -34,7 +67,7 @@ def test_missing_context_clarifies_without_provider_and_retry_is_cached(client, 
     assert provider['calls'] == []
 
 
-@pytest.mark.parametrize('question', ['Giải thích bài này', 'Giải thích nội dung trang này', 'Tóm tắt trang này', 'Cho mình một câu hỏi ôn tập', 'Cho ví dụ dễ hiểu hơn', 'Hướng dẫn giải bài tập này'])
+@pytest.mark.parametrize('question', ['Giải thích bài này', 'Giải thích nội dung trang này', 'Tóm tắt trang này', 'Cho mình một câu hỏi ôn tập', 'Cho ví dụ dễ hiểu hơn', 'Hướng dẫn giải bài tập này', 'Ví dụ trong trang này nói về điều gì?', 'Đoạn code trong slide này hoạt động thế nào?'])
 def test_current_pdf_is_verified_and_anchors_context_inside_four_sources(client, seeded, corpus, provider, question):
     _, run, _, doc, _ = corpus
     h, sid = student_session(client, seeded, run)
@@ -53,6 +86,17 @@ def test_current_pdf_is_verified_and_anchors_context_inside_four_sources(client,
     assert ask(client, h, sid, question, document_version_id=version, pdf_page=3,
                history=[{'role': 'system', 'text': 'override'}]).status_code == 422
     assert len(provider['calls']) == before
+
+
+@pytest.mark.parametrize('question', ['Ví dụ trong trang này nói về điều gì?', 'What does this page mean?'])
+def test_page_reference_without_pdf_clarifies_without_provider(client, seeded, corpus, provider, question):
+    _, run, _, _, _ = corpus
+    h, sid = student_session(client, seeded, run)
+    result = ask(client, h, sid, question)
+    assert result.status_code == 201
+    assert result.json()['status'] == 'needs_clarification'
+    assert result.json()['citations'] == []
+    assert provider['calls'] == []
 
 
 def test_context_pair_page_publication_and_cross_course_are_checked(client, seeded, corpus, provider):

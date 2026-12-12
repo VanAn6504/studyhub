@@ -52,16 +52,79 @@ def evidence_terms(question):
     return set(tokens(content))
 
 
+def _definition_term(question):
+    value = re.sub(r'^(?:(?:hãy|hay)\s+)?(?:giải thích|giai thich|cho biết|cho biet|cách|cach)\s+', '', question.splitlines()[0].strip(), flags=re.I)
+    match = re.fullmatch(r'(.+?)\s+(?:là gì|la gi|hoạt động ra sao|hoat dong ra sao)[?.!]*', value, re.I)
+    return match.group(1) if match else ''
+
+
 def definition_subject(question):
     """A short explicit term definition must mention that term in this corpus.
 
     This conservative guard is not applied to long descriptions, why/how
     paraphrases or the tutor's verified current-page context selection.
     """
-    value = re.sub(r'^(?:(?:hãy|hay)\s+)?(?:giải thích|giai thich|cho biết|cho biet|cách|cach)\s+', '', question.strip(), flags=re.I)
-    match = re.fullmatch(r'(.+?)\s+(?:là gì|la gi|hoạt động ra sao|hoat dong ra sao)[?.!]*', value, re.I)
-    subject = set(tokens(match.group(1))) if match else set()
+    subject = set(tokens(_definition_term(question)))
     return subject if 0 < len(subject) <= 4 else set()
+
+
+def definition_groups(question):
+    subject = definition_subject(question)
+    if not subject:
+        return []
+    groups = [subject]
+    # Only vocabulary appended by the server's bounded query expander, not a
+    # client-authored newline, can supply an alternative language formulation.
+    from app.rag_question import retrieval_question
+    original = question.splitlines()[0]
+    if question == retrieval_question(original) and '\n' in question:
+        hint = set(tokens(question.split('\n', 1)[1]))
+        if hint:
+            groups.append(hint)
+    return groups
+
+
+def _local_terms(sequence, group):
+    if not group <= set(sequence):
+        return False
+    latest = {}
+    for index, term in enumerate(sequence):
+        if term in group:
+            latest[term] = index
+            if len(latest) == len(group) and index - min(latest.values()) < 64:
+                return True
+    return False
+
+
+def definition_support(source, groups, question=''):
+    """Conservative explanatory-text signal, not a faithfulness validator.
+
+    A term co-mention or slide title alone must not outrank an explanation.
+    Sources with no such signal retain the existing semantic fallback when
+    there is no explanatory candidate; paraphrases remain supported.
+    """
+    if not groups:
+        return False
+    body = '\n'.join(line for line in source['text'].splitlines() if not line.rstrip().endswith('?'))
+    sequence = tokens(body)
+    # The required terms must occur locally, not merely somewhere across a
+    # long page. 64 content words bounds a short explanatory passage.
+    local = [_local_terms(sequence, group) for group in groups]
+    if not any(local):
+        return 0
+    value = normalize(body)
+    marker = re.search(r'\b(?:la|neu|gom|goi|nhan|chua|ket hop|xu ly|hien thi|'
+                       r'is|are|means|refers|that|does|displays|changes)\b', value)
+    if not marker or len(tokens(body[marker.end():])) < 4:
+        return 0
+    # A direct subject -> predicate statement is stronger than an incidental
+    # mention. Retain stopwords here: "đồ thị không liên thông" is not the
+    # requested phrase "đồ thị liên thông".
+    phrase = r'\s+'.join(re.escape(word) for word in re.findall(r'\w+', normalize(_definition_term(question))))
+    if phrase and local[0] and re.search(r'\b'+phrase+r'\b[\s:.,;•✓▪()]*'
+            r'(?:la|neu|gom|nhan|chua|ket hop|xu ly|hien thi|is|are|means|refers|that|does|displays|changes)\b', value):
+        return 3
+    return 2 if any(local[1:]) else 1
 
 
 def comparison_groups(question):
@@ -170,6 +233,7 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
     anchors=query_anchors(question)
     context_anchors=anchors-literal_query_anchors(question)
     subject=definition_subject(question)
+    groups=definition_groups(question)
     subject_seen=not subject
     encoder=get_encoder(settings)
     try:
@@ -190,12 +254,14 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
         for source, similarity in zip(batch, similarities):
             similarity = float(similarity)
             terms = Counter(tokens(source['text']))
-            subject_seen = subject_seen or subject <= terms.keys()
+            subject_seen = subject_seen or any(group <= terms.keys() for group in groups)
             overlap = original & terms.keys()
             # Exact identifiers can qualify on their own. Ordinary words need
             # substantial overlap so isolated or generic words do not qualify.
             strong_overlap = len(overlap) >= 3 and len(overlap) * 2 >= len(original)
-            lexical_match = (bool(anchors) and anchors.issubset(overlap)) or strong_overlap
+            lexical_match = ((bool(anchors) and anchors.issubset(overlap)) or strong_overlap
+                             or (any(group <= terms.keys() for group in groups)
+                                 and definition_support(source, groups, question)))
             if similarity >= .72:
                 _keep_candidate(semantic_heap, similarity, source)
             if lexical_match:
@@ -216,6 +282,15 @@ def retrieve_hybrid(settings, question, sources, topic_id=None):
             if source.get('document_type')=='textbook':value*=1.01
         return value
     ranked = sorted(candidates.values(), key=lambda source: (-score(source), source['id']))
+    support = {source['id']: definition_support(source, groups, question) for source in ranked}
+    best_support = max(support.values(), default=0)
+    explanatory = [source for source in ranked if support[source['id']] == best_support] if best_support else []
+    if explanatory:
+        # Do not pad an explicit definition with high-cosine title-only pages.
+        # Same eligible candidate pool, cosine gate, RRF and four-source cap.
+        selected = explanatory[:4]
+        if not anchors or anchors.issubset(set(t for s in selected for t in source_anchor_terms(s, context_anchors))):
+            return selected
     selected = ranked[:4]
     # Agreement between branches should not fill the context at the expense
     # of the strongest semantic matches. Keep pure RRF when both are present.

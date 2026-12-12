@@ -16,6 +16,7 @@ from app.rag_models import ChatTurn
 from app.rag_retrieval import normalize, retrieve_hybrid
 from app.resources import version_access
 from app.skill_models import Skill, SkillMaterial
+from app.rag_question import exercise_has_statement, exercise_request, retrieval_question
 
 
 def quiz_answer_request(question):
@@ -25,6 +26,15 @@ def quiz_answer_request(question):
 
 
 def evidence_scope(value):
+    # Deictic page references are scope constraints, not search keywords.
+    # An explicit cross-source comparison must retain course-wide retrieval.
+    page_reference = re.search(
+        r'\b(?:(?:trang|slide) (?:nay|dang (?:doc|xem)|hien tai)|'
+        r'(?:hinh|so do|bang|doan (?:code|ma)) nay|'
+        r'(?:this|current) (?:page|slide|diagram|figure|table|code snippet))\b', value)
+    cross_source = re.search(r'\b(?:so sanh|doi chieu|lien he|compare|comparison)\b', value)
+    if page_reference and not cross_source:
+        return 'page'
     if value in {'giai thich noi dung trang nay', 'giai thich trang nay',
                  'tom tat trang nay', 'tom tat noi dung trang nay'}:
         return 'page'
@@ -53,12 +63,17 @@ def intent(question):
     followup = value in {'tai sao', 'tai sao lai nhu vay', 'vi sao lai nhu vay',
                          'cho vi du', 'cho vi du de hieu hon', 'giai thich ro hon', 'noi ro hon'} or bool(
                              re.match(r'^(?:vay|con|the|y do|phan tren|noi tren|nhu vay)(?: |$)', value))
-    task = ('exercise' if 'bai tap' in value or 'huong dan giai' in value else
+    followup = followup or bool(re.match(
+        r'^(?:cho (?:(?:minh|toi|em) )?(?:mot )?vi du de hieu hon|'
+        r'tai sao lai nhu vay|vi sao lai nhu vay)(?: |$)', value)) or bool(re.fullmatch(
+        r'(?:cho (?:(?:minh|toi|em) )?(?:mot )?vi du|'
+        r'(?:giai thich ro hon|noi ro hon)(?: giup (?:minh|toi|em))?(?: duoc khong)?)', value))
+    task = ('exercise' if exercise_request(question) else
             'summary' if 'tom tat' in value else
             'review' if 'cau hoi on tap' in value else
             'example' if 'vi du' in value else
             'comparison' if 'khac nhau' in value or 'so sanh' in value else 'explanation')
-    return bool(evidence_scope(value)) or value in generic or followup, followup, task
+    return bool(evidence_scope(value)) or value in generic or followup or task == 'exercise', followup, task
 
 
 def requested_context(body):
@@ -159,6 +174,8 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
     course = db.get(Course, course_id)
     prompt = {'task': task, 'course': course.title if course else None, 'topic': topic.title if topic else None,
               'reading': {k: reading[k] for k in ('title', 'version', 'pdf_page') if k in reading}}
+    if followup:
+        prompt['followup'] = True
     selection = evidence_scope(question_words(body.message))
     if selection == 'current':
         selection = 'page' if reading else 'topic'
@@ -174,9 +191,9 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
     elif contextual:
         if followup and not (any(t.status == 'answered' for t in history) or reading) and (task != 'example' or not topic):
             plan.clarification = 'Bạn muốn tôi giải thích thêm ý nào? Hãy nêu ý đó hoặc hỏi một câu cụ thể về trang PDF đang đọc.'
-        elif task == 'exercise' and not reading and not history:
+        elif task == 'exercise' and not reading and not history and not exercise_has_statement(body.message):
             plan.clarification = 'Bạn hãy mở đúng trang có bài tập hoặc gửi nội dung đề bài. Tôi sẽ hướng dẫn từng bước, không cung cấp đáp án quiz chưa nộp.'
-        elif not (reading or topic or history):
+        elif not (reading or topic or history) and not (task == 'exercise' and exercise_has_statement(body.message)):
             plan.clarification = 'Bạn muốn tìm hiểu bài nào? Hãy mở một chủ đề, một trang PDF hoặc nêu tên khái niệm cần giải thích.'
     for t in history:
         plan.source_hashes.update({c['chunk_id']: c['source_hash'] for c in t.citations})
@@ -185,7 +202,7 @@ def resolve(db, course_id, session_id, body, source_loader, turn=None):
 
 def select_sources(settings, question, source_factory, plan):
     if not plan.contextual:
-        return retrieve_hybrid(settings, question, source_factory(), plan.topic_id)
+        return retrieve_hybrid(settings, retrieval_question(question), source_factory(), plan.topic_id)
     # An explicit current page / a follow-up refers to known authorized evidence.
     # Direct lookup is not a relaxed cosine threshold or a wider source scope.
     selection = plan.prompt.get('evidence_scope')
@@ -232,7 +249,14 @@ def select_sources(settings, question, source_factory, plan):
     # Bound context exactly as before. Use two explicit evidence anchors plus
     # hybrid retrieval for definitions/explanations elsewhere in this course.
     pinned = seeds[:2]
-    query = question + ' ' + (plan.prompt['topic'] or '')
+    if plan.prompt.get('followup') and plan.history:
+        # Keep one current-page anchor and one currently authorized prior citation.
+        # The factory is already filtered by course/skill/version/page permissions.
+        cited = {c['chunk_id'] for t in plan.history for c in t.citations}
+        prior = nsmallest(1, (s for s in source_factory() if s['id'] in cited),
+                          key=lambda s: (s['pdf_page'], s['chunk_index'], s['id']))
+        pinned = list({s['id']: s for s in [*seeds[:1], *prior]}.values()) or pinned
+    query = retrieval_question(question) + ' ' + (plan.prompt['topic'] or '')
     if plan.history:
         query += ' ' + plan.history[0].question[:500]
     elif seeds:

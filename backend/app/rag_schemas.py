@@ -28,12 +28,19 @@ class PageReviewInput(Input):
     revision: Annotated[str, StringConstraints(pattern=r'^[0-9a-f]{64}$')]
     action: Literal['allow', 'exclude']
     transcription: ChunkText | None = None
+    transcription_origin: Literal['manual', 'ocr'] = 'manual'
 
     @model_validator(mode='after')
     def transcription_only_when_allowed(self):
         if self.transcription is not None and self.action != 'allow':
             raise ValueError('Chỉ thêm phiên chép khi cho phép trang')
+        if self.transcription_origin == 'ocr' and not self.transcription:
+            raise ValueError('Cần bản phiên chép OCR đã đối chiếu')
         return self
+
+
+class PageOcrInput(Input):
+    revision: Annotated[str, StringConstraints(pattern=r'^[0-9a-f]{64}$')]
 
 
 class MessageInput(Input):

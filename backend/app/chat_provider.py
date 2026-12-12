@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from app.errors import ApiError
 from app.rag_schemas import GeneratedAnswer
+from app.rag_question import answer_requirements
 
 GEMINI_ORIGIN = 'https://generativelanguage.googleapis.com'
 
@@ -31,9 +32,18 @@ Nếu trả lời, chỉ dùng chunk_id trong SOURCES, kèm quote nguyên văn l
 Không chèn chunk_id hoặc mã nội bộ vào answer; các mã này chỉ dùng trong evidence.
 Không đoán trang hoặc phiên bản. Không thêm kiến thức bên ngoài. Trả đúng JSON schema được yêu cầu.'''
 
+SYSTEM += '''
+ANSWER_REQUIREMENTS chỉ mô tả khía cạnh câu hỏi, không phải chứng cứ và không được thay thế SOURCES.
+Với focus term_definition và thuật ngữ labeled dataset/labelled dataset: tìm định nghĩa dữ liệu có nhãn trong SOURCES, có thể diễn đạt lại định nghĩa cặp đầu vào–đầu ra đã biết. Không từ chối chỉ vì không đọc được sơ đồ nếu định nghĩa liên quan trong nguồn khác đã đủ; không đoán chi tiết của hình.
+Với focus learning_paradigm: kết luận phải nêu cách/loại học mà nguồn chứng minh, rồi giải thích căn cứ nhãn hay đầu ra. Chỉ nói “phân loại” là chưa trả lời câu hỏi về cách học. Không tự suy ra cách học nếu nguồn chỉ mô tả nhiệm vụ mà chưa đủ căn cứ.
+Với focus exercise: hướng dẫn từng bước dựa trên nguồn; nếu ví dụ người dùng đưa có chi tiết ngoài nguồn thì chỉ hướng dẫn phần có căn cứ và nêu giới hạn. Không bịa ví dụ hoặc đáp án.
+Giới hạn JSON: answer tối đa 4000 ký tự; evidence từ 1 đến 4 mục khi answered, mỗi quote 15–600 ký tự nguyên văn liên tục. Khi insufficient_sources hoặc needs_clarification, evidence phải là mảng rỗng. Không thêm markdown bao quanh JSON.'''
 
-def unavailable():
-    return ApiError(503, 'CHAT_UNAVAILABLE', 'Chatbot chưa sẵn sàng hoặc mô hình trả lời chưa hợp lệ. Có thể thử lại; PDF, quiz và lộ trình vẫn sử dụng được.')
+
+def unavailable(reason=None):
+    # Fixed enum-like reasons only; never include provider body, prompts or keys.
+    return ApiError(503, 'CHAT_UNAVAILABLE', 'Chatbot chưa sẵn sàng hoặc mô hình trả lời chưa hợp lệ. Có thể thử lại; PDF, quiz và lộ trình vẫn sử dụng được.',
+                    {'reason': reason} if reason else None)
 
 
 def ensure_provider(settings):
@@ -46,7 +56,8 @@ def generate(settings, question, sources, *, context=None):
     payload = {
         'systemInstruction': {'parts': [{'text': SYSTEM}]},
         'contents': [{'role': 'user', 'parts': [{'text': json.dumps({'QUESTION': question, 'CONTEXT': context or {}, 'SOURCES': [
-            {'chunk_id': s['id'], 'text': s['text']} for s in sources]}, ensure_ascii=False)}]}],
+            {'chunk_id': s['id'], 'text': s['text']} for s in sources],
+            'ANSWER_REQUIREMENTS': answer_requirements(question)}, ensure_ascii=False)}]}],
         'generationConfig': {'temperature': 0, 'maxOutputTokens': 1800, 'responseMimeType': 'application/json',
                              'responseJsonSchema': GeneratedAnswer.model_json_schema()},
     }
@@ -67,12 +78,16 @@ def generate(settings, question, sources, *, context=None):
                 for block in response.iter_bytes():
                     data.extend(block)
                     if len(data) > 100_000:
-                        raise ValueError('Response too large')
+                        raise unavailable('response_too_large')
         result = json.loads(data)
         candidate = result['candidates'][0]
         if candidate.get('finishReason') != 'STOP':
-            raise ValueError('Incomplete or blocked response')
+            raise unavailable('output_incomplete')
         content = ''.join(part.get('text', '') for part in candidate['content']['parts'] if not part.get('thought'))
         return GeneratedAnswer.model_validate_json(content)
-    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, ValidationError):
-        raise unavailable() from None
+    except httpx.TimeoutException:
+        raise unavailable('provider_timeout') from None
+    except httpx.HTTPError:
+        raise unavailable('provider_http_error') from None
+    except (ValueError, KeyError, IndexError, TypeError, ValidationError):
+        raise unavailable('invalid_output') from None

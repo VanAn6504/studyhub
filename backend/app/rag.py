@@ -58,7 +58,7 @@ def validated_citations(generated, sources):
             source = by_id.get(str(evidence.chunk_id))
             excerpt = source_excerpt(source['text'], evidence.quote) if source else None
             if excerpt is None:
-                raise chat_provider.unavailable()
+                raise chat_provider.unavailable('citation_mismatch')
             citations.append({key: source[key] for key in (
                 'document_version_id', 'document_code', 'title', 'version', 'pdf_page', 'source_hash')} |
                 {'chunk_id': source['id'], 'excerpt': excerpt})
