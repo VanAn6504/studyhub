@@ -71,3 +71,37 @@ def test_daily_oulad_features_match_studyhub_prefix_and_keep_zero_activity(tmp_p
     assert frame.loc[(1, 7), 'distinct_resources'] == 2
     assert frame.loc[(1, 7), 'active_days_7'] == 2
     assert (1, 10) not in frame.index and (3, 0) not in frame.index
+
+    from daily_v2 import build
+    with ZipFile(archive, 'a') as file:
+        file.writestr('assessments.csv', 'code_module,code_presentation,id_assessment,assessment_type,date\n'
+                      'A,P,10,TMA,2\nA,P,11,CMA,4\nA,P,12,Exam,3\nA,P,13,TMA,5\n')
+        file.writestr('studentAssessment.csv', 'id_assessment,id_student,date_submitted,is_banked,score\n'
+                      '10,1,1,0,50\n10,1,2,0,100\n11,1,7,0,80\n12,1,2,0,10\n13,1,0,1,100\n')
+    v2 = build(archive,evidence_counts=True).set_index(['id_student', 'day'])
+    assert v2.loc[(1, 6), 'scored_assessment_count'] == 1
+    assert v2.loc[(1, 7), 'scored_assessment_count'] == 2
+    assert v2.loc[(1, 6), 'due_assessment_count'] == 2
+    assert pd.isna(v2.loc[(1, 0), 'assessment_submission_rate'])
+    assert pd.isna(v2.loc[(2, 7), 'mean_assessment_score'])
+    assert v2.loc[(1, 6), 'mean_assessment_score'] == 50
+    assert v2.loc[(1, 6), 'overdue_assessment_count'] == 1
+    assert v2.loc[(1, 6), 'assessment_submission_rate'] == .5
+    assert v2.loc[(1, 7), 'assessment_score_trend'] == .3
+    assert v2.loc[(1, 7), 'overdue_assessment_count'] == 0
+    assert v2.loc[(1, 7), 'active_day_rate_7'] == 2/7
+
+
+def test_two_full_weeks_and_missing_deadline_history():
+    from app.forecast_v2 import extra
+    assert extra(12, 3, 2, [])['activity_trend_7'] is None
+    assert extra(13, 3, 2, [])['activity_trend_7'] == 1/7
+    assert extra(13, 3, 2, [0])['mean_assessment_score'] == 0
+    assert extra(13, 3, 2, [])['overdue_assessment_count'] is None
+
+
+def test_semester_split_purges_returning_students():
+    from train_semesters import temporal_split
+    f = pd.DataFrame({'code_presentation':['2013J','2013B','2014B','2014B','2014J'],
+                      'id_student':[1,2,2,3,3]})
+    assert [part.tolist() for part in temporal_split(f)] == [[0],[2],[4]]

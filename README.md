@@ -414,6 +414,42 @@ Cần đủ câu hỏi đã gắn mapping để đánh giá kỹ năng. Quy tắ
 
 ## Hướng triển khai
 
+### Đánh giá đầu kỳ hỗ trợ dự báo kết quả học tập
+
+Source mới có **Lớp học → Đánh giá đầu kỳ** cho giảng viên, chọn 5–10 câu đầu từ quiz
+đã công bố. Sinh viên mở mục **Đánh giá đầu kỳ** ở tổng quan học phần.
+Kết quả lưu riêng, chỉ phản ánh ban đầu, không ghi vào QuizAttempt, mastery hoặc lộ trình.
+Chưa có autosave đáp án đầu kỳ lên server trước khi nộp.
+
+Migration `0017_entry_assessment` đi sau `0016`, tạo bảng cấu hình và bài làm riêng.
+Chỉ mới kiểm tra trên PostgreSQL test. Cần sao lưu database và PDF, duyệt áp dụng migration
+trước khi cập nhật backend/frontend Docker chính. Không tự downgrade khi có bài làm.
+
+Mục tiêu dự báo chính là Fail so với Pass/Distinction cuối học phần, hiện loại Withdrawn.
+Hạn nộp là dữ liệu đầu vào và chức năng nhắc việc. Thử nghiệm model nộp đúng hạn đã dừng,
+CLI train_submission bị vô hiệu hóa, kết quả cũ giữ local để đối chiếu.
+Chạy `backend/.venv/Scripts/python.exe ml/train_outcome.py <thư-mục-output-mới>`
+để thử model kết quả học phần với nhóm hiệu chỉnh điểm riêng theo sinh viên.
+Artifact mới chỉ dùng offline, giữ nguyên artifact đang phục vụ.
+Đánh giá đầu kỳ chưa được đưa vào model OULAD vì chưa có cặp dữ liệu tương ứng và
+kết quả cuối kỳ StudyHub để train. Không suy kết quả học phần từ quiz đầu kỳ.
+
+### Lịch sử hạn quiz và yêu cầu bài làm
+
+Giảng viên vào **Lớp học → Đặt hạn nộp quiz** để đặt hạn, chọn **Bắt buộc/Tự chọn**
+và xem lịch sử thay đổi. API cũ vẫn nhận `due_local`. Trường `required` bổ sung là tùy chọn,
+giữ yêu cầu cũ khi không gửi. Lịch sử trả tối đa 100 thay đổi mới nhất, chỉ chủ học phần được xem.
+
+Migration `0016_quiz_deadline_history` thêm cờ yêu cầu và bảng lịch sử. Hạn cũ mặc định bắt buộc.
+Migration ghi nhận trạng thái cũ từ thời điểm chạy, không suy ngược lịch sử chưa được ghi.
+Chỉ chạy trên database test cô lập để kiểm thử. Áp dụng cho database đang sử dụng cần sao lưu
+PostgreSQL cùng PDF và phê duyệt migration trước. Chưa áp dụng migration này vào Docker chính.
+Downgrade có lịch sử sẽ bị chặn để tránh mất dấu thay đổi.
+
+Thí nghiệm `ml/train_early.py <thư-mục-output-mới>` chọn model ngày 0–13 trên validation 2014B,
+kiểm tra 2014J và tách sinh viên giữa các kỳ. Đây là thí nghiệm offline, chưa đổi model phục vụ.
+Artifact cũ ở `ml/artifacts/engagement` và `ml/artifacts/current` vẫn được giữ nguyên.
+
 ### Hoàn thiện học phần mẫu và demo dự báo
 
 Hai CLI bổ sung hoạt động trên dữ liệu đã có, không seed lại hoặc huấn luyện model. Chạy từ thư mục `backend`, với `DATABASE_URL` đã xác minh. Khi kiểm thử, database phải có hậu tố `_test`, `PDF_STORAGE_PATH` riêng và provider tắt. Mặc định cả hai CLI chỉ lập kế hoạch trong transaction `READ ONLY`:

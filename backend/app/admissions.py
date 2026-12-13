@@ -10,7 +10,9 @@ from app.catalog import active_count, availability, publication_for
 from app.courses import Limit, Offset, owner_run
 from app.db import get_db
 from app.errors import ApiError
-from app.models import Course, CourseRun, Enrollment, User
+from app.models import Course, CourseRun, Enrollment, User, Topic
+from app.learning_models import Document, DocumentVersion, QuizVersion
+from app.rag_models import RagPreparation
 from app.schemas import EnrollmentOutput
 from app.security import AuthContext, get_auth, require_teacher, utcnow
 from app.website_models import CoursePublication, EnrollmentRequest
@@ -213,5 +215,28 @@ def run_status(run_id: UUID, context: AuthContext = Depends(require_student), db
 def teaching_overview(context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
     courses = db.scalars(select(Course).where(Course.owner_teacher_id == context.user.id).order_by(Course.created_at.desc(), Course.id)).all()
     runs = db.scalars(select(CourseRun).where(CourseRun.course_id.in_([c.id for c in courses]), CourseRun.data_origin == 'real').order_by(CourseRun.created_at.desc(),CourseRun.id)).all()
-    pending = db.scalar(select(func.count()).select_from(EnrollmentRequest).where(EnrollmentRequest.run_id.in_([r.id for r in runs]), EnrollmentRequest.status == 'pending')) or 0
-    return dict(courses=[dict(id=c.id,code=c.code,title=c.title,publication_status=publication_for(db,c).status) for c in courses], runs=[dict(id=r.id,code=r.code,course_id=r.course_id,status=r.status,pending_requests=db.scalar(select(func.count()).select_from(EnrollmentRequest).where(EnrollmentRequest.run_id==r.id,EnrollmentRequest.status=='pending'))) for r in runs], pending_requests=pending)
+    pending = dict(db.execute(select(EnrollmentRequest.run_id, func.count())
+        .where(EnrollmentRequest.run_id.in_([r.id for r in runs]), EnrollmentRequest.status == 'pending')
+        .group_by(EnrollmentRequest.run_id)).all())
+    owned = [c.id for c in courses]
+    drafts = db.execute(select(Topic.course_id, Topic.id, Topic.title, QuizVersion.version)
+        .join(QuizVersion, QuizVersion.topic_id == Topic.id)
+        .where(Topic.course_id.in_(owned), QuizVersion.status == 'draft')
+        .order_by(QuizVersion.created_at.desc(), QuizVersion.id))
+    tasks = [dict(course_id=course, topic_id=topic, title=title, version=version, kind='draft')
+             for course, topic, title, version in drafts]
+    sources = db.execute(select(Document.course_id, DocumentVersion.id, Document.title,
+                                DocumentVersion.version, RagPreparation.status)
+        .join(DocumentVersion, DocumentVersion.document_id == Document.id)
+        .join(RagPreparation, RagPreparation.document_version_id == DocumentVersion.id)
+        .where(Document.course_id.in_(owned), Document.deleted_at.is_(None), Document.status == 'published',
+               DocumentVersion.status == 'ready', RagPreparation.enabled.is_(True),
+               RagPreparation.status.in_(['failed', 'needs_review', 'ready']))
+        .order_by(Document.title, DocumentVersion.version.desc()))
+    tasks.extend(dict(course_id=course, document_id=version_id, title=title, version=version, kind=status)
+                 for course, version_id, title, version, status in sources)
+    return dict(courses=[dict(id=c.id, code=c.code, title=c.title,
+                              publication_status=publication_for(db, c).status) for c in courses],
+                runs=[dict(id=r.id, code=r.code, course_id=r.course_id, status=r.status,
+                           pending_requests=pending.get(r.id, 0)) for r in runs],
+                pending_requests=sum(pending.values()), teaching_tasks=tasks)

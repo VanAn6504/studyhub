@@ -83,6 +83,7 @@ class QuizVersion(Base):
     topic_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("topics.id"), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    show_answers: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text('false'))
     pass_percent: Mapped[int] = mapped_column(Integer, nullable=False, server_default="70")
     min_questions: Mapped[int] = mapped_column(Integer, nullable=False, server_default="3")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -95,6 +96,19 @@ class ClassQuizDeadline(Base):
     quiz_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('quiz_versions.id'), primary_key=True)
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    required: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text('true'))
+
+
+class QuizDeadlineChange(Base):
+    __tablename__ = 'quiz_deadline_changes'
+    id: Mapped[uuid.UUID] = mapped_column(UUID, primary_key=True, default=uuid.uuid4)
+    course_run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('course_runs.id'), nullable=False)
+    quiz_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('quiz_versions.id'), nullable=False)
+    changed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey('users.id'))
+    effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    required: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    __table_args__ = (Index('ix_deadline_changes_asof', 'course_run_id', 'quiz_version_id', 'effective_at', 'id'),)
 
 
 class QuizItem(Base):

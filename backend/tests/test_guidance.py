@@ -292,6 +292,158 @@ def test_daily_forecast_matches_snapshot_boundaries_and_caches(client, seeded, d
         assert conn.scalar(text('SELECT count(*) FROM predictions')) == 2
 
 
+def test_deadline_history_required_and_asof(client, seeded, database, monkeypatch):
+    from app import quiz_schedule
+    from app.forecast_v2 import deadline_experiment
+    from app.models import CourseRun, Enrollment
+    from app.learning_models import QuizDeadlineChange
+    teacher, run, topics, doc = setup_content(client,seeded)
+    quiz = make_quiz(client,teacher,topics[0],doc['versions'][0]['id'])
+    url = f"{P}/teaching/runs/{run['id']}/quiz-schedule/{quiz['id']}"
+    start = datetime.now(timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0)
+    now = start + timedelta(hours=23)
+    monkeypatch.setattr(quiz_schedule,'utcnow',lambda:now)
+    due = start + timedelta(days=2)
+    body = {'due_local':due.strftime('%Y-%m-%dT%H:%M'),'required':True}
+    with Session(database) as db:
+        actual=db.get(CourseRun,UUID(run['id']))
+        actual.course_run_start_date,actual.timezone=start.date(),'UTC'
+        db.commit()
+    assert client.put(url,headers=teacher,json=body).status_code==200
+    assert client.put(url,headers=teacher,json=body).status_code==200
+    assert len(client.get(url+'/history').json()['items'])==1
+    now = start+timedelta(days=4)
+    assert client.put(url,headers=teacher,json=body|{'required':False}).json()['required'] is False
+    with Session(database) as db:
+        actual=db.get(CourseRun,UUID(run['id']))
+        enrollment=db.scalar(select(Enrollment).where(Enrollment.course_run_id==actual.id))
+        earlier=deadline_experiment(db,actual,enrollment,start,start+timedelta(days=3),2)
+        later=deadline_experiment(db,actual,enrollment,start,start+timedelta(days=5),4)
+        assert earlier['overdue_assessment_count']==1
+        assert later['overdue_assessment_count']==0
+        assert db.scalar(select(__import__('sqlalchemy').func.count()).select_from(QuizDeadlineChange))==2
+    assert client.put(url,headers=teacher,json={'due_local':None}).status_code==200
+    student=login(client,seeded,'student')
+    assert client.get(url+'/history').status_code==403
+    assert client.put(url,headers=student,json=body).status_code==403
+
+
+def test_deadline_model_replay(client, seeded, database, monkeypatch):
+    import os
+    from pathlib import Path
+    from app import quizzes
+    from app.models import CourseRun, Enrollment
+    from app.forecast_v2 import deadline_experiment
+    from app.model_runtime import load_artifact, predict_explain, ArtifactUnavailable
+    path = os.getenv('TEST_DEADLINE_ARTIFACT')
+    if not path:
+        pytest.skip('Provide a trusted D artifact')
+    with pytest.raises(ArtifactUnavailable):
+        load_artifact(Path(path), daily=True)
+    meta, model, bg = load_artifact(Path(path), daily=True, deadline_experiment=True)
+    teacher, run, topics, doc = setup_content(client, seeded)
+    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    with Session(database) as db:
+        actual = db.get(CourseRun, UUID(run['id']))
+        actual.course_run_start_date, actual.timezone = start.date(), 'UTC'
+        db.commit()
+    route = f"{P}/teaching/runs/{run['id']}/quiz-schedule"
+    pairs = []
+    for i,topic in enumerate(topics[:3]):
+        quiz = make_quiz(client, teacher, topic, doc['versions'][0]['id'])
+        pairs.append((topic, quiz))
+        url = f"{route}/{quiz['id']}"
+        due = start + timedelta(days=2+i)
+        assert client.put(url, headers=teacher,json={'due_local':due.strftime('%Y-%m-%dT%H:%M')}).status_code == 200
+    assert len(pairs) == 3
+    assert client.put(url, headers=teacher,json={'due_local':None}).status_code == 200
+    student = login(client,seeded,'student')
+    now = start + timedelta(days=1)
+    monkeypatch.setattr(quizzes, 'utcnow', lambda: now)
+    complete(client,student,run,*pairs[0])
+    now = start + timedelta(days=6)
+    complete(client,student,run,*pairs[1],correct=1)
+    with Session(database) as db:
+        actual = db.get(CourseRun, UUID(run['id']))
+        enrollment = db.scalar(select(Enrollment).where(Enrollment.course_run_id==actual.id))
+        for n, rate, count in [(2,None,0),(5,.5,1),(7,1,0)]:
+            values = deadline_experiment(db,actual,enrollment,start,start+timedelta(days=n),n-1)
+            assert values['assessment_submission_rate'] == rate
+            assert values['overdue_assessment_count'] == count
+            score, explanation = predict_explain(model,bg,values,meta['feature_order'])
+            assert 0 <= score <= 1 and len(explanation['contributions']) == 11
+            ab = os.getenv('TEST_GATED_AB_ARTIFACT')
+            if ab:
+                extended=deadline_experiment(db,actual,enrollment,start,start+timedelta(days=n),n-1,evidence_counts=True)
+                assert extended['due_assessment_count']==(0 if n==2 else 2)
+                assert extended['scored_assessment_count']==(2 if n==7 else 1)
+                for variant in ('A','B'):
+                    bundle=joblib.load(Path(ab)/(variant+'.joblib'))
+                    assert bundle['target']=='final_result_fail'
+                    vector=np.array([[extended[k] if extended[k] is not None else np.nan for k in bundle['features']]])
+                    probability=bundle['model'].predict_proba(vector)[0,1]
+                    assert np.isfinite(probability) and 0 <= probability <= 1
+            outcome = os.getenv('TEST_OUTCOME_ARTIFACT')
+            if outcome:
+                import sys
+                sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'ml'))
+                bundle=joblib.load(Path(outcome)/'experiment.joblib')
+                assert bundle['target']=='final_result_fail'
+                vector=np.array([[values[k] if values[k] is not None else np.nan for k in bundle['features']]])
+                probability=bundle['model'].predict_proba(vector)[0,1]
+                assert np.isfinite(probability) and 0 <= probability <= 1
+            optimized = os.getenv('TEST_SIX_ARTIFACT')
+            if optimized:
+                import sys
+                sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'ml'))
+                for stage in ('early', 'full'):
+                    bundle = joblib.load(Path(optimized) / (stage + '_experiment.joblib'))
+                    row = np.array([[values[key] if values[key] is not None else np.nan
+                                     for key in bundle['features']]])
+                    p = bundle['model'].predict_proba(row)[0, 1]
+                    assert np.isfinite(p) and 0 <= p <= 1
+
+
+def test_daily_v2_trained_artifact(client, seeded, database, monkeypatch):
+    import os
+    from pathlib import Path
+    from app import engagement_predictions, quizzes
+    from app.config import get_settings
+    from app.models import CourseRun
+    from app.forecast_v2 import LIVE
+
+    path = os.getenv('TEST_DAILY_V2_ARTIFACT')
+    if not path:
+        pytest.skip('Provide a trusted local v2 model for this smoke test')
+    monkeypatch.setattr(get_settings(), 'engagement_artifact_path', Path(path))
+    teacher, run, topics, doc = setup_content(client, seeded)
+    quiz = make_quiz(client, teacher, topics[0], doc['versions'][0]['id'])
+    url = f"{P}/course-runs/{run['id']}/engagement-forecast"
+    assert client.post(url, headers=teacher).status_code == 403
+    headers = login(client, seeded, 'student')
+    now = datetime.now(timezone.utc).replace(hour=12, minute=0)
+    with Session(database) as db:
+        actual = db.get(CourseRun, UUID(run['id']))
+        actual.course_run_start_date = now.date() - timedelta(days=14)
+        actual.timezone = 'UTC'
+        db.commit()
+    monkeypatch.setattr(quizzes, 'utcnow', lambda: now)
+    monkeypatch.setattr(engagement_predictions, 'utcnow', lambda: now)
+    complete(client, headers, run, topics[0], quiz, correct=2)
+    assert client.post(url, headers={'Origin': ORIGIN}).status_code == 403
+    initial = client.post(url, headers=headers).json()
+    assert initial['status'] == 'ok', initial
+    assert initial['feature_snapshot']['mean_assessment_score'] is None
+    now += timedelta(days=1)
+    saved = client.post(url, headers=headers).json()
+    assert set(saved['feature_snapshot']) == set(LIVE)
+    assert saved['feature_snapshot']['mean_assessment_score'] == pytest.approx(200/3)
+    assert saved['feature_snapshot']['assessment_score_trend'] is None
+    shap = saved['explanation']
+    assert shap['base_value'] + sum(x['contribution'] for x in shap['contributions']) == pytest.approx(saved['risk_score'])
+    assert client.post(url, headers=headers).json()['id'] == saved['id']
+
+
 def test_current_learning_activity_uses_local_days_and_read_only(client, seeded, database, monkeypatch):
     from app import activity, predictions
     from app.learning_models import LearningEvent

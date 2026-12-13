@@ -1,5 +1,6 @@
 """On-demand risk snapshots for completed calendar days; independent of day 42."""
 from uuid import UUID
+from app import forecast_v2
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
@@ -44,12 +45,15 @@ def forecast(db, run, enrollment, compute=False):
             return prediction_output(cached)
         if not compute:
             return {**base, 'status': 'not_computed'}
-        local_day = func.date(func.timezone(run.timezone, LearningEvent.occurred_at))
-        activity = db.execute(select(local_day, activity_resource()).select_from(LearningEvent).join(
-            DocumentVersion, DocumentVersion.id == LearningEvent.document_version_id).where(
-            *eligible_page_views(run, enrollment, start), LearningEvent.occurred_at < end,
-            LearningEvent.received_at < end).distinct()).all()
-        features = snapshot_features(run, day, activity)
+        if metadata['feature_schema_version'] == forecast_v2.SCHEMA:
+            features = forecast_v2.live_features(db, run, enrollment, start, end, day)
+        else:
+            local_day = func.date(func.timezone(run.timezone, LearningEvent.occurred_at))
+            activity = db.execute(select(local_day, activity_resource()).select_from(LearningEvent).join(
+                DocumentVersion, DocumentVersion.id == LearningEvent.document_version_id).where(
+                *eligible_page_views(run, enrollment, start), LearningEvent.occurred_at < end,
+                LearningEvent.received_at < end).distinct()).all()
+            features = snapshot_features(run, day, activity)
         score, explanation = predict_explain(model, background, features, metadata['feature_order'])
         db.execute(insert(ModelVersion).values(code=metadata['code'], artifact_sha256=metadata['artifact_sha256'],
             metadata_snapshot=metadata).on_conflict_do_nothing(index_elements=['code']))

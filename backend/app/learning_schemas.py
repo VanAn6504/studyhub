@@ -61,6 +61,10 @@ class QuestionInput(QuestionContent):
 MAX_QUIZ_QUESTIONS = 250
 
 
+class AnswerVisibility(Input):
+    show_answers: bool = Field(strict=True)
+
+
 class QuizInput(Input):
     question_version_ids: Annotated[list[UUID], Field(min_length=3, max_length=MAX_QUIZ_QUESTIONS)]
     pass_percent: Annotated[int, Field(strict=True, ge=1, le=100)] = 70

@@ -32,6 +32,11 @@ def base_output(run):
 
 
 PACE_FEATURES = {
+    'active_day_rate_7': 'Tỷ lệ ngày có xem tài liệu gần đây',
+    'activity_trend_7': 'Thay đổi số ngày học so với tuần trước',
+    'assessment_score_trend': 'Điểm bài gần nhất so với trung bình trước đó',
+    'assessment_submission_rate': 'Tỷ lệ nộp bài đã đến hạn',
+    'overdue_assessment_count': 'Số bài quá hạn còn thiếu',
     'active_days': 'Số ngày có xem tài liệu',
     'active_days_7': 'Số ngày học trong 7 ngày gần mốc tính',
     'days_since_last_activity': 'Khoảng cách từ lần xem tài liệu gần nhất',

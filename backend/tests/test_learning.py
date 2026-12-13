@@ -150,14 +150,50 @@ def test_attempt_idempotency_resume_revision_and_server_grading(client, seeded, 
     result = client.post(url + '/submit', headers=headers, json={'expected_revision': 1})
     assert result.status_code == 200, result.text
     assert result.json()['score_percent'] == 100 and result.json()['passed_for_attempt_version']
-    assert result.json()['counts_for_current_mastery'] and result.json()['items'][0]['correct_option'] == 'B'
+    assert result.json()['counts_for_current_mastery']
+    history = client.get(f"{P}/course-runs/{run['id']}/results").json()['items']
+    for view in [result.json(), client.get(url).json(), *history]:
+        assert view['items'][0]['selected_option'] == 'B'
+        assert all(not {'correct_option', 'is_correct', 'explanation', 'sources'}.intersection(item)
+                   for item in view['items'])
     assert client.post(url + '/submit', headers=headers, json={'expected_revision': 1}).json() == result.json()
     assert client.put(url + '/answers', headers=headers, json={'expected_revision': 1, 'answers': []}).status_code == 409
     assert begin(client, headers, run, topics[0], quiz).json()['id'] != attempt['id']
     headers = login(client, seeded, 'teacher')
     assert client.patch(f"{P}/course-runs/{run['id']}", headers=headers, json={'timezone': 'UTC'}).status_code == 409
     report = client.get(f"{P}/course-runs/{run['id']}/report").json()['items'][0]
+    assert report['latest_results'][0]['items'][0]['correct_option'] == 'B'
     assert report['attempt_count'] == 2 and report['latest_results'][0]['score_percent'] == 100
+
+
+def test_quiz_answer_visibility_is_per_version_and_only_after_submission(client, seeded):
+    teacher, run, topics, doc = setup_content(client, seeded)
+    quiz = make_quiz(client, teacher, topics[0], doc['versions'][0]['id'])
+    assert quiz['show_answers'] is False
+    policy = f"{P}/quiz-versions/{quiz['id']}/answer-visibility"
+    on = {'show_answers': True}
+    assert client.put(policy, headers=teacher, json={'show_answers': 'false'}).status_code == 422
+    assert client.put(policy, headers=teacher, json=on).json()['show_answers'] is True
+    student = login(client, seeded, 'student')
+    assert client.put(policy, headers=student, json=on).status_code == 403
+    attempt = begin(client, student, run, topics[0], quiz).json()
+    assert 'correct_option' not in str(attempt)
+    url = f"{P}/attempts/{attempt['id']}"
+    assert 'correct_option' not in client.get(url).text
+    result = client.post(url+'/submit', headers=student, json={'expected_revision': 0}).json()
+    assert result['items'][0]['correct_option'] == 'B'
+    assert result['items'][0]['is_correct'] is False
+    teacher = login(client, seeded, 'teacher')
+    second = make_quiz(client, teacher, topics[0], doc['versions'][0]['id'])
+    assert second['show_answers'] is False
+    student = login(client, seeded, 'student')
+    assert client.get(url).json()['items'][0]['correct_option'] == 'B'
+    teacher = login(client, seeded, 'teacher')
+    assert client.put(policy, headers=teacher, json={'show_answers': False}).status_code == 200
+    login(client, seeded, 'student')
+    assert 'correct_option' not in client.get(url).text
+    assert 'correct_option' not in client.get(f"{P}/course-runs/{run['id']}/results").text
+    assert client.get(url).json()['score_percent'] == result['score_percent']
 
 
 def test_quiz_republication_keeps_old_attempt_snapshot(client, seeded):

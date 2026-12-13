@@ -356,3 +356,28 @@ def test_overview_progress_uses_current_published_quiz_without_path_writes(clien
     assert progress=={'mastered':0,'available':1,'percent':0.0}
     with database.connect() as db:
         assert all(db.execute(text('SELECT count(*) FROM '+table)).scalar()==count for table,count in counts_before.items())
+
+
+def test_teaching_tasks_are_scoped_to_owned_courses(client, seeded, database):
+    from app.learning_models import Document, DocumentVersion, QuizVersion
+    from app.rag_models import RagPreparation
+    login(client, seeded, 'teacher')
+    run = client.get(f'{P}/course-runs').json()['items'][0]
+    topic = client.get(f"{P}/courses/{run['course_id']}/topics").json()['items'][0]
+    version_id = uuid4()
+    with Session(database) as db:
+        db.add(QuizVersion(topic_id=UUID(topic['id']), version=1, status='draft'))
+        doc = Document(course_id=UUID(run['course_id']), code='TEST', title='Test', status='published')
+        db.add(doc)
+        db.flush()
+        db.add(DocumentVersion(id=version_id, document_id=doc.id, version=1, page_count=1,
+                               storage_key=str(uuid4()), original_filename='test.pdf', sha256='0'*64, byte_size=1))
+        db.flush()
+        db.add(RagPreparation(document_version_id=version_id, enabled=True, status='failed'))
+        db.commit()
+    result = client.get(f'{P}/teaching/overview').json()
+    assert any(t.get('topic_id') == topic['id'] and t['kind'] == 'draft' for t in result['teaching_tasks'])
+    assert any(t.get('document_id') == str(version_id) and t['kind'] == 'failed' for t in result['teaching_tasks'])
+    assert all(t['course_id'] == run['course_id'] for t in result['teaching_tasks'])
+    login(client, seeded, 'student')
+    assert client.get(f'{P}/teaching/overview').status_code == 403

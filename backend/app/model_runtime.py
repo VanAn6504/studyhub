@@ -9,7 +9,6 @@ import json
 import math
 import platform
 from functools import lru_cache
-from itertools import combinations
 from pathlib import Path
 
 import joblib
@@ -18,6 +17,7 @@ import sklearn
 import xgboost
 
 from app.engagement_features import FEATURES, SCHEMA, STAGES
+from app import forecast_v2
 from app.features import CUTOFF_DAY, FEATURES_A, FEATURES_B, SCHEMA_VERSION
 
 
@@ -25,18 +25,29 @@ class ArtifactUnavailable(Exception):
     pass
 
 
-def load_artifact(directory: Path, *, daily=False):
+def load_artifact(directory: Path, *, daily=False, deadline_experiment=False):
     try:
         manifest_bytes = (directory / 'manifest.json').read_bytes()
         metadata = json.loads(manifest_bytes)
+        if metadata.get('target', 'final_result_fail') != 'final_result_fail':
+            raise ArtifactUnavailable()
+        v2 = daily and metadata['feature_schema_version'] == forecast_v2.SCHEMA
         names = FEATURES if daily else FEATURES_A if metadata['feature_set'] == 'A' else FEATURES_B
+        schema = SCHEMA if daily else SCHEMA_VERSION
+        if v2:
+            names, schema = forecast_v2.LIVE, forecast_v2.SCHEMA
+        if deadline_experiment:
+            if not daily or metadata['feature_set'] != 'daily_deadlines':
+                raise ArtifactUnavailable()
+            names, schema = forecast_v2.ALL, 'engagement_deadlines_v1'
         if daily:
-            if metadata['feature_set'] != 'activity_daily' or any(
+            expected = 'daily_deadlines' if deadline_experiment else 'daily_quiz' if v2 else 'activity_daily'
+            if metadata['feature_set'] != expected or any(
                     interval not in [list(stage) for stage in STAGES] for interval in metadata['supported_ranges']):
                 raise ArtifactUnavailable()
         elif metadata['cutoff_day'] != CUTOFF_DAY or metadata['feature_set'] not in ('A', 'B'):
             raise ArtifactUnavailable()
-        if (metadata['artifact_version'] != 1 or metadata['feature_schema_version'] != (SCHEMA if daily else SCHEMA_VERSION)
+        if (metadata['artifact_version'] != 1 or metadata['feature_schema_version'] != schema
                 or metadata['feature_order'] != names or metadata['class_mapping'] != {'0': 'Pass/Distinction', '1': 'Fail'}
                 or metadata['output_space'] != 'raw_probability' or metadata['calibration_status'] != 'uncalibrated'
                 or metadata['threshold_source'] != 'validation_max_fail_f1'
@@ -57,7 +68,9 @@ def load_artifact(directory: Path, *, daily=False):
         background = np.array(bundle['background'], dtype=float)
         if list(model.classes_) != [0, 1] or model.n_features_in_ != len(names) or background.ndim != 2 or background.shape[1] != len(names) or not 1 <= len(background) <= 16:
             raise ArtifactUnavailable()
-        if daily and not np.isfinite(background).all():
+        if (v2 or deadline_experiment) and (np.isinf(background).any() or not np.isfinite(background[:, :6]).all()):
+            raise ArtifactUnavailable()
+        if daily and not (v2 or deadline_experiment) and not np.isfinite(background).all():
             raise ArtifactUnavailable()
         if not daily:
             preprocessing = metadata['preprocessing']
@@ -77,31 +90,30 @@ def _deserialize(manifest_hash, model_hash, content):
     return joblib.load(io.BytesIO(content))
 
 
+@lru_cache(maxsize=4)
+def _coalitions(size):
+    masks = np.arange(1 << size)
+    included = (masks[:, None] & (1 << np.arange(size))) != 0
+    counts = included.sum(axis=1)
+    weights = np.array([1 / (size * math.comb(size-1, n)) for n in range(size)])
+    coefficients = np.where(included, weights[counts-1,None], -weights[size-counts-1,None])
+    return included, coefficients
+
+
 def predict_explain(model, background, features, names):
-    """Exact interventional SHAP over <=6 raw features and fixed train backgrounds.
+    """Exact interventional SHAP over <=11 raw features and fixed train backgrounds.
 
     Missing score is a feature value (NaN); imputation runs inside the pipeline for
     every coalition. Additivity is in raw probability units, not log odds/causality.
     """
     x = np.array([np.nan if features[name] is None else features[name] for name in names], dtype=float)
     size = len(names)
-    rows = []
-    for mask in range(1 << size):
-        mixed = background.copy()
-        for index in range(size):
-            if mask & (1 << index):
-                mixed[:, index] = x[index]
-        rows.append(mixed)
-    values = model.predict_proba(np.concatenate(rows))[:, 1].reshape(1 << size, len(background)).mean(axis=1)
+    included, coefficients = _coalitions(size)
+    rows = np.where(included[:, None, :], x, background).reshape(-1, size)
+    values = model.predict_proba(rows)[:, 1].reshape(1 << size, len(background)).mean(axis=1, dtype=float)
     contributions = []
     for index, name in enumerate(names):
-        phi = 0.0
-        others = [j for j in range(size) if j != index]
-        for count in range(size):
-            weight = math.factorial(count) * math.factorial(size - count - 1) / math.factorial(size)
-            for subset in combinations(others, count):
-                mask = sum(1 << j for j in subset)
-                phi += weight * (values[mask | (1 << index)] - values[mask])
+        phi = coefficients[:, index] @ values
         contributions.append({'feature': name, 'value': features[name], 'contribution': float(phi)})
     score = float(values[-1])
     if not math.isfinite(score) or not 0 <= score <= 1 or not math.isclose(float(values[0]) + sum(c['contribution'] for c in contributions), score, abs_tol=1e-6):

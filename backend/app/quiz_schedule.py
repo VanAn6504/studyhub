@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.courses import owner_run
 from app.db import get_db
 from app.errors import ApiError
-from app.learning_models import ClassQuizDeadline, QuizAttempt, QuizVersion
+from app.learning_models import ClassQuizDeadline, QuizAttempt, QuizVersion, QuizDeadlineChange
 from app.models import Topic
 from app.security import AuthContext, require_teacher, utcnow
 
@@ -21,6 +21,7 @@ router = APIRouter(tags=['quiz-schedule'])
 class DeadlineInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     due_local: NaiveDatetime | None
+    required: bool | None = None
 
 
 def deadline_instant(local, zone):
@@ -44,7 +45,7 @@ def schedule_rows(db, run, include_unassigned=False):
 def schedule_item(quiz, topic, deadline, zone=None):
     due = deadline.due_at if deadline and deadline.cancelled_at is None else None
     return dict(quiz_version_id=quiz.id, version=quiz.version, topic_id=topic.id, topic_code=topic.code,
-                title=topic.title, current=quiz.status == 'published',
+                title=topic.title, current=quiz.status == 'published', required=deadline.required if deadline else True,
                 due_at=due, due_local=due.astimezone(zone).replace(tzinfo=None).isoformat(timespec='minutes') if due and zone else None)
 
 
@@ -92,6 +93,8 @@ def set_deadline(run_id: UUID, version_id: UUID, body: DeadlineInput,
     if run.data_origin != 'real' or quiz.status != 'published':
         raise ApiError(409, 'SCHEDULE_READ_ONLY', 'Chỉ chỉnh hạn cho quiz đang công bố trong lớp thật.')
     deadline = db.get(ClassQuizDeadline, (run.id, quiz.id))
+    before = (deadline.due_at if deadline and deadline.cancelled_at is None else None,
+              deadline.required if deadline else True)
     zone = ZoneInfo(run.timezone)
     if body.due_local is None:
         if deadline and deadline.cancelled_at is None:
@@ -103,6 +106,27 @@ def set_deadline(run_id: UUID, version_id: UUID, body: DeadlineInput,
         else:
             deadline = ClassQuizDeadline(course_run_id=run.id, quiz_version_id=quiz.id, due_at=due_at)
             db.add(deadline)
+    if deadline:
+        if body.required is not None:
+            deadline.required = body.required
+        elif deadline.required is None:
+            deadline.required = True
+    after = (deadline.due_at if deadline and deadline.cancelled_at is None else None,
+             deadline.required if deadline else True)
+    if before != after:
+        db.add(QuizDeadlineChange(course_run_id=run.id, quiz_version_id=quiz.id,
+            changed_by=context.user.id, effective_at=utcnow(), due_at=after[0], required=after[1]))
     result = schedule_item(quiz, topic, deadline, zone)
     db.commit()
     return result
+
+
+@router.get('/teaching/runs/{run_id}/quiz-schedule/{version_id}/history')
+def deadline_history(run_id: UUID, version_id: UUID,
+                     context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
+    owner_run(db, run_id, context.user.id)
+    rows = db.scalars(select(QuizDeadlineChange).where(
+        QuizDeadlineChange.course_run_id == run_id, QuizDeadlineChange.quiz_version_id == version_id)
+        .order_by(QuizDeadlineChange.effective_at.desc(), QuizDeadlineChange.id.desc()).limit(100))
+    return {'items': [dict(id=row.id, effective_at=row.effective_at, due_at=row.due_at,
+                           required=row.required) for row in rows]}

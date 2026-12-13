@@ -19,10 +19,10 @@ from train_oulad import KEY, ROOT, SEED, choose_threshold, csv, group_split, met
 from app.engagement_features import FEATURES, MAX_DAY, MIN_DAY, SCHEMA, STAGES, feature_values
 
 
-def snapshots(archive_path):
+def snapshots(archive_path, *, include_previous=False, include_withdrawn=False):
     with ZipFile(archive_path) as archive:
         eligible = csv(archive, 'studentInfo.csv')
-        eligible = eligible[eligible.final_result.isin(['Fail', 'Pass', 'Distinction'])][KEY + ['final_result']].copy()
+        eligible = eligible[eligible.final_result.isin(['Fail', 'Pass', 'Distinction', 'Withdrawn'] if include_withdrawn else ['Fail', 'Pass', 'Distinction'])][KEY + ['final_result']].copy()
         eligible['label'] = (eligible.final_result == 'Fail').astype(int)
         eligible = eligible.merge(csv(archive, 'studentRegistration.csv')[KEY + ['date_registration']],
                                   on=KEY, validate='one_to_one')
@@ -52,6 +52,8 @@ def snapshots(archive_path):
         current = eligible[KEY + ['label']].assign(day=day)
         current = current.assign(**feature_values(day, cumulative[:, day],
             activity[:, max(0, day - 6):day + 1].sum(axis=1), last[:, day], distinct[:, day]))
+        if include_previous:
+            current['previous_week'] = activity[:, day-13:day-6].sum(axis=1) if day >= 13 else 0
         observed = eligible.date_registration.le(day) & eligible.module_presentation_length.gt(day)
         frames.append(current[observed])
     return pd.concat(frames, ignore_index=True)

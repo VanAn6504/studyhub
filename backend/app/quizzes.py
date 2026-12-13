@@ -9,7 +9,7 @@ from app.courses import Limit, Offset, accessible_run, owner_course
 from app.db import get_db
 from app.errors import ApiError
 from app.learning_models import AttemptRequest, Question, QuestionVersion, QuizAttempt, QuizItem, QuizVersion
-from app.learning_schemas import AnswersInput, BeginInput, QuestionContent, QuestionInput, QuizInput, SubmitInput
+from app.learning_schemas import AnswersInput, AnswerVisibility, BeginInput, QuestionContent, QuestionInput, QuizInput, SubmitInput
 from app.models import Course, CourseRun, Enrollment, Topic
 from app.resources import not_found, owner_topic, version_access
 from app.security import AuthContext, get_auth, require_teacher, utcnow
@@ -78,7 +78,7 @@ def quiz_metadata(db, quiz):
         return None
     count = db.scalar(select(func.count()).select_from(QuizItem).where(QuizItem.quiz_version_id == quiz.id))
     return {'id': quiz.id, 'published_version_id': quiz.id, 'version': quiz.version, 'status': quiz.status,
-            'question_count': count, 'pass_percent': quiz.pass_percent, 'min_questions': quiz.min_questions}
+            'show_answers': quiz.show_answers, 'question_count': count, 'pass_percent': quiz.pass_percent, 'min_questions': quiz.min_questions}
 
 
 def current_quiz(db, topic_id):
@@ -123,6 +123,18 @@ def read_quiz(version_id: UUID, context: AuthContext = Depends(require_teacher),
     result = quiz_metadata(db, quiz)
     result['items'] = [{'quiz_version_item_id': item.id, **question_output(db.get(Question, version.question_id), version)} for item, version in quiz_items(db, quiz.id)]
     return result
+
+
+@router.put('/quiz-versions/{version_id}/answer-visibility')
+def set_answer_visibility(version_id: UUID, body: AnswerVisibility,
+                          context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
+    quiz = db.get(QuizVersion, version_id)
+    if not quiz:
+        not_found()
+    owner_topic(db, quiz.topic_id, context.user.id)
+    quiz.show_answers = body.show_answers
+    db.commit()
+    return quiz_metadata(db, quiz)
 
 
 @router.post('/quiz-versions/{version_id}/publish')
@@ -212,11 +224,11 @@ def attempt_outputs(db, attempts, quizzes):
             QuizItem.quiz_version_id.in_(quiz_ids)).order_by(QuizItem.order_index)):
         items[item.quiz_version_id].append((item, question))
     return {attempt.id: _attempt_output(attempt, quizzes[attempt.quiz_version_id],
-        current.get(quizzes[attempt.quiz_version_id].topic_id), items[attempt.quiz_version_id])
+        current.get(quizzes[attempt.quiz_version_id].topic_id), items[attempt.quiz_version_id], teacher_report=True)
         for attempt in attempts}
 
 
-def _attempt_output(attempt, quiz, current, items):
+def _attempt_output(attempt, quiz, current, items, *, teacher_report=False):
     complete = attempt.status == 'completed'
     result = {'id': attempt.id, 'quiz_version_id': quiz.id, 'topic_id': quiz.topic_id, 'status': attempt.status,
               'answer_revision': attempt.answer_revision, 'started_at': attempt.started_at, 'completed_at': attempt.completed_at,
@@ -224,9 +236,10 @@ def _attempt_output(attempt, quiz, current, items):
     for item, question in items:
         chosen = attempt.answers.get(str(item.id))
         row = {'quiz_version_item_id': item.id, 'stem': question.stem, 'options': question.options, 'selected_option': chosen}
-        if complete:
-            row.update(correct_option=question.correct_option, is_correct=chosen == question.correct_option,
-                       explanation=question.explanation, sources=question.sources)
+        if complete and (teacher_report or quiz.show_answers):
+            row.update(correct_option=question.correct_option, is_correct=chosen == question.correct_option)
+        if complete and teacher_report:
+            row.update(explanation=question.explanation, sources=question.sources)
         result['items'].append(row)
     if complete:
         result.update(correct_count=attempt.correct_count, total_questions=attempt.total_questions,
