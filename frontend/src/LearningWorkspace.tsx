@@ -1,3 +1,5 @@
+import QuizAgenda, { currentResult } from './ui/QuizAgenda'
+import { StudyStatus } from './ui/StudyStatus'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ApiError, errorMessage, request } from './api'
@@ -13,6 +15,7 @@ import type {
 } from './learningTypes'
 const PdfViewer = lazy(() => import('./PdfViewer'))
 import QuizPlayer from './QuizPlayer'
+import EntryAssessment from './EntryAssessment'
 import { deferred } from './ui/deferred'
 import { useWorkspaceCollection } from './workspace/useWorkspaceResources'
 const TeacherQuizEditor = deferred(() => import('./TeacherQuizEditor'))
@@ -110,7 +113,6 @@ export default function LearningWorkspace({
   const [pdfScan, setPdfScan] = useState<(UploadScan & { courseId: string; versionId?: string }) | null>(null)
   const [upload, setUpload] = useState({ code: '', title: '', ...defaultDocumentSettings })
   const [mapping, setMapping] = useState({ version: '', start: 1, end: 1 })
-  const [pending, setPending] = useState(0)
   const [logError, setLogError] = useState('')
   const queue = useRef<LearningEventInput[]>([])
   const flushing = useRef(false)
@@ -373,14 +375,13 @@ export default function LearningWorkspace({
             body: { schema_version: 'learning_event_v1', events: batch },
           })
           queue.current.splice(0, batch.length)
-          if (mounted.current) setPending(queue.current.length)
         }
         if (mounted.current) setActivityReload((value) => value + 1)
         return queue.current.length === 0
       } catch (failure) {
         if (mounted.current)
           setLogError(
-            'Chưa gửi được log. Bấm gửi lại trước khi rời lớp học; ID log được giữ nguyên để tránh ghi trùng.',
+            'Chưa lưu được tiến độ. Hãy thử lại trước khi rời lớp.',
           )
         if (failure instanceof ApiError && failure.status === 401) fail(failure)
         return false
@@ -398,7 +399,6 @@ export default function LearningWorkspace({
     (event: LearningEventInput) => {
       if (!canWrite) return
       queue.current.push(event)
-      setPending(queue.current.length)
       void flush()
     },
     [canWrite, flush],
@@ -452,7 +452,7 @@ export default function LearningWorkspace({
       )
         return false
       if (changingContext && !(await flush())) {
-        setError('Log chưa gửi xong. Gửi lại log trước khi đổi lớp hoặc rời học phần.')
+        setError('Tiến độ chưa được lưu. Hãy thử lại trước khi đổi lớp hoặc rời học phần.')
         return false
       }
       return true
@@ -564,21 +564,11 @@ export default function LearningWorkspace({
     </div>
   )
   function quizState(value: Topic) {
-    const current = history
-      .filter(
-        (a) =>
-          a.topic_id === value.id &&
-          a.status === 'completed' &&
-          a.quiz_version_id === value.quiz?.published_version_id,
-      )
-      .sort((a, b) => (b.graded_at || '').localeCompare(a.graded_at || ''))[0]
-    return !value.quiz
-      ? 'Chưa có quiz'
-      : !current
-        ? 'Chưa đánh giá'
-        : current.passed_for_attempt_version
-          ? 'Đã đạt'
-          : 'Cần ôn tập'
+    if (!value.quiz) return 'not_available'
+    if (historyResource.loading || historyResource.error) return 'unknown'
+    const current = currentResult(value, history)
+    if (current) return current.passed_for_attempt_version ? 'mastered' : 'weak'
+    return history.some(a=>a.topic_id===value.id && a.quiz_version_id===value.quiz?.published_version_id && a.status==='in_progress') ? 'in_progress' : 'not_assessed'
   }
   return (
     <section
@@ -606,15 +596,11 @@ export default function LearningWorkspace({
         {[documentsResource, ...(!teacher ? [historyResource] : reportVisible ? [reportResource] : [])].map((resource, index) => resource.error && (
           <p className="notice notice-error" role="alert" key={index}>{resource.error} <button className="button button-secondary" onClick={resource.retry}>Thử tải lại dữ liệu</button></p>
         ))}
-        {pending > 0 && (
-          <p className="notice" role="status">
-            {logError || `Đang gửi ${pending} log học tập…`}
-            {logError && (
-              <button className="text-button" onClick={() => void flush()}>
-                Gửi lại log
-              </button>
-            )}
-          </p>
+        {logError && (
+          <div className="notice notice-error sync-error" role="alert">
+            {logError}
+            <button className="text-button" onClick={() => void flush()}>Thử lưu lại</button>
+          </div>
         )}
         {route.view === 'topics' && (
           <>
@@ -652,48 +638,23 @@ export default function LearningWorkspace({
                       {value.materials.length} mục tài liệu ·{' '}
                       {value.quiz ? `${value.quiz.question_count} câu quiz` : 'Chưa có quiz'}
                     </p>
-                    <span className="workspace-badge">
-                      {teacher
-                        ? value.quiz
-                          ? 'Quiz đã công bố'
-                          : 'Cần chuẩn bị quiz'
-                        : quizState(value)}
-                    </span>
+                    {teacher ? <StudyStatus state={value.quiz?'mastered':'draft'}>{value.quiz?'Quiz đã công bố':'Cần chuẩn bị quiz'}</StudyStatus> :
+                      <StudyStatus state={quizState(value)} />}
                     <div className="workspace-actions">
                       <button
                         className="button button-primary"
                         onClick={() => go('topic', { topicId: value.id })}
                       >
-                        {teacher ? 'Quản lý chủ đề' : 'Vào học'}
+                        {teacher ? 'Quản lý chủ đề' : quizState(value)==='mastered'?'Xem lại bài':quizState(value)==='weak'?'Ôn tập':'Vào học'}
                       </button>
                     </div>
                   </article>
                 ))}
               </div>
             )}
-            {!teacher && topics.some(value => value.quiz) && (
-              <section className="workspace-quiz-list" aria-labelledby="course-quizzes">
-                <h2 id="course-quizzes">Bài kiểm tra</h2>
-                <ul>
-                  {topics.filter(value => value.quiz).map(value => {
-                    const current = history.find(item => item.topic_id === value.id &&
-                      item.quiz_version_id === value.quiz?.published_version_id && item.status === 'in_progress')
-                    const completed = history.find(item => item.topic_id === value.id && item.status === 'completed')
-                    const label = current ? 'Tiếp tục làm' : completed ? 'Xem kết quả' : 'Mở quiz'
-                    return <li key={value.id} className="workspace-card">
-                      <div>
-                        <strong>{value.title}</strong>
-                        <p className="muted">{value.code} · {value.quiz?.question_count} câu · {quizState(value)}</p>
-                        {completed?.score_percent != null && <p>Kết quả gần nhất: {completed.score_percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</p>}
-                      </div>
-                      <button className="button button-secondary" onClick={() => {
-                        if (current || completed) void resume((current || completed)!)
-                        else go('quiz', { topicId: value.id })
-                      }}>{label}</button>
-                    </li>
-                  })}
-                </ul>
-              </section>
+            {!teacher && run && !historyResource.loading && !historyResource.error && (
+              <QuizAgenda key={run.id} run={run} topics={topics} history={history}
+                resume={value=>void resume(value)} start={value=>go('quiz',{topicId:value.id})} />
             )}
           </>
         )}
@@ -1207,6 +1168,7 @@ export default function LearningWorkspace({
               Thêm tài liệu
             </button>,
           )}
+          {!teacher && run && route.view === 'overview' && <EntryAssessment key={run.id} run={run} csrfToken={session.csrf_token}/>}
         {teacher &&
           (route.view === 'materials' || route.view === 'document') &&
           !loading &&
@@ -1263,9 +1225,9 @@ export default function LearningWorkspace({
           <section className="learning-history">
             <ResultsOverview attempts={history} topics={topics} onResume={value => void resume(value)} />
             <details>
-              <summary>Log học tập của tôi ({eventCount} sự kiện)</summary>
+              <summary>Hoạt động học tập của tôi ({eventCount} sự kiện)</summary>
               <p className="muted">
-                Log ghi trang đã hiển thị; không suy ra thời gian đọc hoặc mức độ hiểu bài.
+                Lượt xem chỉ ghi nhận trang đã mở, không phản ánh thời gian đọc hay mức độ hiểu bài.
               </p>
               {events.map((value) => (
                 <p key={value.id}>

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 const paths: Record<string, string> = {
+  warning: 'M12 3 2 21h20L12 3ZM12 9v5m0 3v1',
+  rotate: 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
   check: 'm5 12 4 4L19 6',
   target: 'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-5 0h5v5',
   home: 'm3 10 9-7 9 7v10H3Zm6 10v-7h6v7',

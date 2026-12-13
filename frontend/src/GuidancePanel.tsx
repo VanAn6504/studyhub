@@ -1,3 +1,5 @@
+import { StudyBanner, StudyStatus, labels as stateLabels } from './ui/StudyStatus'
+export { stateLabels }
 import ProgressPortrait from './ui/ProgressPortrait'
 import TopicJourney from './ui/TopicJourney'
 import './ui/learningReview.css'
@@ -9,12 +11,6 @@ import LearningForecastPanel from './LearningForecastPanel'
 import SkillPractice, { type Practice } from './SkillPractice'
 import AdaptiveSkills, { skillReasons } from './AdaptiveSkills'
 
-export const stateLabels: Record<string, string> = {
-  weak: 'Cần ôn tập',
-  mastered: 'Đã đạt',
-  not_assessed: 'Chưa đánh giá',
-  not_available: 'Chưa có quiz',
-}
 const reasons: Record<string, string> = {
   ...skillReasons,
   low_quiz_score: 'Điểm quiz chưa đạt ngưỡng.',
@@ -22,15 +18,6 @@ const reasons: Record<string, string> = {
   content_changed: 'Có quiz mới; cần đánh giá lại.',
   unassessed_prerequisite: 'Học chủ đề tiên quyết trước.',
 }
-const deadlineLabels = {
-  upcoming: 'Chưa đến hạn',
-  due_soon: 'Sắp đến hạn',
-  overdue: 'Quá hạn chưa nộp',
-  archived: 'Phiên bản cũ',
-  submitted_on_time: 'Đã nộp đúng hạn',
-  submitted_late: 'Đã nộp muộn',
-}
-
 export default function GuidancePanel({
   run,
   userId,
@@ -174,7 +161,7 @@ export default function GuidancePanel({
   const assessed = mastered + weak
   const dateTime = (value: string) =>
     new Date(value).toLocaleString('vi-VN', { timeZone: run.timezone })
-  const overdue = activity?.schedule.find((item) => item.status === 'overdue')
+  const overdue = activity?.schedule.find((item) => item.status === 'overdue' && item.required !== false)
   const lastRead = activity?.last_read
   const firstStep = path?.steps[0]
   const viewedStep =
@@ -368,9 +355,9 @@ export default function GuidancePanel({
                             {topic.code} · {topic.title}
                           </th>
                           <td>
-                            <span className={`path-state path-${state?.state ?? 'unknown'}`}>
+                            <StudyStatus state={state?.state ?? 'unknown'}>
                               {stateLabels[state?.state ?? ''] ?? 'Chưa có dữ liệu'}
-                            </span>
+                            </StudyStatus>
                           </td>
                           <td>
                             {state?.score_percent != null ? (
@@ -440,7 +427,7 @@ export default function GuidancePanel({
                               </strong>
                               <p>
                                 Hạn {dateTime(item.due_at)} ({run.timezone}) ·{' '}
-                                {deadlineLabels[item.status]}
+                                <StudyStatus state={item.status} />
                                 {item.graded && ' · Đã chấm'}
                                 {!item.current && item.status !== 'archived' && ' · Phiên bản cũ'}
                               </p>
@@ -484,28 +471,10 @@ export default function GuidancePanel({
           </dl>
         )}
         {roadmap && !skillsView && activity && states && !synthetic && (
-          <section className="next-study-strip">
-            <div>
-              <h3>{roadmap ? 'Việc nên làm tiếp' : 'Tình hình học tập hiện tại'}</h3>
-              <p className="next-study-title">
-                {roadmap
-                  ? (skillStep?.title ?? next?.title ?? 'Tiếp tục học')
-                  : assessed
-                    ? `Đã đạt ${mastered}/${states.length} chủ đề`
-                    : 'Bắt đầu đánh giá kiến thức của bạn'}
-              </p>
-              <p>
-                {roadmap
-                  ? nextAction.reason
-                  : skillStep
-                    ? `Ưu tiên ôn: ${skillStep.title}`
-                    : nextAction.reason}
-              </p>
-            </div>
-            <button className="button button-primary" onClick={nextAction.action}>
-              {nextAction.title}
-            </button>
-          </section>
+          <StudyBanner title={'Bước tiếp theo · '+(skillStep?.title ?? next?.title ?? nextAction.title)}>
+            <p>{nextAction.reason}</p>
+            <button className="button button-secondary" onClick={nextAction.action}>{nextAction.title}</button>
+          </StudyBanner>
         )}
         <div hidden={!roadmap} className="insight-roadmap">
           {classResults.length > 0 && (

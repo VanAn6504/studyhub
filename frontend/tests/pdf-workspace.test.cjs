@@ -60,7 +60,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
     materials: [material],
     quiz: {
       published_version_id: 'quiz-fixture',
-      question_count: 1,
+      question_count: reader.quizSize || 1,
       pass_percent: 70,
       min_questions: 1,
     },
@@ -121,6 +121,8 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
       await route.fulfill({ status: 204 })
       return
     } else if (path === '/course-runs') payload = list(reader.switchPracticeRun ? [run, secondRun] : [run])
+    else if (path === '/catalog/categories') payload = []
+    else if (path === '/catalog/courses') payload = list([])
     else if (path === '/courses')
       payload = list([{ id: run.course_id, code: 'PDF_FIXTURE', title: run.course_title }])
     else if (path.endsWith('/topics')) payload = list(reader.journeyTopics ? [topic, { ...topic, id: 'topic-second', code: 'FL02', title: 'Chủ đề thứ hai', order_index: 2 }] : [topic])
@@ -196,10 +198,15 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
       }
       quizzes.push(payload)
     } else if (path.endsWith('/quiz-versions')) payload = list(quizzes)
+    else if (path.endsWith('/answer-visibility') && method==='PUT') {
+      const quiz=quizzes.find(q=>path.includes('/'+q.id+'/'))
+      quiz.show_answers=request.postDataJSON().show_answers
+      payload=quiz
+    }
     else if (path.startsWith('/quiz-versions/')) payload = quizzes.find((q) => path.endsWith(q.id))
     else if (path.endsWith('/documents')) payload = list(deleted ? [] : [document])
     else if (path.endsWith('/results'))
-      payload = list(attempt?.status === 'completed' ? [attempt] : [])
+      payload = list(reader.savedResults ?? (attempt?.status === 'completed' ? [attempt] : []))
     else if (path.endsWith('/report'))
       payload = list([
         {
@@ -282,7 +289,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
       payload = {
         active_days: events.length ? 1 : 0, page_views: events.filter(event => event.type === 'page_view').length,
         active_days_7: events.length ? 1 : 0, page_views_7: events.filter(event => event.type === 'page_view').length,
-        documents_7: events.length ? 1 : 0, last_activity_at: null, last_read: null, schedule: [],
+        documents_7: events.length ? 1 : 0, last_activity_at: null, last_read: null, schedule: reader.schedule ?? [],
         started: !reader.futureRun, starts_at: '2026-10-05T17:00:00Z', timezone: 'Asia/Bangkok',
         completed_days: reader.forecast ? 43 : reader.futureRun ? 0 : 10,
         window_days: 43, cutoff_end_at: '2026-11-17T17:00:00Z',
@@ -342,7 +349,7 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
       else await route.fulfill({ contentType: 'application/pdf', body: reader.pdf || fixturePdf() })
       return
     } else if (path === '/attempts/attempt-fixture' && method === 'GET') {
-      payload = attempt
+      payload = reader.reveal && completed ? {...attempt,items:attempt.items.map(x=>({...x,correct_option:'B',is_correct:false}))} : attempt
     } else if (path.endsWith('/attempts') && method === 'POST') {
       attempt = {
         id: 'attempt-fixture',
@@ -351,7 +358,9 @@ async function workspace(role = 'student', failFirstEvent = false, reader = {}) 
         status: 'in_progress',
         answer_revision: 1,
         started_at: '2026-10-06T10:00:00Z',
-        items: [item],
+        items: reader.quizSize ? Array.from({length: reader.quizSize}, (_, i) => ({
+          ...item, quiz_version_item_id: 'item-' + i,
+        })) : [item],
       }
       payload = attempt
     } else if (path.endsWith('/answers')) {
@@ -527,6 +536,16 @@ test('prediction keeps not-ready real and demo classes disabled without sending 
   }
 })
 
+test('prediction shows missing activity without a misleading score', async () => {
+  const f = await workspace('student', false, { savedForecast: { status: 'insufficient_data', risk_score: null } })
+  try {
+    const panel = f.page.locator('.risk-panel')
+    await panel.getByText('Chưa thể đánh giá nguy cơ', { exact: false }).waitFor()
+    assert.equal(await panel.locator('.forecast-score').count(), 0)
+    await panel.getByRole('button', { name: 'Mở tài liệu học tập' }).waitFor()
+  } finally { await f.context.close() }
+})
+
 test('prediction separates uncomputed, unavailable model and unsupported day without a score', async () => {
   const fixture = await workspace('student', false, { forecast: true })
   const { page } = fixture
@@ -567,6 +586,23 @@ test('prediction shows the start date and no score before the class begins', asy
   await fixture.context.close()
 })
 
+test('prediction v2 explains changes in days and first quiz scores', async () => {
+  const f = await workspace('student', false, { savedForecast: {
+    status: 'ok', risk_score: 0.3, threshold_exceeded: true, feature_schema_version: 'engagement_daily_v2',
+    cutoff_end_at: '2026-11-17T17:00:00Z', explanation: { contributions: [
+      {feature:'activity_trend_7', value:-2/7, contribution:0.08},
+      {feature:'assessment_score_trend', value:0.15, contribution:-0.05},
+    ] },
+  } })
+  try {
+    const panel = f.page.locator('.risk-panel')
+    await panel.getByText('Theo hoạt động đọc và điểm quiz').waitFor()
+    await panel.getByText('Vì sao có dự báo này?', {exact:true}).waitFor()
+    assert.match(await panel.innerText(), /ít hơn tuần trước 2 ngày/)
+    assert.match(await panel.innerText(), /cao hơn trung bình các bài trước 15 điểm/)
+  } finally { await f.context.close() }
+})
+
 test('prediction presents the saved score and reasons in plain Vietnamese for real and demo classes', async () => {
   const savedForecast = {
     status: 'ok', risk_score: 0.555808, threshold_exceeded: true, model_code: 'internal_fixture',
@@ -585,15 +621,15 @@ test('prediction presents the saved score and reasons in plain Vietnamese for re
   })
   try {
     const panel = real.page.locator('.risk-panel')
-    await panel.getByText('Nên chú ý việc học', { exact: false }).waitFor()
+    await panel.getByText('Bạn có nguy cơ cao không đạt học phần', { exact: false }).waitFor()
     await panel.locator('.forecast-score strong').getByText('55,6',{exact:true}).waitFor()
     assert.equal(await panel.locator('.forecast-score small').innerText(),'/ 100')
-    await panel.getByText('Vì sao có dự báo này?', { exact: true }).click()
+    await panel.getByText('Vì sao có dự báo này?', { exact: true }).waitFor()
     await panel.getByText('Chưa có lượt xem tài liệu kể từ đầu lớp.', { exact: true }).waitFor()
     await panel.getByText('Chưa có điểm quiz để tham khảo.', { exact: true }).waitFor()
     assert.doesNotMatch(await panel.innerText(), /SHAP|internal_fixture|unknown_feature|cách ngày cuối/)
     await real.page.getByRole('button', { name: 'Cập nhật đánh giá', exact: true }).click()
-    await panel.getByText('Ít dấu hiệu cần chú ý', { exact: false }).waitFor()
+    await panel.getByText('Nguy cơ không đạt học phần hiện ở mức thấp', { exact: false }).waitFor()
     await panel.locator('.forecast-score strong').getByText('15',{exact:true}).waitFor()
   } finally {
     await real.context.close()
@@ -607,8 +643,8 @@ test('prediction presents the saved score and reasons in plain Vietnamese for re
   try {
     const panel = demo.page.locator('.risk-panel')
     await panel.getByText('Dữ liệu mô phỏng', { exact: true }).waitFor()
-    await panel.getByText('Vì sao có dự báo này?', { exact: true }).click()
-    await panel.getByText('Điều làm điểm cảnh báo giảm', { exact: true }).waitFor()
+    await panel.getByText('Vì sao có dự báo này?', { exact: true }).waitFor()
+    await panel.locator('.lowers .outlook-impact').getByText('↓ Giảm 5 điểm').waitFor()
     await panel.getByText('Có xem tài liệu vào ngày cuối được tính.', { exact: true }).waitFor()
   } finally {
     await demo.context.close()
@@ -790,12 +826,18 @@ test('JSON import previews and creates the quiz directly', { timeout: 60000 }, a
     await p.getByRole('heading', { name: 'Rà soát quiz bản 1' }).waitFor()
     assert.equal(f.questions.length, 120)
     assert.equal(f.quizzes[0].items.length, 120)
+    const toggle=p.getByRole('switch',{name:'Cho sinh viên xem đáp án sau khi nộp'})
+    assert.equal(await toggle.getAttribute('aria-checked'),'false')
+    await toggle.click()
+    await p.locator('.answer-policy [aria-checked=true]').waitFor()
+    assert.equal(f.quizzes[0].show_answers,true)
     await upload(items)
     await p.getByText('Đã có: 120', { exact: true }).waitFor()
     await action.click()
     await p.getByRole('heading', { name: 'Rà soát quiz bản 2' }).waitFor()
     assert.equal(f.questions.length, 120)
     assert.equal(f.quizzes[1].items.length, 120)
+    assert.equal(await toggle.getAttribute('aria-checked'),'false')
     await p.setViewportSize({ width: 390, height: 844 })
     await preview.scrollIntoViewIfNeeded()
     await screenshot(p, 'quiz-import-mobile.png')
@@ -939,7 +981,7 @@ test(
       )
       await f.page.getByRole('button', { name: 'Kết quả', exact: true }).click()
       await f.page
-        .getByText(`Log học tập của tôi (${f.events.length} sự kiện)`, { exact: true })
+        .getByText(`Hoạt động học tập của tôi (${f.events.length} sự kiện)`, { exact: true })
         .waitFor()
       assert.equal(countRequests(f, '/events'), eventGets + 1, 'Opening results loads the complete current event total')
       await f.page.getByRole('button', { name: 'Tiến độ học tập', exact: true }).click()
@@ -990,8 +1032,8 @@ test(
     try {
       const pathBefore = countRequests(f, '/learning-path')
       await openPdf(f.page, f.page.getByRole('button', { name: 'Đọc tài liệu', exact: true }), 2)
-      await f.page.getByRole('button', { name: 'Gửi lại log', exact: true }).waitFor()
-      await f.page.getByRole('button', { name: 'Gửi lại log', exact: true }).click()
+      await f.page.getByRole('button', { name: 'Thử lưu lại', exact: true }).waitFor()
+      await f.page.getByRole('button', { name: 'Thử lưu lại', exact: true }).click()
       await f.page.waitForLoadState('networkidle')
       assert.equal(f.batches[1][0].client_event_id, f.batches[0][0].client_event_id)
       assert.equal(f.events.length, 2)
@@ -1019,7 +1061,7 @@ test(
       await f.page.getByRole('button', { name: 'Lộ trình học tập', exact: true }).click()
       await f.page
         .locator('.learning-insights')
-        .getByText('Đạt quiz', { exact: true }).filter({ visible: true })
+        .getByText('Đã đạt quiz', { exact: true }).filter({ visible: true })
         .waitFor()
       await singlePanels(f.page)
       assert.ok(countRequests(f, '/learning-path') > pathBefore + 1)
@@ -1066,7 +1108,7 @@ test(
       await f.page.getByRole('radio').first().check()
       const reject = (dialog) => dialog.dismiss()
       f.page.on('dialog', reject)
-      await f.page.locator('.course-navigation .sidebar-profile').click()
+      await f.page.locator('.site-header .sidebar-profile').click()
       await f.page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
       assert.equal(await f.page.getByRole('radio').first().isChecked(), true)
       assert.equal(f.requests.filter((r) => r.path === '/auth/logout').length, 0)
@@ -1097,7 +1139,7 @@ test(
       await f.page.getByRole('button', { name: 'Làm quiz', exact: true }).click()
       assert.equal(await f.page.getByRole('radio').first().isChecked(), true)
       f.page.once('dialog', (dialog) => dialog.accept())
-      await f.page.locator('.course-navigation .sidebar-profile').click()
+      await f.page.locator('.site-header .sidebar-profile').click()
       await f.page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
       await f.page.getByRole('button', { name: 'Đăng nhập', exact: true }).waitFor()
       assert.ok(f.requests.some((r) => r.method === 'POST' && r.path === '/auth/logout'))
@@ -1126,7 +1168,7 @@ test(
         'Câu hỏi đang biên soạn',
       )
       f.page.once('dialog', (dialog) => dialog.dismiss())
-      await f.page.locator('.course-navigation .sidebar-profile').click()
+      await f.page.locator('.site-header .sidebar-profile').click()
       await f.page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
       assert.equal(
         await f.page.getByLabel('Câu hỏi', { exact: true }).inputValue(),
@@ -1447,7 +1489,7 @@ test('page-list fallback, scan notice, search empty and withdrawn PDF have usabl
 })
 
 test('quiz save errors retain answers, retry works and submission requires explicit confirmation',{timeout:60000},async()=>{
- const f=await workspace('student',false,{failSave:true}),p=f.page
+ const reader={failSave:true,reveal:false},f=await workspace('student',false,reader),p=f.page
  try{
   await p.getByRole('button',{name:'Làm quiz',exact:true}).click();await p.getByRole('button',{name:'Bắt đầu làm',exact:true}).click()
   await p.getByRole('radio').first().check();await p.getByRole('button',{name:'Lưu bài làm',exact:true}).click()
@@ -1460,7 +1502,15 @@ test('quiz save errors retain answers, retry works and submission requires expli
   await p.getByRole('heading',{name:'Kết quả bài làm',exact:true}).waitFor()
   assert.equal(f.requests.filter(r=>r.path.endsWith('/submit')).length,1)
   await p.getByRole('button', { name: 'Xem lại bài làm', exact: true }).click()
-  await p.getByText('· Bạn đã chọn', { exact: false }).waitFor()
+  await p.locator('.quiz-review-choice').getByText('Bạn đã chọn', { exact: true }).waitFor()
+  assert.equal(await p.locator('.quiz-review').getByText(/Đáp án đúng|Nguồn PDF/).count(),0)
+  reader.reveal=true
+  await p.getByRole('button',{name:'Xem lại bài làm',exact:true}).click()
+  await p.locator('.answer-key').waitFor()
+  assert.equal(await p.locator('.answer-key strong').innerText(),'B')
+  reader.reveal=false
+  await p.getByRole('button',{name:'Xem lại bài làm',exact:true}).click()
+  await p.locator('.answer-key').waitFor({state:'detached'})
   await p.getByRole('button', { name: 'Lịch sử', exact: true }).click()
   await p.getByRole('button', { name: 'Xem lại lần 1', exact: true }).waitFor()
   assert.equal(f.requests.filter(r=>r.path.endsWith('/attempts') && r.method === 'POST').length, 1)
@@ -1507,13 +1557,13 @@ test('pace radar and skill tiers handoff with short practice', {timeout:60000},a
  const f=await workspace('student',false,{skills:true,savedForecast:{status:'ok',risk_score:.4,predicted_score:.6,pace_status:'MODERATE',data_origin:'real',cutoff_end_at:null,shap_explanation:[{feature:'active_days',impact:'+12.0 điểm',label:'Số ngày có xem tài liệu',is_positive:true}]}})
  const p=f.page
  try {
-  await p.getByText('Đã có dự báo tham khảo', {exact:false}).waitFor()
+  await p.getByText('Chưa xác định mức cảnh báo', {exact:false}).waitFor()
   for (const width of [390, 768, 1440]) {
     await p.setViewportSize({width, height: 900})
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await screenshot(p, `progress-${width}.png`)
   }
-  await p.getByText('Điểm cảnh báo tham khảo', {exact:false}).waitFor()
+  await p.locator('.forecast-score').getByText('Điểm cảnh báo', {exact:true}).waitFor()
   await p.locator('.forecast-score strong').getByText('40', {exact:true}).waitFor()
   assert.equal(await p.locator('.forecast-score small').innerText(),'/ 100')
   await p.getByRole('button',{name:'Lộ trình học tập',exact:true}).click()
@@ -1676,19 +1726,82 @@ test('learning studio sidebar and skill bench preserve the attempt across layout
  }finally{await f.context.close()}
 })
 
+test('entry diagnostic config and student result stay separate from official quiz', async () => {
+ for (const role of ['teacher','student']) {
+  const f=await workspace(role,false,{listOnly:true}),p=f.page
+  const items=Array.from({length:5},(_,i)=>({id:'entry-'+i,stem:'Entry question '+i,options:{A:'First',B:'Second',C:'Third',D:'Fourth'}}))
+  const row={id:'entry-attempt',items,answers:{},graded_at:null,correct_count:null}
+  try {
+   await p.route('**/entry-assessment**',async route=>{
+    const req=route.request()
+    if(req.method()==='GET')return route.fulfill({json:role==='teacher'
+     ?{configured:false,options:[{id:'quiz-fixture',title:'Entry source',count:5}]}
+     :{configured:true,attempt:null}})
+    if(req.method()==='PUT')return route.fulfill({json:{configured:true}})
+    await route.fulfill({json:req.url().endsWith('/submit')?{...row,graded_at:'2026-12-12',correct_count:3}:row})
+   })
+   const side=p.locator('.course-navigation')
+   await side.getByRole('button',{name:role==='teacher'?'Lớp học':'Tổng quan học phần',exact:true}).click()
+   await p.getByRole('button',{name:'Đánh giá đầu kỳ',exact:true}).first().click()
+   if(role==='teacher'){
+    await p.getByLabel('Quiz nguồn').selectOption('quiz-fixture')
+    await p.getByRole('button',{name:'Mở đánh giá đầu kỳ'}).click()
+    await p.getByText('Đã mở đánh giá đầu kỳ cho lớp.').waitFor()
+   }else{
+    await p.getByRole('button',{name:'Bắt đầu đánh giá'}).click()
+    for(let i=0;i<5;i++)await p.getByRole('group',{name:'Entry question '+i,exact:true}).getByRole('radio').nth(1).check()
+    await p.getByRole('button',{name:'Nộp đánh giá đầu kỳ'}).click()
+    await p.getByText('Kết quả đầu kỳ 3/5 câu đúng.').waitFor()
+   }
+  } finally {await f.context.close()}
+ }
+})
+
+test('teacher schedules and removes a deadline from the class card', async () => {
+  const f = await workspace('teacher', false, {listOnly:true})
+  const p = f.page
+  const item = {current:true, required:true, quiz_version_id:'quiz-fixture', topic_code:'FL01', title:'Layout', version:1}
+  const changes = []
+  try {
+    await p.route('**/teaching/runs/run-fixture/quiz-schedule**', async route => {
+      const req = route.request()
+      if (new URL(req.url()).pathname.endsWith('/history')) return route.fulfill({json:{items:[
+        {effective_at:'2026-12-12T10:00:00Z',due_at:'2026-12-24T16:00:00Z',required:false},
+      ]}})
+      if (req.method() === 'GET') return route.fulfill({json:{items:[item]}})
+      const due = req.postDataJSON().due_local
+      changes.push(due)
+      await route.fulfill({json:{...item,due_local:due,due_at:due,required:req.postDataJSON().required}})
+    })
+    await p.locator('.course-navigation').getByRole('button',{name:'Lớp học',exact:true}).click()
+    await p.getByRole('button',{name:'Đặt hạn nộp quiz'}).first().click()
+    await p.getByLabel(/Hạn nộp FL01/).fill('2026-12-24T16:00')
+    await p.getByRole('button',{name:'Lưu hạn nộp'}).click()
+    await p.getByText(/Đã đặt hạn cho 1\/1/).waitFor()
+    await p.getByLabel(/Yêu cầu FL01/).selectOption('false')
+    await p.getByRole('button',{name:'Lưu hạn nộp'}).click()
+    await p.getByText('Đã lưu hạn nộp.',{exact:true}).waitFor()
+    await p.getByRole('button',{name:'Lịch sử thay đổi'}).click()
+    await p.getByRole('list',{name:/Lịch sử FL01/}).getByText(/Tự chọn/).waitFor()
+    await p.getByRole('button',{name:'Bỏ hạn nộp'}).click()
+    await p.getByText(/Đã đặt hạn cho 0\/1/).waitFor()
+    assert.deepEqual(changes,['2026-12-24T16:00','2026-12-24T16:00',null])
+  } finally { await f.context.close() }
+})
+
 test('workspace account menu, library and teacher skills keep navigation predictable', {timeout:60000}, async()=>{
  for(const role of ['student','teacher']){
   const f=await workspace(role,false,{skills:true}),p=f.page
   try{
    const side=p.locator('.course-navigation')
-   assert.equal(await side.getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).isVisible(),false)
-   assert.equal(await side.getByRole('link',{name:'Bảo mật tài khoản',exact:true}).isVisible(),false)
+   assert.equal(await p.locator('.site-header').getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).isVisible(),false)
+   assert.equal(await p.locator('.site-header').getByRole('link',{name:'Bảo mật tài khoản',exact:true}).isVisible(),false)
    assert.equal(await p.getByRole('link',{name:'Hướng dẫn',exact:true}).count(),0)
-   await side.locator('.sidebar-profile').click()
-   assert.equal(await side.getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).getAttribute('href'),'/profile')
-   assert.equal(await side.getByRole('link',{name:'Bảo mật tài khoản',exact:true}).isVisible(),true)
+   await p.locator('.site-header .sidebar-profile').click()
+   assert.equal(await p.locator('.site-header').getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).getAttribute('href'),'/profile')
+   assert.equal(await p.locator('.site-header').getByRole('link',{name:'Bảo mật tài khoản',exact:true}).isVisible(),true)
    await p.keyboard.press('Escape')
-   assert.equal(await side.getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).isVisible(),false)
+   assert.equal(await p.locator('.site-header').getByRole('link',{name:'Hồ sơ cá nhân',exact:true}).isVisible(),false)
    await side.getByRole('button',{name:role==='teacher'?'Kỹ năng':'Bàn học kỹ năng',exact:true}).click()
    assert.equal(await p.locator('.learning-shell').evaluate(el=>el.classList.contains('nav-collapsed')),false)
    await side.getByRole('button',{name:role==='teacher'?'Tài liệu':'Giáo trình & tài liệu',exact:true}).click()
@@ -1881,7 +1994,7 @@ test('phase C: activity list loads on results only; tab changes retain history a
   await screenshot(p,'phase-c-library-desktop.png')
   await p.setViewportSize({width:390,height:844});await screenshot(p,'phase-c-library-mobile.png');await p.setViewportSize({width:1280,height:900})
   await nav.getByRole('button',{name:'Kết quả',exact:true}).click()
-  await p.getByText('Log học tập của tôi',{exact:false}).waitFor()
+  await p.getByText('Hoạt động học tập của tôi',{exact:false}).waitFor()
   await p.waitForLoadState('networkidle')
   assert.equal(counts().events,1)
   assert.equal(counts().docs,before.docs)
@@ -1993,10 +2106,10 @@ test('security SHAP: top three real factors use natural language and point units
   const panel=p.locator('.risk-panel')
   await panel.locator('.forecast-explanation-summary').waitFor()
   assert.match(await panel.locator('.forecast-explanation-summary').innerText(),/35 trên 100/)
-  await panel.getByText('Vì sao có dự báo này?',{exact:true}).click()
+  await panel.getByText('Vì sao có dự báo này?',{exact:true}).waitFor()
   assert.equal(await panel.locator('.forecast-explanation li').count(),3)
   const text=await panel.innerText()
-  assert.match(text,/\+20 điểm cảnh báo/);assert.match(text,/−10 điểm cảnh báo/)
+  assert.match(text,/↑ Tăng 20 điểm/);assert.match(text,/↓ Giảm 10 điểm/)
   assert.doesNotMatch(text,/assessment_count|mean_assessment_score|internal_fixture|20%|10%/)
   assert.match(text,/không chứng minh nguyên nhân/)
   await panel.locator('.forecast-explanation').scrollIntoViewIfNeeded()
@@ -2218,4 +2331,67 @@ test('document UI: direct delete, compact source details and action hierarchy de
   await screenshot(p,'document-detail-mobile.png')
   assert.deepEqual(f.errors,[])
  }finally{await f.context.close()}
+})
+
+test('quiz agenda separates older scores from the current deadline and attempt', async () => {
+  const f = await workspace('student',false,{
+    savedForecast:{status:'not_ready', risk_score:null},
+    savedResults:[{topic_id:'topic-fixture',quiz_version_id:'previous',id:'old',status:'completed',score_percent:99,passed_for_attempt_version:true}],
+    schedule:[{quiz_version_id:'quiz-fixture',current:true,status:'overdue',due_at:'2026-10-12T16:59:00Z'}],
+  })
+  try {
+    const p=f.page
+    await p.getByRole('button',{name:'Nội dung học phần',exact:true}).click()
+    const agenda=p.locator('.study-agenda')
+    await agenda.getByText('Quá hạn chưa nộp',{exact:true}).waitFor({timeout:5000})
+    assert.doesNotMatch(await agenda.innerText(),/99%|Đã đạt quiz/)
+    assert.equal(await agenda.getByText('Xem kết quả bản cũ').count(),1)
+    await p.setViewportSize({width:390,height:844})
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await screenshot(p,'quiz-agenda-mobile.png')
+    await agenda.getByText('Mở quiz bản mới').click()
+    await p.getByRole('button',{name:'Bắt đầu làm',exact:true}).waitFor({timeout:5000})
+    assert.equal(f.requests.filter(r=>r.method==='POST' && r.path.endsWith('/attempts')).length,0)
+  } finally {await f.context.close()}
+})
+
+test('responsive quiz and persistent header across course and catalog', {timeout:60000}, async()=>{
+  const f=await workspace('student',false,{quizSize:34}),p=f.page
+  try {
+    await p.getByRole('button',{name:'Làm quiz',exact:true}).click()
+    await p.getByRole('button',{name:'Bắt đầu làm',exact:true}).click()
+    const grid=p.locator('.quiz-question-grid')
+    await grid.waitFor()
+    for (const width of [1920,1280,768,390]) {
+      await p.setViewportSize({width,height:900})
+      await p.waitForTimeout(250)
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width)
+      assert.ok(await p.locator('.site-header .sidebar-profile').isVisible())
+      if(width>1100) {
+        assert.ok(await p.locator('.studio-global-navigation').isVisible())
+        const box=await p.locator('.workspace-quiz-screen').boundingBox()
+        assert.ok(box.width>width*.68, JSON.stringify(box))
+        assert.ok(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length>=5))
+      }
+      assert.equal(await p.locator('.ai-chat-launcher').evaluate(el=>getComputedStyle(el).position),'static')
+      if(process.env.STUDYHUB_CHECK_UI) await p.screenshot({path:'../.local/quiz-'+width+'.png',fullPage:true})
+    }
+    await grid.getByRole('button',{name:/^Câu 34 /}).click()
+    await p.getByText('Câu 34 / 34',{exact:true}).waitFor()
+    await p.getByRole('button',{name:'Mở điều hướng',exact:true}).click()
+    await p.locator('.university-drawer').getByRole('link',{name:'Khám phá',exact:true}).click()
+    await p.waitForURL('**/courses')
+    await p.setViewportSize({width:1440,height:900})
+    await p.locator('.studio-global-navigation').waitFor()
+    assert.equal(await p.locator('.course-navigation,.university-sidebar').count(),0)
+    assert.equal(await p.locator('.site-header').count(),1)
+    await p.getByText('Chưa có học phần phù hợp',{exact:true}).waitFor()
+    assert.equal(await p.locator('.site-filter-toggle').isVisible(),false)
+    assert.ok(await p.locator('#catalog-filters').isVisible())
+    if(process.env.STUDYHUB_CHECK_UI) await p.screenshot({path:'../.local/catalog-check.png'})
+    await p.setViewportSize({width:390,height:900})
+    await p.locator('.site-filter-toggle').click()
+    assert.ok(await p.locator('#catalog-filters').isVisible())
+    assert.deepEqual(f.errors,[])
+  } finally { await f.context.close() }
 })

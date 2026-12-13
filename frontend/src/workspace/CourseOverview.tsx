@@ -1,3 +1,4 @@
+import { StudyStatus } from '../ui/StudyStatus'
 import type { CourseRun, Topic } from '../api'
 import type { WorkspaceRoute } from '../workspaceNavigation'
 import { Icon } from '../ui/AcademicUI'
@@ -59,7 +60,7 @@ export default function CourseOverview({
                   <button className="text-button" onClick={() => go('topic', { topicId: item.id })}>
                     {item.code} · {item.title}
                   </button>
-                  {!teacher && <span className="workspace-badge">{quizState(item)}</span>}
+                  {!teacher && <StudyStatus state={quizState(item)} />}
                 </li>
               ))}
             </ol>

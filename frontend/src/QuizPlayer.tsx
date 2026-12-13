@@ -96,7 +96,7 @@ export default function QuizPlayer({
     (value) =>
       value.status === 'in_progress' && value.quiz_version_id === quiz?.published_version_id,
   )
-  const latest = finished.at(-1)
+  const latest = finished.filter(a=>a.quiz_version_id===quiz?.published_version_id).at(-1)
   const completed = attempt?.status === 'completed'
   const display = completed ? attempt : latest
   const dateLabel = (value: Attempt) => {
@@ -240,15 +240,17 @@ export default function QuizPlayer({
               key={id}
               className={`button button-${tab === id ? 'primary' : 'secondary'}`}
               aria-pressed={tab === id}
-              onClick={() => setTab(id)}
+              disabled={busy}
+              onClick={() => id === 'review' ? void openAttempt(display, 'review') : setTab(id)}
             >
               {label}
             </button>
           ))}
         </nav>
         {tab === 'result' && (
-          <section className="score-card">
+          <section className={'score-card study-result '+(display.passed_for_attempt_version?'tone-success':'tone-review')}>
             <h3>Kết quả bài làm</h3>
+            {quiz && quiz.published_version_id===display.quiz_version_id && <p>Ngưỡng đạt {quiz.pass_percent}%</p>}
             <strong>
               {display.score_percent?.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%
             </strong>
@@ -265,39 +267,26 @@ export default function QuizPlayer({
           </section>
         )}
         {tab === 'review' && (
-          <section aria-label="Xem lại bài làm">
+          <section aria-label="Xem lại bài làm" className="quiz-review">
+            <p>Bài đã nộp · Bạn đã trả lời {display.items.length - skipped}/{display.items.length} câu.</p>
             {display.items.map((item, index) => (
               <details className="quiz-question" key={item.quiz_version_item_id} open={index === 0}>
-                <summary>
-                  Câu {index + 1}. {item.stem}
-                </summary>
-                <p>
-                  <strong>
-                    {!item.selected_option
-                      ? 'Bỏ qua'
-                      : item.is_correct === undefined
-                        ? 'Đã trả lời'
-                        : item.is_correct
-                          ? 'Đúng'
-                          : 'Sai'}
-                  </strong>
-                </p>
-                <ul>
-                  {Object.entries(item.options).map(([option, label]) => (
-                    <li key={option}>
-                      {option}. {label}
-                      {item.selected_option === option && <strong> · Bạn đã chọn</strong>}
-                      {item.correct_option === option && <strong> · Đáp án đúng</strong>}
-                    </li>
-                  ))}
-                </ul>
-                {item.correct_option && item.explanation && <p>{item.explanation}</p>}
-                {item.correct_option &&
-                  item.sources?.map((source) => (
-                    <p className="muted" key={`${source.document_version_id}:${source.pdf_page}`}>
-                      Nguồn PDF · trang {source.pdf_page}
-                    </p>
-                  ))}
+                <summary>Câu {index + 1}. {item.stem}</summary>
+                {item.selected_option ? (
+                  <div className="quiz-review-choice">
+                    <strong>{item.selected_option}</strong>
+                    <div><b>Bạn đã chọn</b><p>{item.options[item.selected_option]}</p></div>
+                  </div>
+                ) : <p className="muted">Bỏ qua</p>}
+                {item.correct_option && (
+                  <div className="quiz-review-choice answer-key">
+                    <strong>{item.correct_option}</strong>
+                    <div>
+                      <b>Đáp án đúng{item.selected_option ? (item.is_correct ? ' · Bạn đã chọn đúng' : ' · Bạn đã chọn sai') : ''}</b>
+                      <p>{item.options[item.correct_option]}</p>
+                    </div>
+                  </div>
+                )}
               </details>
             ))}
           </section>
@@ -340,7 +329,7 @@ export default function QuizPlayer({
               </button>
             ) : (
               <button className="button button-primary" disabled={busy} onClick={begin}>
-                Làm lại
+                {latest ? 'Làm lại' : 'Mở quiz bản mới'}
               </button>
             ))}
         </div>
@@ -352,9 +341,10 @@ export default function QuizPlayer({
     return (
       <div className="quiz-start">
         {quiz ? (
-          <p>
-            {quiz.question_count} câu hỏi · Ngưỡng đạt {quiz.pass_percent}%
-          </p>
+          <div className="quiz-brief">
+            <strong>{current ? 'Đang làm' : latest ? 'Đã hoàn thành' : 'Chưa làm'}</strong>
+            <span>{quiz.question_count} câu hỏi · Ngưỡng đạt {quiz.pass_percent}%</span>
+          </div>
         ) : (
           <p className="muted">Giảng viên chưa công bố quiz cho chủ đề này.</p>
         )}
@@ -374,7 +364,7 @@ export default function QuizPlayer({
             canWrite &&
             (current ? (
               <button
-                className="button button-secondary"
+                className="button button-primary"
                 disabled={busy}
                 onClick={() => void openAttempt(current)}
               >
@@ -412,7 +402,7 @@ export default function QuizPlayer({
       <div className="academic-quiz-layout">
         <aside className="quiz-question-navigation workspace-card">
           <h4>
-            Câu hỏi · Đã trả lời {attempt.items.length - unanswered}/{attempt.items.length}
+            Đã trả lời {attempt.items.length - unanswered}/{attempt.items.length}
           </h4>
           <progress
             max={attempt.items.length}
@@ -424,7 +414,7 @@ export default function QuizPlayer({
               <button
                 type="button"
                 key={item.quiz_version_item_id}
-                className={`button button-${index === questionIndex ? 'primary' : 'secondary'}`}
+                className={`button button-${index === questionIndex ? 'primary' : 'secondary'}${answers[item.quiz_version_item_id] ? ' answered' : ''}`}
                 aria-current={index === questionIndex ? 'step' : undefined}
                 aria-label={`Câu ${index + 1} · ${answers[item.quiz_version_item_id] ? 'Đã trả lời' : 'Chưa trả lời'}`}
                 onClick={() => focusQuestion(index)}
@@ -449,11 +439,12 @@ export default function QuizPlayer({
               disabled={busy || !canWrite || pendingSubmit.current?.id === attempt.id}
             >
               <legend>
-                Câu {index + 1}. {item.stem}
+                <span>Câu {index + 1} / {attempt.items.length}</span>
+                {item.stem}
               </legend>
               {Object.entries(item.options).map(([option, label]) => (
                 <label
-                  className={`quiz-option${completed && option === item.correct_option ? ' correct-option' : ''}`}
+                  className="quiz-option"
                   key={option}
                 >
                   <input
@@ -464,13 +455,13 @@ export default function QuizPlayer({
                       setAnswers((current) => ({ ...current, [item.quiz_version_item_id]: option }))
                     }
                   />{' '}
-                  <strong>{option}.</strong> {label}
+                  <strong>{option}.</strong> <span>{label}</span>
                 </label>
               ))}
               <div className="quiz-question-steps">
                 <button
                   type="button"
-                  className="text-button"
+                  className="button button-secondary"
                   disabled={index === 0}
                   onClick={() => focusQuestion(index - 1)}
                 >
@@ -478,7 +469,7 @@ export default function QuizPlayer({
                 </button>
                 <button
                   type="button"
-                  className="text-button"
+                  className="button button-secondary"
                   disabled={index === attempt.items.length - 1}
                   onClick={() => focusQuestion(index + 1)}
                 >
@@ -514,7 +505,7 @@ export default function QuizPlayer({
                 ? 'Chưa hoàn tất lưu/nộp. Các lựa chọn vẫn còn trên màn hình.'
                 : dirty
                   ? 'Có lựa chọn chưa lưu.'
-                  : 'Các lựa chọn hiện tại đã được lưu trên server.'}
+                  : 'Đã lưu bài làm.'}
             <span>
               {' '}
               Còn {unanswered}/{attempt.items.length} câu chưa trả lời.

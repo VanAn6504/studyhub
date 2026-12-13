@@ -280,9 +280,13 @@ export default function ChatPanel({
           </button>
         </div>
       </details>
+        </div>
+      </details>
+      </div>
       {canWrite && (reading || topicTitle) && (
-        <details className="chat-sessions">
+        <details className="study-prompts">
           <summary>Thao tác nhanh</summary>
+          {reading && <p>Giải thích và tóm tắt trang chỉ dùng trang {reading.pdf_page}. Tóm tắt bài giảng dựa trên các đoạn được chọn trong tài liệu.</p>}
           <div className="rag-actions">
             {(reading ? [
               'Giải thích nội dung trang này', 'Tóm tắt trang này', 'Tóm tắt bài giảng này',
@@ -297,9 +301,6 @@ export default function ChatPanel({
           </div>
         </details>
       )}
-        </div>
-      </details>
-      </div>
       {!canWrite && (
         <p className="notice">
           Lớp học {run.data_origin === 'synthetic' ? 'mô phỏng' : 'đã đóng/chưa mở'}: chỉ xem lịch
@@ -330,6 +331,7 @@ export default function ChatPanel({
                   : turn.answer}
             </p>
             <div className="chat-citations">
+              {!!turn.citations.length && <strong className="study-citation"><Icon name="book" size={15}/> Nguồn trích dẫn</strong>}
               {turn.citations.filter((c, i, all) => all.findIndex(other => other.document_version_id === c.document_version_id && other.pdf_page === c.pdf_page) === i).map((citation) => (
                 <button key={`${citation.document_version_id}:${citation.pdf_page}`} className="chat-source text-button"
                   title={`Mở PDF bản ${citation.version}`} onClick={() => onRead(citation)}>

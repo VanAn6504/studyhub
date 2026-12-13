@@ -827,7 +827,7 @@ export default function PdfViewer({
                 return (
                   item && (
                     <div
-                      key={index}
+                      key={mode === 'single' ? versionId : index}
                       className="pdf-page-slot"
                       style={
                         mode === 'continuous'

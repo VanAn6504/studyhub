@@ -112,6 +112,7 @@ export type Overview = {
   total_classes: number
 }
 export type TeachingOverview = {
+  teaching_tasks?: {course_id: string; title: string; version: number; kind: 'draft' | 'failed' | 'needs_review' | 'ready'; topic_id?: string; document_id?: string}[]
   courses: { id: string; code: string; title: string; publication_status: 'hidden' | 'published' }[]
   runs: { id: string; code: string; course_id: string; status: string; pending_requests: number }[]
   pending_requests: number

@@ -1,3 +1,4 @@
+import { StudyStatus } from './ui/StudyStatus'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage, request } from './api'
 import type { Topic } from './api'
@@ -235,7 +236,7 @@ export default function RagDocumentPanel({
           : state?.legacy
             ? 'Đang dùng nguồn đã duyệt trước đây'
             : state
-              ? stateLabels[state.status]
+              ? <StudyStatus state={state.status==='ready' && documentStatus!=='published'?'unknown':state.status}>{stateLabels[state.status]}</StudyStatus>
               : 'Không tải được trạng thái'}
       </p>
       {state && !processing && (

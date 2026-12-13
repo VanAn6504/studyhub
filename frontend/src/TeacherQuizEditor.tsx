@@ -1,3 +1,4 @@
+import { StudyStatus } from './ui/StudyStatus'
 import { useEffect, useState } from 'react'
 import UploadScanStatus, { failedScan } from './UploadScanStatus'
 import type { UploadScan } from './UploadScanStatus'
@@ -248,6 +249,21 @@ export default function TeacherQuizEditor({
       setBusy(false)
     }
   }
+  async function changeVisibility() {
+    if (!preview || busy || preview.id !== draftId) return
+    setBusy(true)
+    try {
+      const updated = await request<QuizMetadata>(`/quiz-versions/${preview.id}/answer-visibility`, {
+        method: 'PUT', csrfToken, body: { show_answers: !preview.show_answers },
+      })
+      setPreview(old => old?.id === updated.id ? { ...old, ...updated } : old)
+      setQuizzes(list => list.map(q => q.id === updated.id ? updated : q))
+    } catch (failure) {
+      onFailure(failure)
+    } finally {
+      setBusy(false)
+    }
+  }
   async function publish() {
     if (!reviewed || !preview) return
     setBusy(true)
@@ -448,10 +464,10 @@ export default function TeacherQuizEditor({
                         status === 'ready' || importRows.some((row) => row.status === status),
                     )
                     .map((status) => (
-                      <span key={status}>
+                      <StudyStatus key={status} state={status}>
                         {importLabels[status]}:{' '}
                         {importRows.filter((row) => row.status === status).length}
-                      </span>
+                      </StudyStatus>
                     ))}
                   {importRows.some((row) => row.topic && row.topic !== topic.code) && (
                     <span>
@@ -520,7 +536,7 @@ export default function TeacherQuizEditor({
                           <td>{row.answer || '—'}</td>
                           <td>{row.difficulty || '—'}</td>
                           <td>
-                            {importLabels[row.status]}
+                            <StudyStatus state={row.status}>{importLabels[row.status]}</StudyStatus>
                             {row.issue && <p>{row.issue}</p>}
                           </td>
                         </tr>
@@ -609,7 +625,7 @@ export default function TeacherQuizEditor({
                 ? 'Nháp'
                 : value.status === 'published'
                   ? 'Đã công bố'
-                  : 'Đã nghỉ'}
+                  : 'Đã nghỉ'}{value.show_answers ? ' · Hiện đáp án' : ' · Ẩn đáp án'}
             </option>
           ))}
         </select>
@@ -617,6 +633,17 @@ export default function TeacherQuizEditor({
       {preview && (
         <div className="quiz-review">
           <h4>Rà soát quiz bản {preview.version}</h4>
+          <div className="answer-policy">
+            <div>
+              <strong>Cho sinh viên xem đáp án sau khi nộp</strong>
+              <p id="answer-policy-info">Áp dụng cho mọi lớp dùng bản {preview.version}, kể cả bài đã nộp. Khi tắt, sinh viên chỉ xem được lựa chọn của mình.</p>
+            </div>
+            <button type="button" role="switch" aria-label="Cho sinh viên xem đáp án sau khi nộp"
+              aria-describedby="answer-policy-info" aria-checked={!!preview.show_answers}
+              disabled={busy || preview.id !== draftId} onClick={changeVisibility}>
+              {preview.show_answers ? 'Đang bật' : 'Đang tắt'}
+            </button>
+          </div>
           {preview.items.map((question, index) => (
             <details key={question.id}>
               <summary>

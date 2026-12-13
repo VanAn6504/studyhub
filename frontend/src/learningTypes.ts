@@ -30,14 +30,12 @@ export type QuestionVersion = QuestionContent & {
   version: number
 }
 export type AttemptItem = {
+  correct_option?: string
+  is_correct?: boolean
   quiz_version_item_id: string
   stem: string
   options: Record<string, string>
   selected_option: string | null
-  correct_option?: string
-  is_correct?: boolean
-  explanation?: string
-  sources?: { document_version_id: string; pdf_page: number }[]
 }
 export type Attempt = {
   id: string
@@ -131,6 +129,7 @@ export type SkillStep = SkillState & {
   materials: LearningPath['steps'][number]['materials']
 }
 export type QuizDeadline = {
+  required?: boolean
   quiz_version_id: string
   version: number
   topic_id: string

@@ -1,3 +1,4 @@
+import { StudyStatus } from './ui/StudyStatus'
 import { useState } from 'react'
 import SkillPractice, { type Practice } from './SkillPractice'
 import type { LearningPath, SkillStep } from './learningTypes'
@@ -137,7 +138,7 @@ export default function AdaptiveSkills({
           </label>
           {bench && <label className="skill-bench-mobile-picker">Chọn kỹ năng<select value={selected?.skill_id || ''} onChange={e => setSelectedSkill(e.target.value)}>{filteredSkills.map(s => <option key={s.skill_id} value={s.skill_id}>{s.title}</option>)}</select></label>}
           {bench && <nav className="skill-bench-navigation" aria-label="Chọn kỹ năng để ôn tập">
-            {filteredSkills.map(s => <button key={s.skill_id} aria-pressed={selected?.skill_id === s.skill_id} onClick={() => setSelectedSkill(s.skill_id)}><small>{s.code}</small><strong>{s.title}</strong><span className={`skill-state skill-${s.state}`}>{s.state === 'mastered' ? 'Đã đạt' : s.state === 'needs_review' ? 'Cần ôn' : 'Chưa đánh giá'}</span><small>{s.evidence_count ? `${s.correct_count}/${s.evidence_count} câu đúng` : 'Chưa làm bài đánh giá'}</small></button>)}
+            {filteredSkills.map(s => <button key={s.skill_id} aria-pressed={selected?.skill_id === s.skill_id} onClick={() => setSelectedSkill(s.skill_id)}><small>{s.code}</small><strong>{s.title}</strong><StudyStatus state={s.state==='needs_review'?'weak':s.state}>{s.state === 'mastered' ? 'Đã đạt' : s.state === 'needs_review' ? 'Cần ôn' : 'Chưa đánh giá'}</StudyStatus><small>{s.evidence_count ? `${s.correct_count}/${s.evidence_count} câu đúng` : 'Chưa làm bài đánh giá'}</small></button>)}
           </nav>}
           {filter !== 'all' && !skills.some((skill) => skill.state === filter) && (
             <p role="status">Không có kỹ năng phù hợp với bộ lọc.</p>

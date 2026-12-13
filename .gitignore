@@ -241,3 +241,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local browser evidence for the approved frontend redesign
+/artifacts/ui-redesign/

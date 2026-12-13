@@ -445,7 +445,7 @@
 .site-filters label {
   margin: 24px 0;
 }
-.site-shell .site-filter-toggle {
+.site-shell .site-main button.site-filter-toggle {
   display: none;
 }
 .site-pagination {
@@ -752,7 +752,7 @@
   .site-filters.is-open {
     display: block;
   }
-  .site-shell .site-filter-toggle {
+  .site-shell .site-main button.site-filter-toggle {
     display: inline-flex;
   }
   .site-search input {

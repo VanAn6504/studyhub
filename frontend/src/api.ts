@@ -33,6 +33,7 @@ export type Material = {
   order_index: number
 }
 export type QuizMetadata = {
+  show_answers?: boolean
   id: string
   published_version_id: string
   version: number

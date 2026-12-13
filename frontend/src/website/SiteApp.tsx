@@ -180,7 +180,7 @@ export default function SiteApp() {
     )
   else if (workspace && session)
     content = (
-      <CourseDashboard session={session} onLogout={() => void logout()} onExpired={expired} />
+      <CourseDashboard session={session} onExpired={expired} />
     )
   else if (path === '/') content = <HomePage session={session} />
   else if (path === '/courses') content = <CatalogPage search={url.search} />
@@ -226,7 +226,7 @@ export default function SiteApp() {
     ['/teaching', '/teaching/courses', '/teaching/classes', '/teaching/requests'].includes(path)
   )
     content = (
-      <TeacherOverview
+      <TeacherOverview key={path}
         section={
           path === '/teaching'
             ? 'overview'

@@ -1,3 +1,4 @@
+import { StudyBanner, StudyStatus } from '../ui/StudyStatus'
 import { useState } from 'react'
 import { Icon, PageHeader, StatCard } from '../ui/AcademicUI'
 import type { Session } from '../api'
@@ -32,6 +33,16 @@ export function classUrl(course: MyCourse) {
     ? resumeUrl(course.resume)
     : `/learn/${course.run_id}?course=${course.course_id}&view=topics`
 }
+function ResumeBanner({courses}:{courses:MyCourse[]}) {
+  const recent=courses.filter(c=>c.data_origin==='real' && c.enrollment_status==='active' && c.run_status==='active' && c.resume?.updated_at)
+    .sort((a,b)=>Date.parse(b.resume!.updated_at!)-Date.parse(a.resume!.updated_at!))[0]
+  if(!recent?.resume) return null
+  return <StudyBanner title={'Tiếp tục '+recent.course_title}>
+    <p>Lớp {recent.run_code} · {recent.resume.view==='pdf'?'Đọc tiếp trang '+recent.resume.page:formatDate(recent.resume.updated_at!)}</p>
+    <Link to={classUrl(recent)}>Tiếp tục học →</Link>
+  </StudyBanner>
+}
+
 export function MyClassCard({ course }: { course: MyCourse }) {
   const state = course.progress
   const status =
@@ -49,7 +60,8 @@ export function MyClassCard({ course }: { course: MyCourse }) {
       </span>
       <div>
         <div className="site-chips">
-          <span className="site-badge">{status}</span>
+          <StudyStatus state={course.enrollment_status==='inactive'?'inactive':course.run_status}>{status}</StudyStatus>
+          {state && state.available>0 && state.mastered===state.available && <StudyStatus state="mastered">Đạt mọi quiz hiện hành</StudyStatus>}
           {course.data_origin === 'synthetic' && (
             <span className="site-badge">Mô phỏng · chỉ xem</span>
           )}
@@ -64,12 +76,12 @@ export function MyClassCard({ course }: { course: MyCourse }) {
           <strong>
             {state.percent === null
               ? 'Chưa đủ dữ liệu'
-              : `${state.mastered}/${state.available} chủ đề đã đạt`}
+              : `${state.mastered}/${state.available} chủ đề có quiz đã đạt`}
           </strong>
           {state.percent !== null && (
             <progress value={state.mastered} max={state.available} aria-label="Tiến độ chủ đề" />
           )}
-          <p className="site-muted">Theo kết quả quiz mới nhất đã hoàn thành.</p>
+          <p className="site-muted">Tính theo lần chấm gần nhất của mỗi quiz hiện hành.</p>
         </div>
       )}
       {course.resume?.notice && <Notice kind="info">{course.resume.notice}</Notice>}
@@ -106,6 +118,7 @@ export function LearnerOverview({ session }: { session: Session }) {
                 {data.resume ? (
                   <>
                     <h2>{data.resume.course_title}</h2>
+                    {data.resume.view==='pdf' && <p>Đọc tiếp trang {data.resume.page}</p>}
                     <p>
                       Lớp {data.resume.run_code}
                       {data.resume.updated_at && ' · ' + formatDate(data.resume.updated_at)}
@@ -166,11 +179,11 @@ export function LearnerOverview({ session }: { session: Session }) {
                   </div>
                   {data.review_topics.length ? (
                     data.review_topics.map((topic) => (
-                      <p key={topic.topic_id}>
+                      <p key={topic.run_id+':'+topic.topic_id}>
                         <Link
                           to={`/learn/${topic.run_id}?course=${topic.course_id}&topic=${topic.topic_id}&view=topic`}
                         >
-                          {topic.code} · {topic.title}
+                          {data.courses.find(c=>c.run_id===topic.run_id)?.course_title} · {topic.title}
                         </Link>
                       </p>
                     ))
@@ -257,11 +270,13 @@ export function MyCoursesPage({ search }: { search: string }) {
       </form>
       <State {...resource}>
         {resource.data?.items.length ? (
+          <>
+          <ResumeBanner courses={resource.data.items} />
           <div className="site-card-grid">
             {resource.data.items.map((course) => (
               <MyClassCard key={course.run_id} course={course} />
             ))}
-          </div>
+          </div></>
         ) : (
           <Empty title="Chưa có lớp phù hợp">
             <p>Thay đổi bộ lọc hoặc khám phá học phần để chọn lớp.</p>

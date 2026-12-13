@@ -1,5 +1,7 @@
+import './teacherDesk.css'
+import { StudyStatus } from '../ui/StudyStatus'
 import { useEffect, useState } from 'react'
-import { PageHeader, StatCard } from '../ui/AcademicUI'
+import { PageHeader, Icon } from '../ui/AcademicUI'
 import type { FormEvent } from 'react'
 import { errorMessage, request } from '../api'
 import type { Session } from '../api'
@@ -28,6 +30,54 @@ import type {
 } from './types'
 import { levels, modeLabels, requestLabels } from './types'
 
+function TeachingQueue({data}:{data:TeachingOverview}) {
+  const tasks=data.teaching_tasks ?? []
+  const work=tasks.filter(t=>t.kind!=='ready')
+  const ready=tasks.filter(t=>t.kind==='ready')
+  const pending=data.runs.filter(r=>r.pending_requests>0)
+  const count=work.length+data.pending_requests
+  function row(task:typeof tasks[number]) {
+    const course=data.courses.find(c=>c.id===task.course_id)
+    const draft=task.kind==='draft'
+    const url='/teaching/workspace/'+task.course_id+(draft?'?view=quiz-editor&topic='+task.topic_id:'?view=document&document='+task.document_id)
+    return <details className="study-row" key={url+':'+task.version}>
+      <summary><span><b>{draft?'Quiz · ':''}{task.title}</b><small>{course?.title} · Bản {task.version} · {draft?'Chưa công bố bản này':'PDF đã công bố'}</small></span>
+        <StudyStatus state={task.kind}/></summary>
+      <div className="study-body"><p>{draft?'Chọn đúng phiên bản để kiểm tra câu hỏi và ngưỡng đạt.':task.kind==='failed'?'Sinh viên vẫn đọc được PDF. Trợ giảng chưa dùng được nguồn này.':task.kind==='needs_review'?'Kiểm tra những trang chưa trích được nội dung.':'Nguồn đã được chuẩn bị cho trợ giảng.'}</p>
+        <Link to={url}>{draft?'Rà soát quiz':'Xem nguồn tài liệu'} →</Link></div>
+    </details>
+  }
+  const drafts = work.filter(t=>t.kind==='draft')
+  const sources = work.filter(t=>t.kind!=='draft')
+  const groups = [
+    { title: 'Yêu cầu tham gia', total: data.pending_requests, rows: pending.map(r=>
+      <Link className="desk-request" key={r.id} to={'/teaching/runs/'+r.id+'/admissions'}>
+        <span>{data.courses.find(c=>c.id===r.course_id)?.title}<small>{r.code}</small></span>
+        <StudyStatus state="pending">{r.pending_requests} chờ duyệt</StudyStatus>
+      </Link>) },
+    { title: 'Quiz nháp', total: drafts.length, rows: drafts.map(row) },
+    { title: 'Nguồn AI cần kiểm tra', total: sources.length, rows: sources.map(row) },
+    { title: 'Nguồn AI sẵn sàng', total: ready.length, rows: ready.map(row) },
+  ]
+  const [selected, select] = useState<number | null>(null)
+  const active = selected ?? Math.max(0, groups.findIndex(g=>g.total>0))
+  const [expanded, expand] = useState(false)
+  const rows = groups[active].rows
+  return <section className="desk-inbox">
+    <h2>{count ? count+' việc cần xử lý':'Không có việc đang chờ'}</h2>
+    <div className="desk-tabs">
+      {groups.map((group,i)=><button key={group.title} aria-pressed={active===i}
+        onClick={()=>{select(i);expand(false)}}>{group.title} <b>{group.total}</b></button>)}
+    </div>
+    <div key={active}>
+      {rows.length ? rows.slice(0,expanded ? rows.length : 4) : <p>Chưa có mục nào trong nhóm này.</p>}
+      {rows.length>4 && <button className="text-button" onClick={()=>expand(!expanded)}>
+        {expanded ? 'Thu gọn' : 'Xem thêm '+(rows.length-4)+' mục'}
+      </button>}
+    </div>
+  </section>
+}
+
 export function TeacherOverview({
   section = 'overview',
 }: {
@@ -41,131 +91,87 @@ export function TeacherOverview({
     classes: 'Lớp học',
     requests: 'Yêu cầu cần duyệt',
   }
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('')
+  const overview = section === 'overview'
+  const courses = section === 'courses'
+  const requests = section === 'requests'
+  const match = (text:string) => text.toLowerCase().includes(search.trim().toLowerCase())
+  const available = data?.courses.filter(c=>match(c.code+' '+c.title) &&
+    (!filter || c.publication_status===filter)) ?? []
+  const runs = data?.runs.filter(r=>(!requests || r.pending_requests>0) &&
+    (!filter || r.status===filter) && match(r.code+' '+data.courses.find(c=>c.id===r.course_id)?.title)) ?? []
   return (
-    <>
-      <PageHeader
-        title={titles[section]}
-        eyebrow="KHÔNG GIAN GIẢNG DẠY"
-        description="Tổ chức học liệu, quản lý lớp và đồng hành cùng sinh viên."
-        actions={
-          <Link className="button button-primary" to="/teaching/new-course">
-            Tạo học phần
-          </Link>
-        }
-      />
+    <div className="teaching-desk">
+      <PageHeader title={titles[section]} eyebrow="KHÔNG GIAN GIẢNG DẠY"
+        actions={overview || courses ?
+          <Link className="button button-primary" to="/teaching/new-course">Tạo học phần</Link> :
+          <Link className="button button-secondary" to={requests?'/teaching/classes':'/teaching/requests'}>
+            {requests?'Tất cả lớp học':'Yêu cầu tham gia'}
+          </Link>}/>
       <State {...resource}>
-        {data && (
-          <>
-            {section === 'overview' && (
-              <dl className="teacher-metrics">
-                <StatCard icon="book" label="Học phần quản lý" value={data.courses.length} />
-                <StatCard
-                  icon="users"
-                  label="Lớp đang mở"
-                  value={data.runs.filter((r) => r.status === 'active').length}
-                />
-                <StatCard
-                  icon="quiz"
-                  label="Yêu cầu đang chờ xét duyệt"
-                  value={data.pending_requests}
-                />
-              </dl>
-            )}
-            <div
-              className={section === 'overview' ? 'teacher-overview-grid' : 'academic-teacher-list'}
-            >
-              {section === 'overview' && <section className="studio-teacher-intro"><div><span className="eyebrow">KHÔNG GIAN GIẢNG DẠY</span><h2>Nội dung rõ ràng. Quản lý lớp nhẹ nhàng.</h2><p>Chuẩn bị tài liệu, tổ chức quiz và theo dõi việc học theo từng lớp.</p></div><div className="site-actions"><Link className="button button-primary" to="/teaching/courses">Quản lý học phần</Link><Link className="button button-secondary" to="/teaching/requests">Yêu cầu cần duyệt</Link></div></section>}
-              {['overview', 'courses'].includes(section) && (
-                <section>
-                  <h2>Học phần của bạn</h2>
-                  {data.courses.length ? (
-                    <div className="academic-managed-courses">
-                      {data.courses.map((course) => (
-                        <article key={course.id} className="site-panel">
-                          <span className="eyebrow">{course.code}</span>
-                          <h2>{course.title}</h2>
-                          <span className="site-badge">
-                            {course.publication_status === 'published'
-                              ? 'Có trong danh mục'
-                              : 'Đang ẩn khỏi danh mục'}
-                          </span>
-                          <div className="site-actions">
-                            <Link
-                              className="button button-primary"
-                              to={`/teaching/workspace/${course.id}?view=topics`}
-                            >
-                              Quản lý nội dung
-                            </Link>
-                            <Link to={`/teaching/courses/${course.id}/overview`}>
-                              Giới thiệu công khai
-                            </Link>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty title="Chưa có học phần">
-                      <p>Tạo học phần để chuẩn bị chủ đề, tài liệu và các lớp riêng.</p>
-                    </Empty>
-                  )}
-                </section>
-              )}
-              {section !== 'courses' && (
-                <section>
-                  <h2>{section === 'requests' ? 'Các lớp có yêu cầu chờ' : 'Các lớp của bạn'}</h2>
-                  {data.runs.filter((run) => section !== 'requests' || run.pending_requests > 0)
-                    .length ? (
-                    data.runs
-                      .filter((run) => section !== 'requests' || run.pending_requests > 0)
-                      .map((run) => (
-                        <article className="site-panel academic-run-row" key={run.id}>
-                          <div className="section-heading">
-                            <div>
-                              <h3>{run.code}</h3>
-                              <p>{data.courses.find((c) => c.id === run.course_id)?.title}</p>
-                            </div>
-                            <span className="site-badge">
-                              {run.status === 'active'
-                                ? 'Đang mở'
-                                : run.status === 'closed'
-                                  ? 'Đã đóng'
-                                  : 'Bản nháp'}{' '}
-                              · {run.pending_requests} chờ duyệt
-                            </span>
-                          </div>
-                          <div className="site-actions">
-                            <Link
-                              className="button button-primary"
-                              to={`/teaching/runs/${run.id}/admissions`}
-                            >
-                              Tuyển sinh và duyệt yêu cầu
-                            </Link>
-                            <Link
-                              to={`/teaching/workspace/${run.course_id}?view=classes&class=${run.id}`}
-                            >
-                              Quản lý lớp
-                            </Link>
-                          </div>
-                        </article>
-                      ))
-                  ) : (
-                    <Empty
-                      title={
-                        section === 'requests' ? 'Không có yêu cầu chờ duyệt' : 'Chưa có lớp học'
-                      }
-                    >
-                      <p>Chuẩn bị nội dung học phần, sau đó tạo lớp trong màn hình quản lý.</p>
-                    </Empty>
-                  )}
-                </section>
-              )}
+        {data && <>
+          {overview ? <>
+            <div className="desk-metrics">
+              <Link to="/teaching/courses"><Icon name="book"/><span>Học phần quản lý</span><b>{data.courses.length}</b></Link>
+              <Link to="/teaching/classes"><Icon name="users"/><span>Lớp đang mở</span><b>{data.runs.filter(r=>r.status==='active').length}</b></Link>
+              <Link to="/teaching/requests"><Icon name="quiz"/><span>Chờ duyệt</span><b>{data.pending_requests}</b></Link>
             </div>
-          </>
-        )}
+            <TeachingQueue data={data}/>
+          </> : <div className="desk-tools">
+            <input type="search" placeholder={courses?'Tên hoặc mã học phần':'Mã lớp hoặc tên học phần'}
+              aria-label={courses?'Tìm học phần':'Tìm lớp học'} value={search} onChange={e=>setSearch(e.target.value)}/>
+            <select aria-label="Lọc trạng thái" value={filter} onChange={e=>setFilter(e.target.value)}>
+              <option value="">Tất cả trạng thái</option>
+              {courses ? <><option value="published">Có trong danh mục</option><option value="hidden">Đang ẩn</option></> :
+                <><option value="active">Đang mở</option><option value="draft">Bản nháp</option><option value="closed">Đã đóng</option></>}
+            </select>
+            <strong role="status">{courses? available.length+' học phần':runs.length+' lớp'}</strong>
+          </div>}
+          <div className={overview?'desk-columns':''}>
+            {(overview||courses) && <section>
+              {overview && <h2>Học phần của bạn <Link to="/teaching/courses">Xem tất cả →</Link></h2>}
+              <div className="desk-courses">
+                {available.slice(0,overview?3:undefined).map(c=>{
+                  const classes=data.runs.filter(r=>r.course_id===c.id)
+                  const published=c.publication_status==='published'
+                  return <article key={c.id}>
+                    <div className="desk-line"><small>{c.code}</small><span className={published?'desk-live':'desk-hidden'}>{published?'Đã công bố':'Đang ẩn'}</span></div>
+                    <h3>{c.title}</h3>
+                    <p>{classes.length} lớp · {classes.filter(r=>r.status==='active').length} đang mở</p>
+                    <div className="desk-actions">
+                      <Link className="button button-primary" to={'/teaching/workspace/'+c.id+'?view=topics'}>Quản lý nội dung</Link>
+                      <Link to={'/teaching/courses/'+c.id+'/overview'}>Giới thiệu công khai</Link>
+                    </div>
+                  </article>
+                })}
+              </div>
+              {!available.length && <Empty title={data.courses.length?'Không có học phần phù hợp':'Chưa có học phần'}/>}
+            </section>}
+            {!courses && <section>
+              {overview && <h2>Lớp học <Link to="/teaching/classes">Xem tất cả →</Link></h2>}
+              <div className="desk-runs">
+                {runs.slice(0,overview?3:undefined).map(r=><article key={r.id}>
+                  <div><small>{r.code}</small><h3>{data.courses.find(c=>c.id===r.course_id)?.title}</h3></div>
+                  <div className="desk-badges">
+                    <StudyStatus state={r.status}>{r.status==='active'?'Đang mở':r.status==='closed'?'Đã đóng':'Bản nháp'}</StudyStatus>
+                    {!!r.pending_requests && <StudyStatus state="pending">{r.pending_requests} chờ duyệt</StudyStatus>}
+                  </div>
+                  <div className="desk-actions">
+                    <Link className="button button-secondary" to={'/teaching/workspace/'+r.course_id+'?view=classes&class='+r.id}>Quản lý lớp</Link>
+                    <Link to={'/teaching/runs/'+r.id+'/admissions'}>Tuyển sinh và duyệt yêu cầu</Link>
+                  </div>
+                </article>)}
+              </div>
+              {!runs.length && <Empty title={filter||search?'Không có lớp phù hợp':requests?'Không có yêu cầu chờ duyệt':'Chưa có lớp học'}/>}
+            </section>}
+          </div>
+        </>}
       </State>
-    </>
+    </div>
   )
 }
+
 export function PublicationPage({ courseId, session }: { courseId: string; session: Session }) {
   const [reload, setReload] = useState(0),
     [form, setForm] = useState<Metadata | null>(null),

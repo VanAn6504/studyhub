@@ -23,9 +23,10 @@ export default function PdfPage({
   const canvas = useRef<HTMLCanvasElement>(null),
     layer = useRef<HTMLDivElement>(null),
     textLayer = useRef<TextLayer | null>(null)
-  const [ready, setReady] = useState(false),
+  const [rendered, setRendered] = useState<{number: number; width: number} | null>(null),
     [error, setError] = useState(''),
     [text, setText] = useState('')
+  const ready = rendered?.number === number && rendered.width === width
   const callback = useRef(onReady)
   callback.current = onReady
   function highlight() {
@@ -68,7 +69,7 @@ export default function PdfPage({
     let stopped = false,
       render: RenderTask | undefined,
       page: Awaited<ReturnType<PDFDocumentProxy['getPage']>> | undefined
-    setReady(false)
+    setRendered(null)
     setError('')
     setText('')
     const work = (async () => {
@@ -80,12 +81,17 @@ export default function PdfPage({
         2,
         Math.sqrt(8_000_000 / (viewport.width * viewport.height)),
       )
-      const target = canvas.current
+      const target = document.createElement('canvas')
       target.width = Math.ceil(viewport.width * ratio)
       target.height = Math.ceil(viewport.height * ratio)
       render = page.render({ canvas: target, viewport, transform: [ratio, 0, 0, ratio, 0, 0] })
       await render.promise
-      if (stopped) return
+      const visible = canvas.current
+      if (stopped || !visible) return
+      visible.width = target.width
+      visible.height = target.height
+      visible.getContext('2d')!.drawImage(target, 0, 0)
+      target.width = target.height = 0
       const content = await page.getTextContent()
       if (stopped || !layer.current) return
       layer.current.replaceChildren()
@@ -99,7 +105,7 @@ export default function PdfPage({
       if (stopped) return
       setText(content.items.map((item) => ('str' in item ? item.str : '')).join(' '))
       highlighter.current()
-      setReady(true)
+      setRendered({ number, width })
       callback.current()
     })().catch((failure) => {
       if (
@@ -114,10 +120,6 @@ export default function PdfPage({
       render?.cancel()
       textLayer.current?.cancel()
       textLayer.current = null
-      if (canvas.current) {
-        canvas.current.width = 0
-        canvas.current.height = 0
-      }
       void work.finally(() => page?.cleanup())
     }
   }, [pdf, number, width])
@@ -129,11 +131,11 @@ export default function PdfPage({
       aria-label={`Trang PDF ${number}`}
       style={{ width, minHeight: height }}
     >
-      {!ready && !error && <span className="pdf-page-loading">Đang hiển thị trang {number}…</span>}
+      {!ready && !error && <span className="site-sr" role="status">Đang hiển thị trang {number}…</span>}
       {error && <p role="alert">{error}</p>}
-      <div className="pdf-page-surface" style={{ width, height }}>
+      <div className="pdf-page-surface" style={{ width, height, visibility: error ? 'hidden' : undefined }}>
         <canvas ref={canvas} aria-label={`Trang ${number}`} />
-        <div ref={layer} className="textLayer" />
+        <div ref={layer} className="textLayer" style={{ visibility: ready ? undefined : 'hidden' }} />
       </div>
       {ready && (
         <details className="pdf-text">

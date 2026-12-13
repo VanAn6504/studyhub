@@ -58,24 +58,17 @@ export default function SiteLayout({
         ['/courses', 'Khám phá học phần', 'search'],
         ['/about', 'Giới thiệu', 'book'],
       ]
-  function navigation() {
+  const activePath = workspace ? (teacher ? '/teaching/courses' : '/my-courses') : path
+  function navigation(className?: string) {
     return (
-      <>
-        <p className="sidebar-caption">{teacher ? 'KHÔNG GIAN GIẢNG DẠY' : 'KHÔNG GIAN HỌC TẬP'}</p>
-        <nav aria-label={teacher ? 'Không gian giảng dạy' : 'Không gian học tập'}>
-          {links.map(([to, label, icon]) => (
-            <Link key={to} to={to} aria-current={path === to ? 'page' : undefined}>
-              <Icon name={icon} />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        {session && (
-          <div className="sidebar-account">
-            <AccountFooter session={session} onLogout={onLogout} />
-          </div>
-        )}
-      </>
+      <nav className={className} aria-label={teacher ? 'Không gian giảng dạy' : 'Không gian học tập'}>
+        {links.map(([to, label, icon]) => (
+          <Link key={to} to={to} aria-current={activePath === to ? 'page' : undefined}>
+            <Icon name={icon} size={18} />
+            {label}
+          </Link>
+        ))}
+      </nav>
     )
   }
   return (
@@ -85,31 +78,11 @@ export default function SiteLayout({
       <a className="site-skip" href="#main-content">
         Chuyển đến nội dung
       </a>
-      {app && <aside className="university-sidebar">{navigation()}</aside>}
-      {!auth && <header className="site-header studio-topbar">
-        {app ? (
-          <>
-            <button
-              ref={trigger}
-              className="icon-button app-menu-trigger"
-              aria-label="Mở điều hướng"
-              aria-expanded={menu}
-              onClick={() => setMenu(true)}
-            >
-              <Icon name="menu" />
-            </button>
-            <Link to={teacher ? '/teaching' : '/dashboard'} className="site-brand"><Brand /></Link>
-          </>
-        ) : (
-          <Link
-            to={workspace ? (teacher ? '/teaching' : '/dashboard') : '/'}
-            className={`site-brand ${workspace ? 'workspace-brand' : ''}`}
-          >
-            <Brand />
-          </Link>
-        )}
-        {!session && (
-          <button
+      {!auth && <header className={`site-header studio-topbar ${session ? 'signed-header' : ''}`}>
+        <Link to={session ? (teacher ? '/teaching' : '/dashboard') : '/'} className="site-brand"><Brand /></Link>
+        {session && navigation('studio-global-navigation')}
+        {session && <AccountFooter key={path} session={session} onLogout={onLogout} />}
+        <button
             ref={trigger}
             className="icon-button app-menu-trigger"
             aria-label="Mở điều hướng"
@@ -117,8 +90,7 @@ export default function SiteLayout({
             onClick={() => setMenu(true)}
           >
             <Icon name="menu" />
-          </button>
-        )}
+        </button>
         {!session && (
           <nav className="public-links" aria-label="Điều hướng chính">
             {links.map(([to, label]) => (
@@ -141,7 +113,7 @@ export default function SiteLayout({
           </div>
         )}
       </header>}
-      {(app || !session) && (
+      {!auth && (
         <dialog
           ref={drawer}
           className="university-drawer"

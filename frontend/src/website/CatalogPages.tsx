@@ -284,7 +284,7 @@ export function CatalogPage({ search }: { search: string }) {
         </aside>
         <section aria-label="Kết quả tìm kiếm">
           <div className="section-heading">
-            <p role="status">{resource.data ? `${resource.data.total} học phần` : 'Đang tìm…'}</p>
+            <p role="status">{resource.data ? `${resource.data.total} học phần` : resource.loading ? 'Đang tìm…' : ''}</p>
             <label>
               Sắp xếp
               <select

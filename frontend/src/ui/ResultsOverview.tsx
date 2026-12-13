@@ -24,7 +24,7 @@ export default function ResultsOverview({attempts, topics, onResume}: {
         const topic = topics.find(t=>t.id === a.topic_id), done = a.status === 'completed'
         const oldVersion = done && topic?.quiz?.published_version_id && topic.quiz.published_version_id !== a.quiz_version_id
         return <article className="history-row results-attempt" key={a.id}>
-          <span className={`result-mark ${done && a.passed_for_attempt_version ? 'passed' : ''}`}><Icon name={done ? 'check' : 'quiz'} size={20} /></span>
+          <span className={`result-mark ${done && a.passed_for_attempt_version ? 'passed' : ''}`}><Icon name={done ? a.passed_for_attempt_version ? 'check' : 'rotate' : 'quiz'} size={20} /></span>
           <div className="result-description"><span className="eyebrow">{topic?.code || 'QUIZ'}</span><h4>{topic?.title || 'Bài quiz đã lưu'}</h4><p>{new Date(a.graded_at || a.completed_at || a.started_at).toLocaleString('vi-VN')} · {done ? 'Đã nộp' : 'Đang làm'}</p>{oldVersion && <small>Kết quả của phiên bản trước · không đại diện quiz hiện hành</small>}</div>
           <div className="result-score"><strong>{done && typeof a.score_percent === 'number' ? a.score_percent.toLocaleString('vi-VN',{maximumFractionDigits:1}) + '%' : '—'}</strong><span className={`result-status ${done ? a.passed_for_attempt_version ? 'passed' : 'review' : ''}`}>{done ? a.passed_for_attempt_version ? 'Đạt' : 'Chưa đạt' : 'Chưa nộp'}</span></div>
           <button className={`button ${done ? 'button-secondary' : 'button-primary'}`} onClick={()=>onResume(a)}>{done ? 'Xem kết quả' : 'Làm tiếp'}<Icon name="arrow" size={16}/></button>

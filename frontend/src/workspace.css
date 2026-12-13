@@ -170,7 +170,9 @@
   margin-top: 0;
 }
 .workspace-quiz-screen {
-  max-width: 900px;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
 }
 .workspace-chat-container {
   position: fixed;

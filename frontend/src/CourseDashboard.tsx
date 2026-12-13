@@ -20,11 +20,9 @@ import './workspace/learningShell.css'
 
 export default function CourseDashboard({
   session,
-  onLogout,
   onExpired,
 }: {
   session: Session
-  onLogout: () => void
   onExpired: () => void
 }) {
   const teacher = session.user.role === 'teacher'
@@ -302,11 +300,23 @@ export default function CourseDashboard({
       </select>
     </label>
   )
+  const chatLauncher = !teacher && run && inCourse && (
+    <button
+      className="ai-chat-launcher"
+      data-chat-opener
+      aria-label="Chatbox AI"
+      title="Mở Chatbox AI"
+      onClick={() => setChatSignal((value) => value + 1)}
+    >
+      <Icon name="chat" size={24} />
+      <span>Chatbox AI</span>
+    </button>
+  )
   return (
     <div
-      className={`app-shell course-dashboard learning-shell has-course ${collapsed ? 'nav-collapsed' : ''} ${route.view === 'pdf' ? 'is-reading' : ''} studio-view-${route.view}`}
+      className={`app-shell course-dashboard learning-shell ${inCourse ? 'has-course' : ''} ${inCourse && collapsed ? 'nav-collapsed' : ''} ${route.view === 'pdf' ? 'is-reading' : ''} studio-view-${route.view}`}
     >
-      <CourseNavigation
+      {inCourse && <CourseNavigation
         title={
           inCourse && course
             ? course.title
@@ -318,27 +328,14 @@ export default function CourseDashboard({
         items={inCourse && course ? items : []}
         active={active}
         session={session}
-        onLogout={onLogout}
         drawer={drawer}
         onClose={() => setDrawer(false)}
         onNavigate={go}
         collapsed={collapsed}
         onToggle={() => setCollapsed(value => !value)}
-      />
+      />}
       <div className="app-body">
         <main className="workspace" id="main-content">
-          {narrow && (!inCourse || !course) && (
-            <button
-              className="button button-secondary"
-              aria-label="Điều hướng học phần"
-              aria-controls="learning-drawer"
-              aria-expanded={drawer}
-              onClick={() => narrow ? setDrawer(true) : setCollapsed(value => !value)}
-            >
-              <Icon name="menu" />
-              Điều hướng
-            </button>
-          )}
           {route.view !== 'home' && route.view !== 'pdf' && (
             <div className="workspace-breadcrumb">
               <button className="text-button" onClick={() => go('home')}>
@@ -501,8 +498,9 @@ export default function CourseDashboard({
                       </span>
                     )}
                 </div>
-                {(narrow || (route.view === 'pdf' && classSelector)) && <div className="course-context-tools">
-                {route.view === 'pdf' && classSelector}
+                {(narrow || route.view === 'quiz' || (route.view === 'pdf' && classSelector)) && <div className="course-context-tools">
+                {(route.view === 'pdf' || route.view === 'quiz') && classSelector}
+                {route.view === 'quiz' && chatLauncher}
                 {narrow && (
                   <div className="workspace-actions">
                     <button
@@ -519,7 +517,7 @@ export default function CourseDashboard({
                 )}
                 </div>}
               </div>
-              {route.view !== 'pdf' && classSelector}
+              {route.view !== 'pdf' && route.view !== 'quiz' && classSelector}
               {teacher && route.view === 'classes' && (
                 <>
                   <div className="section-heading">
@@ -619,18 +617,7 @@ export default function CourseDashboard({
           )}
         </main>
       </div>
-      {!teacher && run && inCourse && (
-        <button
-          className="ai-chat-launcher"
-          data-chat-opener
-          aria-label="Chatbox AI"
-          title="Mở Chatbox AI"
-          onClick={() => setChatSignal((value) => value + 1)}
-        >
-          <Icon name="chat" size={24} />
-          <span>Chatbox AI</span>
-        </button>
-      )}
+      {route.view !== 'quiz' && chatLauncher}
     </div>
   )
 }

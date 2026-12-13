@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { listAll, request } from './api'
 import type { CourseRun } from './api'
 import QuizScheduleEditor from './QuizScheduleEditor'
+import EntryAssessment from './EntryAssessment'
 
 type Member = {
   id: string
@@ -109,7 +110,7 @@ export default function ClassManager({
         </button>
         {editable && <button className="button button-secondary" aria-expanded={scheduleOpen}
           onClick={() => setScheduleOpen(value => !value)}>
-          {scheduleOpen ? 'Đóng lịch quiz' : 'Lịch quiz'}
+          {scheduleOpen ? 'Đóng lịch quiz' : 'Đặt hạn nộp quiz'}
         </button>}
         {editable && (
           <button
@@ -132,6 +133,7 @@ export default function ClassManager({
         )}
       </div>
       {scheduleOpen && editable && <QuizScheduleEditor run={run} csrfToken={csrfToken} />}
+      {editable && <EntryAssessment key={run.id} run={run} csrfToken={csrfToken} teacher />}
       {message && (
         <p className="notice notice-success" role="status">
           {message}

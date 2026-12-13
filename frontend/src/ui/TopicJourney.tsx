@@ -1,3 +1,4 @@
+import { StudyStatus } from './StudyStatus'
 import type { Topic } from '../api'
 import type { LearningPath } from '../learningTypes'
 import { Icon } from './AcademicUI'
@@ -37,10 +38,6 @@ export default function TopicJourney({
     <section className="studio-journey roadmap-topics" aria-labelledby="roadmap-topics">
       <div className="studio-journey-heading">
         <h3 id="roadmap-topics">Lộ trình theo chủ đề</h3>
-        <p>
-          Chọn một điểm dừng để xem nội dung và kỹ năng liên quan. Thứ tự là gợi ý; quyền học giữ
-          theo lớp.
-        </p>
       </div>
       {path.warnings.length > 0 && (
         <p className="notice">Có chủ đề tiên quyết chưa có quiz để đánh giá.</p>
@@ -63,21 +60,26 @@ export default function TopicJourney({
                 )}
               </span>
               <strong>{t.title}</strong>
-              <span className={`path-state path-${s?.state || 'unknown'}`}>
-                {s?.state === 'mastered' ? 'Đạt quiz' : labels[s?.state || ''] || 'Chưa có dữ liệu'}
-              </span>
+              <StudyStatus state={s?.state || 'unknown'}>{labels[s?.state || '']}</StudyStatus>
+              {s?.score_percent != null && (
+                <span>
+                  {s.score_percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%
+                </span>
+              )}
             </button>
           )
         })}
       </div>
       <div className="studio-journey-detail">
         <div>
-          <span className="eyebrow">ĐIỂM DỪNG · {current.code}</span>
+          <span className="eyebrow">CHỦ ĐỀ · {current.code}</span>
           <h3>{current.title}</h3>
           <p>
             {step
               ? reasons[step.reason] || 'Xem tài liệu và quiz của chủ đề.'
-              : 'Tiếp tục đọc và kiểm tra kiến thức của chủ đề này.'}
+              : state?.state === 'mastered'
+                ? 'Bạn đã đạt quiz hiện hành. Có thể xem lại bài hoặc chọn chủ đề khác.'
+                : 'Tiếp tục đọc và kiểm tra kiến thức của chủ đề này.'}
           </p>
           {state?.score_percent !== null && state?.score_percent !== undefined && (
             <p>
@@ -98,7 +100,6 @@ export default function TopicJourney({
               </button>
             )}
           </div>
-
         </div>
         <div className="studio-journey-skills">
           <span className="eyebrow">KỸ NĂNG TRONG CHỦ ĐỀ</span>
@@ -107,11 +108,21 @@ export default function TopicJourney({
               <div key={s.skill_id}>
                 <strong>{s.title}</strong>
                 <p>
-                  {s.state === 'mastered'
-                    ? 'Đã đạt'
-                    : s.state === 'needs_review'
-                      ? 'Cần ôn'
-                      : 'Chưa đủ dữ liệu đánh giá'}
+                  <StudyStatus
+                    state={
+                      s.state === 'mastered'
+                        ? 'mastered'
+                        : s.state === 'needs_review'
+                          ? 'weak'
+                          : 'unknown'
+                    }
+                  >
+                    {s.state === 'mastered'
+                      ? 'Đã đạt kỹ năng'
+                      : s.state === 'needs_review'
+                        ? 'Cần ôn'
+                        : 'Chưa đánh giá'}
+                  </StudyStatus>
                   {s.evidence_count > 0 ? ` · ${s.correct_count}/${s.evidence_count} câu đúng` : ''}
                 </p>
               </div>

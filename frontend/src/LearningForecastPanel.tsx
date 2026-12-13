@@ -94,35 +94,59 @@ export default function LearningForecastPanel(props: Props) {
     }
   }
   const { prediction, loading, computing, error } = current
+  const dailyQuiz = prediction?.feature_schema_version === 'engagement_daily_v2'
   const dateTime = (value: string) => new Date(value).toLocaleString('vi-VN', { timeZone: run.timezone })
   const unavailable = prediction?.status === 'not_ready' || prediction?.status === 'outside_range'
   return <section className="insight-card risk-panel" aria-label="Dự báo học tập">
     <div className="forecast-panel-heading">
       <span className="forecast-heading-icon" aria-hidden="true">↗</span>
-      <div><span className="eyebrow">GÓC NHÌN TỪ DỮ LIỆU</span><h3>Dự báo học tập</h3></div>
+      <div><span className="eyebrow">GÓC NHÌN TỪ DỮ LIỆU</span><h3>Dự báo kết quả học tập</h3></div>
       <span className="forecast-experimental">Thử nghiệm</span>
     </div>
-    <p className="muted">Dự báo thử nghiệm, chỉ để tham khảo và không ảnh hưởng đến điểm.</p>
-    <p className="forecast-method"><strong>{synthetic ? 'Minh họa theo mốc 42 ngày' : 'Theo hoạt động đọc hằng ngày'}</strong>
-      {' · '}{synthetic ? 'Lớp mô phỏng, tách biệt dữ liệu học thật' : 'Dữ liệu đến hết ngày hôm trước'}</p>
-    <details className="forecast-help"><summary>Cách hiểu kết quả</summary>
-      <p>{synthetic
-        ? 'Mô hình dùng cửa sổ 42 ngày của lớp mô phỏng. Không thay ngày bắt đầu hoặc gắn nhãn dữ liệu thật cho hoạt động dựng.'
-        : 'Mô hình dùng các ngày lịch đã hoàn tất trong ngày 0–41 của lớp. Cập nhật theo yêu cầu không có nghĩa tính lại sau từng lượt xem hoặc hỗ trợ ngoài cửa sổ này.'}</p>
-      <p>Kết quả quiz và mức độ thành thạo được phản ánh riêng ở tiến độ và lộ trình. Điểm mô hình chưa được kiểm định trên kết quả cuối kỳ StudyHub.</p>
-    </details>
+    <div className="forecast-source">
+      <strong>{synthetic ? 'Dữ liệu mô phỏng' : 'Dữ liệu học tập của bạn'}</strong>
+      <span>{synthetic ? 'Minh họa theo mốc 42 ngày' : dailyQuiz ? 'Theo hoạt động đọc và điểm quiz' : 'Theo hoạt động đọc hằng ngày'}</span>
+      {!synthetic && <span>Đến hết hôm qua</span>}
+    </div>
     {loading && <p role="status">Đang tải trạng thái dự báo…</p>}
     {error && <p className="notice notice-error" role="alert">{error}</p>}
-    {!loading && prediction?.status === 'not_ready' && (synthetic ? <>
-      <p><strong>Đang thu thập dữ liệu</strong> · Chưa có điểm dự báo.</p>
-      {activity && <p>Đã hoàn tất {activity.completed_days}/{activity.window_days} ngày lịch trong cửa sổ dự báo.</p>}
-      {prediction.cutoff_end_at && <p>Có thể tính sớm nhất từ {dateTime(prediction.cutoff_end_at)} ({run.timezone}).</p>}
-    </> : <p>Chưa hoàn tất ngày học đầu tiên. Bạn vẫn có thể cập nhật tình hình học tập.</p>)}
+    {!loading && prediction?.status === 'not_ready' && <div className="outlook-banner" role="status">
+      <div><strong className="outlook-label">Đang thu thập dữ liệu</strong>
+        {!synthetic ? <p>Chưa hoàn tất ngày học đầu tiên. Bạn vẫn có thể xem tiến độ học tập.</p> : <>
+          {activity && activity.window_days > activity.completed_days ? <>
+            <h4>Còn {activity.window_days - activity.completed_days} ngày trước khi có thể dự báo</h4>
+            <progress aria-label="Thời gian theo dõi" value={activity.completed_days} max={activity.window_days} />
+            <p>Đã qua {activity.completed_days}/{activity.window_days} ngày theo dõi.</p>
+          </> : <p>Chưa đến thời điểm dự báo cho lớp mô phỏng.</p>}
+          {prediction.cutoff_end_at && <p>Có thể kiểm tra lại từ {dateTime(prediction.cutoff_end_at)} ({run.timezone}).</p>}
+        </>}
+      </div>
+    </div>}
     {!loading && prediction?.status === 'outside_range' && <p><strong>Không hỗ trợ giai đoạn này.</strong> Mô hình sử dụng hoạt động trong 42 ngày đầu của lớp. Bạn có thể xem các kết quả đã lưu trong lịch sử.</p>}
     {!loading && prediction?.status === 'not_computed' && <p>Chưa có dự báo mới. Bấm Cập nhật đánh giá để xem.</p>}
     {!loading && prediction?.status === 'model_unavailable' && <p>Chưa thể tính dự báo lúc này. Bạn có thể thử lại sau.</p>}
-    {!loading && prediction?.status === 'insufficient_data' && <p>Chưa đủ dữ liệu để dự báo vì chưa ghi nhận lượt xem tài liệu trong khoảng thời gian được tính.</p>}
-    {!loading && prediction && <PaceRadarWidget prediction={prediction} synthetic={synthetic} onRead={onRead} />}
+    {!loading && prediction?.status === 'insufficient_data' && <div className="outlook-banner" role="status">
+      <div><strong className="outlook-label">Thiếu dữ liệu</strong>
+        <h4>Chưa thể đánh giá nguy cơ không đạt học phần {run.course_title}</h4>
+        <p>Chưa ghi nhận lượt đọc tài liệu trong thời gian theo dõi.</p>
+        {synthetic ? <p>Hoạt động của lớp thật được lưu riêng. Hãy xem tiến độ tại lớp thật của bạn.</p> :
+          <button className="button button-secondary" onClick={onRead}>Mở tài liệu học tập</button>}
+      </div>
+    </div>}
+    {!loading && prediction && <PaceRadarWidget prediction={prediction} onRead={onRead} course={run.course_title} />}
+    <div className="outlook-note">
+      {!synthetic && activity && activity.completed_days < 14 && prediction?.status === 'ok' && 'Dự báo trong hai tuần đầu còn ít dữ liệu. '}
+      Dự báo thử nghiệm, không ảnh hưởng đến điểm học phần.
+    </div>
+    <details className="forecast-help"><summary>Cách hiểu kết quả</summary>
+      <p>Điểm cảnh báo càng cao, nguy cơ không đạt học phần càng lớn. Điểm trên thang 100 chưa được hiệu chỉnh thành xác suất không đạt tại StudyHub.</p>
+      <p>Mức tăng, giảm được so với mốc tham chiếu của mô hình, không phải chênh lệch so với hôm qua.</p>
+      {dailyQuiz && <p>Mỗi chủ đề chỉ tính lần chấm đầu tiên. Cần hai chủ đề có điểm để so sánh kết quả và 14 ngày để so sánh hai tuần học.</p>}
+      <p>{synthetic
+        ? 'Mô hình dùng cửa sổ 42 ngày của lớp mô phỏng. Hoạt động ở lớp thật được lưu riêng.'
+        : 'Mô hình dùng các ngày lịch đã hoàn tất trong ngày 0–41 của lớp. Cập nhật theo yêu cầu không có nghĩa tính lại sau từng lượt xem hoặc hỗ trợ ngoài cửa sổ này.'}</p>
+      <p>Kết quả quiz và mức độ thành thạo được phản ánh riêng ở tiến độ và lộ trình. Điểm mô hình chưa được kiểm định trên kết quả cuối kỳ StudyHub.</p>
+    </details>
     <div className="guidance-actions">
       <button className="button button-primary" disabled={loading || computing || unavailable}
         onClick={() => void compute()}>{computing ? 'Đang cập nhật đánh giá…' : 'Cập nhật đánh giá'}</button>

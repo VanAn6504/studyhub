@@ -1,6 +1,7 @@
+import { Icon } from './AcademicUI'
 import { useState } from 'react'
 import type { TopicState } from '../learningTypes'
-import { Icon } from './AcademicUI'
+import { StudyBanner, StudyStatus } from './StudyStatus'
 
 export default function ProgressPortrait({
   states,
@@ -24,40 +25,22 @@ export default function ProgressPortrait({
   const weak = states.filter((s) => s.state === 'weak').length
   const filters = [
     ['all', 'Tất cả'],
-    ['mastered', 'Đạt quiz'],
+    ['mastered', 'Đã đạt quiz'],
     ['weak', 'Cần ôn'],
-    ['not_assessed', 'Chưa đánh giá'],
+    ['not_assessed', 'Chưa làm'],
     ['not_available', 'Chưa có quiz'],
   ]
   return (
     <section className="studio-progress-portrait">
       <div className="studio-portrait">
         <div className="studio-portrait-main">
-          <span className="eyebrow">TOÀN BỘ HỌC PHẦN</span>
-          <h3>Mỗi chủ đề là một bước tiến.</h3>
-          <div className="studio-big-figure">
-            <strong>
-              {passed}
-              <small> / {states.length}</small>
-            </strong>
+          <StudyBanner title={passed + ' chủ đề đã đạt quiz'} ratio={[passed, states.length]}>
             <p>
-              chủ đề đã đạt quiz
-              <br />
-              <small>{weak ? `${weak} chủ đề cần ôn` : 'Theo quiz hiện hành đã chấm'}</small>
+              {weak} cần ôn · {states.filter((s) => s.state === 'not_assessed').length} chưa làm ·{' '}
+              {states.filter((s) => s.state === 'not_available').length} chưa có quiz
             </p>
-          </div>
-          <div className="studio-segments" aria-label={`${passed}/${states.length} chủ đề đã đạt`}>
-            {states.map((s) => (
-              <span
-                key={s.topic_id}
-                className={s.state}
-                title={`${s.title}: ${labels[s.state] || 'Chưa có dữ liệu'}`}
-              />
-            ))}
-          </div>
-          <p className="studio-small-note">
-            Đạt quiz chủ đề và làm chủ từng kỹ năng là hai kết quả riêng.
-          </p>
+            <small>Tính trên toàn bộ chủ đề. Kết quả kỹ năng được đánh giá riêng.</small>
+          </StudyBanner>
           <dl className="studio-portrait-numbers">
             <div>
               <dd>
@@ -71,7 +54,7 @@ export default function ProgressPortrait({
                   ? '—'
                   : score.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'}
               </dd>
-              <dt>Điểm quiz hiện hành</dt>
+              <dt>Điểm trung bình quiz đã chấm</dt>
             </div>
             <div>
               <dd>
@@ -105,26 +88,47 @@ export default function ProgressPortrait({
           ))}
         </div>
       </div>
-      <div className="studio-topic-grid">
+      <div className="study-list">
         {states
           .filter((s) => filter === 'all' || s.state === filter)
-          .map((s, index) => (
-            <article className={`studio-topic-card ${s.state}`} key={s.topic_id}>
-              <small>
-                {s.topic_code} · {String(index + 1).padStart(2, '0')}
-              </small>
-              <h4>{s.title}</h4>
-              <span className={`path-state path-${s.state}`}>
-                {s.state === 'mastered' ? 'Đạt quiz' : labels[s.state] || 'Chưa có dữ liệu'}
-              </span>
-              <button
-                className="studio-topic-open"
-                aria-label={`Mở chủ đề ${s.title}`}
-                onClick={() => onOpenTopic(s.topic_id)}
-              >
-                <Icon name="arrow" size={18} />
-              </button>
-            </article>
+          .map((s) => (
+            <details
+              key={s.topic_id}
+              className="study-row"
+              open={s.topic_id === states.find((item) => item.state === 'weak')?.topic_id}
+            >
+              <summary>
+                <span>
+                  <b>{s.title}</b>
+                  <small>
+                    {s.topic_code}
+                    {s.score_percent != null &&
+                      ' · ' +
+                        s.score_percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) +
+                        '%'}
+                  </small>
+                </span>
+                <StudyStatus state={s.state}>{labels[s.state]}</StudyStatus>
+              </summary>
+              <div className="study-body">
+                <p>
+                  {s.state === 'mastered'
+                    ? 'Bạn đã đạt ngưỡng của quiz hiện hành.'
+                    : s.state === 'weak'
+                      ? 'Hãy xem lại câu sai và ôn nội dung liên quan.'
+                      : s.state === 'not_available'
+                        ? 'Bạn vẫn có thể đọc tài liệu của chủ đề này.'
+                        : 'Chưa có kết quả cho quiz hiện hành.'}
+                </p>
+                <button className="button button-secondary" onClick={() => onOpenTopic(s.topic_id)}>
+                  {s.state === 'weak'
+                    ? 'Ôn chủ đề'
+                    : s.state === 'mastered'
+                      ? 'Xem lại chủ đề'
+                      : 'Mở chủ đề'}
+                </button>
+              </div>
+            </details>
           ))}
       </div>
       {!states.some((s) => filter === 'all' || s.state === filter) && (

@@ -3,7 +3,6 @@ import type { WorkspaceRoute } from '../workspaceNavigation'
 import { Icon } from '../ui/AcademicUI'
 import { Link } from '../website/ui'
 import type { Session } from '../api'
-import AccountFooter from '../ui/AccountFooter'
 
 export function useNarrowReader() {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 1024px)').matches)
@@ -21,7 +20,6 @@ export default function CourseNavigation({
   items,
   active,
   session,
-  onLogout,
   drawer,
   onClose,
   onNavigate,
@@ -33,7 +31,6 @@ export default function CourseNavigation({
   items: [WorkspaceRoute['view'], string][]
   active: string
   session: Session
-  onLogout: () => void
   drawer: boolean
   onClose: () => void
   onNavigate: (view: WorkspaceRoute['view']) => void
@@ -98,9 +95,6 @@ export default function CourseNavigation({
             </button>
           ))}
         </nav>
-        <div className="course-account">
-          <AccountFooter session={session} onLogout={onLogout} />
-        </div>
       </>
     )
   }
