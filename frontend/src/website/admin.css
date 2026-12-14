@@ -94,15 +94,6 @@
   width: 27px;
   height: 27px;
 }
-#sh-admin .demo {
-  color: var(--gold);
-  font-size: 12px;
-  border-left: 1px solid var(--edge);
-  padding-left: 16px;
-  margin-left: 8px;
-  letter-spacing: 0;
-  font-weight: 600;
-}
 #sh-admin .avatar {
   background: var(--bg);
   border-radius: 50%;
@@ -444,10 +435,6 @@
   #sh-admin .top {
     padding: 10px 14px;
   }
-  #sh-admin .demo {
-    padding-left: 9px;
-    margin: 0;
-  }
   #sh-admin .page {
     padding: 12px;
   }
@@ -571,9 +558,6 @@
   #sh-admin .pair {
     grid-template-columns: 1fr;
   }
-  #sh-admin .demo {
-    display: none;
-  }
 }
 
 #sh-admin .page .flex select {
@@ -596,4 +580,20 @@
   #sh-admin .page .tools select {
     flex-basis: 100%;
   }
+}
+
+#sh-admin .page[aria-busy='true'] {
+  position: relative;
+}
+#sh-admin .page[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #bc8b45;
+  opacity: 0;
+  animation: admin-wait 120ms 180ms forwards;
+}
+@keyframes admin-wait {
+  to { opacity: 1; }
 }

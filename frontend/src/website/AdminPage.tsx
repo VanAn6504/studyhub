@@ -670,29 +670,42 @@ export default function AdminPage({
   error: string
 }) {
   const slug = path.split('/')[2] || 'overview',
-    s = Object.hasOwn(pages, slug) ? slug : 'overview'
-  const [data, show] = useState<Data>(),
-    [failure, fail] = useState(''),
-    [revision, refresh] = useState(0),
-    [message, notify] = useState(''),
-    [modal, open] = useState<Modal>(),
-    [scope, change] = useState(s === 'overview' ? 'current' : 'real')
+    target = Object.hasOwn(pages, slug) ? slug : 'overview'
+  const [revision, refresh] = useState(0)
+  const [message, notify] = useState('')
+  const [modal, open] = useState<Modal>()
+  const [filters, setFilters] = useState<Record<string, string>>({ overview: 'current', forecast: 'real' })
+  const scope = filters[target]
+  const [view, setView] = useState<{
+    section: string
+    scope: string
+    revision: number
+    data?: Data
+    failure?: string
+  }>()
+  // Commit the section and its data together. Never render a new section with the previous response.
+  const s = view?.section ?? target
+  const pending = s !== target || view?.scope !== scope || view?.revision !== revision
+  const {data, failure} = view ?? {}
+  useEffect(() => {
+    open(undefined)
+    notify('')
+  }, [target])
   useEffect(() => {
     let stopped = false
-    show(undefined)
-    fail('')
-    const query = s === 'overview' ? '?week=' + scope : s === 'forecast' ? '?origin=' + scope : ''
-    request<Data>('/admin/' + s + query)
-      .then((d) => {
-        if (!stopped) show(d)
+    const query = target === 'overview' ? '?week=' + scope : target === 'forecast' ? '?origin=' + scope : ''
+    const next = {section: target, scope, revision}
+    request<Data>('/admin/' + target + query)
+      .then((result) => {
+        if (!stopped) setView({...next, data:result})
       })
       .catch((e) => {
-        if (!stopped) fail(errorMessage(e))
+        if (!stopped) setView({...next, failure:errorMessage(e)})
       })
     return () => {
       stopped = true
     }
-  }, [s, revision, scope])
+  }, [target, revision, scope])
   const action = (
     { users: 'create', categories: 'add', forecast: 'models' } as Record<string, string>
   )[s]
@@ -701,7 +714,7 @@ export default function AdminPage({
       <header className="top flex between">
         <Link to="/admin" className="brand flex">
           <Icon name="cap" />
-          StudyHub<span className="demo">Quản trị</span>
+          StudyHub
         </Link>
         <div className="flex">
           <Link to="/profile" className="flex">
@@ -714,7 +727,7 @@ export default function AdminPage({
         <select
           className="mobile"
           aria-label="Điều hướng"
-          value={s}
+          value={target}
           onChange={(e) => go(e.target.value)}
         >
           {Object.entries(pages).map(([k, [name]]) => (
@@ -730,7 +743,7 @@ export default function AdminPage({
             {Object.entries(pages).map(([k, [name, icon, group]], i, all) => (
               <Fragment key={k}>
                 {all[i - 1]?.[1][2] !== group && <div className="group">{group.toUpperCase()}</div>}
-                <button aria-current={s === k ? 'page' : undefined} onClick={() => go(k)}>
+                <button aria-current={target === k ? 'page' : undefined} onClick={() => go(k)}>
                   <Icon name={icon} size={18} />
                   {name}
                 </button>
@@ -738,7 +751,7 @@ export default function AdminPage({
             ))}
           </nav>
         </aside>
-        <main className="page">
+        <main className="page" aria-busy={pending} inert={pending}>
           <div className="flex between">
             <div>
               <div className="hint">{pages[s][2]}</div>
@@ -746,7 +759,7 @@ export default function AdminPage({
             </div>
             <div className="flex">
               {['overview', 'forecast'].includes(s) && (
-                <select aria-label="Phạm vi" value={scope} onChange={(e) => change(e.target.value)}>
+                <select aria-label="Phạm vi" value={view?.scope ?? scope} onChange={(e) => setFilters({...filters, [s]:e.target.value})}>
                   {s === 'overview' ? (
                     <>
                       <option value="current">7 ngày gần đây</option>
@@ -790,7 +803,7 @@ export default function AdminPage({
                   <div className="split">
                     <Risk rows={data.items} />
                     <div className="panel">
-                      <h2>{scope === 'real' ? 'Lớp thật' : 'Dữ liệu mô phỏng'}</h2>
+                      <h2>{view?.scope === 'real' ? 'Lớp thật' : 'Dữ liệu mô phỏng'}</h2>
                       <p className="detail">
                         <b>
                           {data.items.reduce((n, r) => n + r.scored, 0)} /{' '}
@@ -830,10 +843,10 @@ export default function AdminPage({
                     </div>
                   </div>
                 )}
-                <List section={s} data={data} open={open} />
+                <List key={s} section={s} data={data} open={open} />
               </>
             ))}
-          {modal && data && (
+          {modal && data && !pending && (
             <Editor
               section={s === 'overview' ? 'rag' : s}
               data={data}

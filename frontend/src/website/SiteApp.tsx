@@ -158,7 +158,7 @@ export default function SiteApp() {
     session &&
     ((adminPath && session.user.role !== 'admin') || (workspace && session.user.role === 'admin') || (teacherPath && session.user.role !== 'teacher') ||
       (studentPath && session.user.role !== 'student'))
-  if (!loading && !error && adminPath && session?.user.role === 'admin') return <AdminPage key={path} path={path} session={session} logout={() => void logout()} error={actionError} />
+  if (!loading && !error && adminPath && session?.user.role === 'admin') return <AdminPage key={session.user.id} path={path} session={session} logout={() => void logout()} error={actionError} />
   let content
   if (loading) content = <State loading />
   else if (error) content = <State error={error} retry={() => setRetry((v) => v + 1)} />

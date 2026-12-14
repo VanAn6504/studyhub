@@ -25,8 +25,9 @@ class ModuleBoundary extends Component<
 
 // A stable component identity; a new import is attempted only after an explicit retry.
 export function deferred<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  const Initial = lazy(load)
   return function Deferred(props: P) {
-    const [module, setModule] = useState(() => ({ Component: lazy(load), revision: 0 }))
+    const [module, setModule] = useState(() => ({ Component: Initial, revision: 0 }))
     const Loaded = module.Component
     return (
       <ModuleBoundary

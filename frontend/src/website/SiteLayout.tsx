@@ -80,7 +80,7 @@ export default function SiteLayout({
       </a>
       {!auth && <header className={`site-header studio-topbar ${session ? 'signed-header' : ''}`}>
         <Link to={session ? (session.user.role === 'admin' ? '/admin' : teacher ? '/teaching' : '/dashboard') : '/'} className="site-brand"><Brand /></Link>
-        {session && navigation('studio-global-navigation')}
+        {session && session.user.role !== 'admin' && navigation('studio-global-navigation')}
         {session && <AccountFooter key={path} session={session} onLogout={onLogout} />}
         <button
             ref={trigger}
