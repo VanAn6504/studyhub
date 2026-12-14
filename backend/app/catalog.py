@@ -93,7 +93,7 @@ def public_outputs(db, rows):
 
 @router.get('/categories', response_model=list[CategoryOutput])
 def categories(db: Session = Depends(get_db)):
-    rows = db.execute(select(Category, func.count(CoursePublication.course_id)).join(CoursePublication, CoursePublication.category_code == Category.code).where(CoursePublication.status == 'published').group_by(Category.code).order_by(Category.order_index, Category.code))
+    rows = db.execute(select(Category, func.count(CoursePublication.course_id)).join(CoursePublication, CoursePublication.category_code == Category.code).where(CoursePublication.status == 'published', Category.is_visible).group_by(Category.code).order_by(Category.order_index, Category.code))
     return [dict(code=c.code, name=c.name, course_count=count) for c, count in rows]
 
 
@@ -135,7 +135,7 @@ def course_detail(slug: str, db: Session = Depends(get_db)):
 
 @teaching_router.get('/categories', response_model=list[CategoryOutput])
 def all_categories(context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
-    return [dict(code=c.code, name=c.name) for c in db.scalars(select(Category).order_by(Category.order_index, Category.code))]
+    return [dict(code=c.code, name=c.name) for c in db.scalars(select(Category).where(Category.is_visible).order_by(Category.order_index, Category.code))]
 
 
 @teaching_router.get('/courses/{course_id}/publication', response_model=PublicationOutput)
@@ -146,7 +146,7 @@ def read_publication(course_id: UUID, context: AuthContext = Depends(require_tea
 @teaching_router.patch('/courses/{course_id}/publication', response_model=PublicationOutput)
 def save_publication(course_id: UUID, body: PublicationInput, context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
     course = owner_course(db, course_id, context.user.id, lock=True)
-    if body.category_code and not db.get(Category, body.category_code):
+    if body.category_code and not db.scalar(select(Category).where(Category.code == body.category_code, Category.is_visible).with_for_update()):
         raise ApiError(422, 'CATEGORY_INVALID', 'Lĩnh vực không hợp lệ.')
     publication = publication_for(db, course, create=True)
     publication.draft = body.model_dump()
@@ -158,7 +158,7 @@ def save_publication(course_id: UUID, body: PublicationInput, context: AuthConte
 def publish(course_id: UUID, context: AuthContext = Depends(require_teacher), db: Session = Depends(get_db)):
     publication = publication_for(db, owner_course(db, course_id, context.user.id, lock=True), create=True)
     body = PublicationInput.model_validate(publication.draft)
-    if not body.summary or not body.description or not body.category_code or not db.get(Category, body.category_code):
+    if not body.summary or not body.description or not body.category_code or not db.scalar(select(Category).where(Category.code == body.category_code, Category.is_visible).with_for_update()):
         raise ApiError(422, 'PUBLICATION_INCOMPLETE', 'Điền tóm tắt, giới thiệu và lĩnh vực trước khi công bố.')
     publication.snapshot = body.model_dump()
     publication.category_code = body.category_code

@@ -25,9 +25,10 @@ export default function CourseDashboard({
   session: Session
   onExpired: () => void
 }) {
-  const teacher = session.user.role === 'teacher'
+  const actor = session.user.role === 'admin' ? undefined : session.user.role
+  const teacher = actor === 'teacher'
   const siteLocation = useLocation()
-  const [route, setRoute] = useState(() => ({ ...readWorkspaceRoute(), actor: session.user.role }))
+  const [route, setRoute] = useState(() => ({ ...readWorkspaceRoute(), actor }))
   const routeRef = useRef(route)
   routeRef.current = route
   const guard = useRef<NavigationGuard | null>(null)
@@ -89,11 +90,11 @@ export default function CourseDashboard({
     if (navigating.current) return false
     navigating.current = true
     try {
-      if (!(await siteNavigate(routeHash({ ...next, actor: session.user.role }), { force: saved })))
+      if (!(await siteNavigate(routeHash({ ...next, actor }), { force: saved })))
         return false
       if (next.courseId !== routeRef.current.courseId || next.runId !== routeRef.current.runId)
         setChatSignal(0)
-      setRoute({ ...next, actor: session.user.role })
+      setRoute({ ...next, actor })
       setError('')
       setMessage('')
       window.scrollTo({ top: 0 })
@@ -103,8 +104,8 @@ export default function CourseDashboard({
     }
   }, [])
   useEffect(() => {
-    setRoute({ ...readWorkspaceRoute(siteLocation), actor: session.user.role })
-  }, [siteLocation, session.user.role])
+    setRoute({ ...readWorkspaceRoute(siteLocation), actor })
+  }, [siteLocation, actor])
   useEffect(() => {
     let stopped = false
     setLoading(true)

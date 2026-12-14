@@ -32,7 +32,7 @@ export default function AccountFooter({
         </span>
         <span>
           <strong>{session.user.display_name}</strong>
-          <small>{session.user.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}</small>
+          <small>{session.user.role === 'admin' ? 'Quản trị viên' : session.user.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}</small>
         </span>
         <span className="account-menu-indicator" aria-hidden="true">⌃</span>
       </summary>

@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
-        CheckConstraint("role IN ('teacher','student')", name="ck_users_role"),
+        CheckConstraint("role IN ('teacher','student','admin')", name="ck_users_role"),
         CheckConstraint("email = lower(btrim(email))", name="ck_users_normalized_email"),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

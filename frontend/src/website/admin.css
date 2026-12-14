@@ -1,0 +1,599 @@
+#sh-admin {
+  color-scheme: light;
+  --paper: light-dark(#fff, #17293d);
+  --bg: light-dark(#f6f7fa, #0e1c2b);
+  --ink: light-dark(#112d4b, #ecf3ff);
+  --soft: light-dark(#536881, #adc0d6);
+  --edge: light-dark(#dfe6ee, #30455b);
+  --gold: light-dark(#99621c, #efc584);
+  --ok: light-dark(#087159, #6ce0bd);
+  --bad: light-dark(#b12e40, #ff949f);
+  --info: light-dark(#215caa, #93c0ff);
+  --r: 13px;
+  --pad: 17px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    13px/1.48 'Segoe UI',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  min-height: 100dvh;
+  overflow: clip;
+}
+#sh-admin * {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#sh-admin :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 9px 12px;
+  border-radius: 8px;
+  max-width: 100%;
+  min-height: 38px;
+}
+#sh-admin button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 600;
+}
+#sh-admin button:hover {
+  box-shadow: inset 0 0 0 1px #b88c50;
+}
+#sh-admin button:disabled {
+  opacity: 0.5;
+}
+#sh-admin :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.35;
+}
+#sh-admin h1 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  font-weight: 720;
+}
+#sh-admin h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+#sh-admin small {
+  font-size: 12px;
+  color: var(--soft);
+  display: block;
+  margin-top: 3px;
+}
+#sh-admin .flex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#sh-admin .between {
+  justify-content: space-between;
+}
+#sh-admin .top {
+  background: var(--paper);
+  padding: 13px 21px;
+  border-bottom: 1px solid var(--edge);
+}
+#sh-admin .brand {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+#sh-admin .brand svg {
+  color: var(--gold);
+  width: 27px;
+  height: 27px;
+}
+#sh-admin .demo {
+  color: var(--gold);
+  font-size: 12px;
+  border-left: 1px solid var(--edge);
+  padding-left: 16px;
+  margin-left: 8px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+#sh-admin .avatar {
+  background: var(--bg);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--info);
+}
+#sh-admin .shell {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: calc(100dvh - 72px);
+}
+#sh-admin .rail {
+  background: #102840;
+  padding: 11px 10px;
+  color: #f1f6fc;
+}
+#sh-admin .group {
+  color: #e7bf84;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 1.25px;
+  margin: 19px 11px 8px;
+}
+#sh-admin .rail button {
+  color: #e7edf7;
+  background: transparent;
+  border: 0;
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  padding: 12px 10px;
+  margin: 3px 0;
+  font-weight: 500;
+}
+#sh-admin .rail button[aria-current='page'] {
+  background: #263f5a;
+  box-shadow: inset 3px 0 #efc786;
+  color: white;
+  font-weight: 700;
+}
+#sh-admin .rail button:hover {
+  background: #213b56;
+}
+#sh-admin svg {
+  flex: none;
+  vertical-align: middle;
+}
+#sh-admin .page {
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+#sh-admin .hint {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+#sh-admin .panel,
+#sh-admin .metric {
+  background: var(--paper);
+  border-radius: var(--r);
+  border: 1px solid var(--edge);
+  padding: var(--pad);
+}
+#sh-admin .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#sh-admin .metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  color: var(--soft);
+  font-size: 12px;
+  text-align: left;
+  font-weight: 500;
+  padding: 14px;
+}
+#sh-admin .metric b {
+  font-size: 25px;
+  color: var(--ink);
+  line-height: 1.15;
+}
+#sh-admin .metric svg {
+  color: var(--gold);
+}
+#sh-admin .split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+}
+#sh-admin .dark {
+  background: #143350;
+  color: #fff;
+  border-color: #143350;
+}
+#sh-admin .dark small {
+  color: #c6d7e8;
+}
+#sh-admin .bars {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 4px;
+  height: 143px;
+  padding-top: 15px;
+}
+#sh-admin .bar {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  font-size: 11px;
+}
+#sh-admin .bar i {
+  display: block;
+  width: 65%;
+  max-width: 28px;
+  border-radius: 5px 5px 1px 1px;
+  background: #84adcf;
+}
+#sh-admin .bar i.peak {
+  background: #f2cd93;
+}
+#sh-admin .track {
+  display: flex;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 8px;
+  gap: 2px;
+  margin: 15px 0;
+}
+#sh-admin .track i {
+  background: var(--c);
+}
+#sh-admin .legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+#sh-admin .legend i {
+  width: 9px;
+  height: 9px;
+  background: var(--c);
+  border-radius: 50%;
+}
+#sh-admin .legend b {
+  margin-left: auto;
+}
+#sh-admin .primary {
+  background: #163655;
+  color: white;
+  border-color: #163655;
+}
+#sh-admin .link {
+  border: 0;
+  color: var(--info);
+  padding: 5px;
+  background: transparent;
+  font-size: 12px;
+}
+#sh-admin .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 10%, var(--paper));
+  font-size: 12px;
+  font-weight: 650;
+}
+#sh-admin .line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.95fr) 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+}
+#sh-admin .line:last-child {
+  border: 0;
+  padding-bottom: 2px;
+}
+#sh-admin .line button {
+  min-height: 34px;
+  padding: 5px;
+}
+#sh-admin .line .label {
+  font-weight: 650;
+}
+#sh-admin .cols {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--soft);
+  padding: 11px 0;
+}
+#sh-admin .list .tools {
+  padding-bottom: 14px;
+}
+#sh-admin .tools input {
+  flex: 1 1 170px;
+}
+#sh-admin .tools select {
+  flex: 0 1 175px;
+}
+#sh-admin .notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#sh-admin .notice:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+#sh-admin .notice > div {
+  flex: 1;
+}
+#sh-admin .notice > svg {
+  color: var(--gold);
+}
+#sh-admin .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#sh-admin .category {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#sh-admin .category > div {
+  flex: 1;
+}
+#sh-admin .category > svg {
+  color: var(--gold);
+  width: 22px;
+  height: 22px;
+}
+#sh-admin .mobile {
+  display: none;
+}
+#sh-admin dialog {
+  width: min(415px, 94%);
+  max-height: 90%;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 16px 60px #07192c33;
+}
+#sh-admin dialog::backdrop {
+  background: #081e3890;
+}
+#sh-admin dialog label,
+#sh-admin dialog input,
+#sh-admin dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+}
+#sh-admin dialog footer {
+  margin-top: 19px;
+}
+#sh-admin .detail {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#sh-admin .detail strong {
+  max-width: 65%;
+  text-align: right;
+}
+#sh-admin .status {
+  color: var(--ok);
+  font-weight: 600;
+}
+#sh-admin .status:empty {
+  display: none;
+}
+@container (max-width:870px) {
+  #sh-admin .shell {
+    grid-template-columns: 168px minmax(0, 1fr);
+  }
+  #sh-admin .page {
+    padding: 14px;
+    gap: 12px;
+  }
+  #sh-admin .metric {
+    padding: 10px;
+  }
+  #sh-admin .metric .flex {
+    gap: 5px;
+  }
+  #sh-admin .split {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  #sh-admin .panel {
+    padding: 13px;
+  }
+  #sh-admin .rail button {
+    font-size: 12px;
+    gap: 7px;
+  }
+}
+@container (max-width:740px) {
+  #sh-admin .rail {
+    display: none;
+  }
+  #sh-admin .mobile {
+    display: block;
+    width: 100%;
+    background: #102840;
+    color: white;
+    font-weight: 650;
+  }
+  #sh-admin .shell {
+    display: block;
+    min-height: 0;
+  }
+  #sh-admin .top {
+    padding: 10px 14px;
+  }
+  #sh-admin .demo {
+    padding-left: 9px;
+    margin: 0;
+  }
+  #sh-admin .page {
+    padding: 12px;
+  }
+}
+@container (max-width:575px) {
+  #sh-admin .metrics,
+  #sh-admin .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  #sh-admin .split {
+    grid-template-columns: 1fr;
+  }
+  #sh-admin .line {
+    grid-template-columns: 1fr auto 36px;
+    gap: 5px 8px;
+  }
+  #sh-admin .line > .label {
+    grid-column: 1/3;
+  }
+  #sh-admin .line > button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  #sh-admin .cols,
+  #sh-admin .who {
+    display: none;
+  }
+  #sh-admin .tools select,
+  #sh-admin .tools input {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+  #sh-admin .pair {
+    grid-template-columns: 1fr;
+  }
+  #sh-admin .notice > svg {
+    display: none;
+  }
+  #sh-admin .notice {
+    flex-wrap: wrap;
+  }
+  #sh-admin h1 {
+    font-size: 21px;
+  }
+}
+@media (pointer: coarse) {
+  #sh-admin :is(button, input, select) {
+    min-height: 44px;
+  }
+}
+
+#sh-admin .top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  min-height: 72px;
+}
+#sh-admin .rail nav {
+  position: sticky;
+  top: 83px;
+  max-height: calc(100dvh - 95px);
+  overflow: auto;
+}
+#sh-admin .page {
+  max-width: 1450px;
+  margin: 0 auto;
+  width: 100%;
+  font-size: 14px;
+}
+#sh-admin .top a {
+  color: inherit;
+  text-decoration: none;
+}
+#sh-admin .top a:hover {
+  text-decoration: underline;
+}
+#sh-admin .line {
+  width: 100%;
+  background: none;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  justify-content: stretch;
+  font-weight: 400;
+}
+#sh-admin .bad {
+  color: var(--bad);
+}
+#sh-admin .tools {
+  margin: 10px 0;
+}
+#sh-admin .metric {
+  font-size: 14px;
+}
+#sh-admin .metric b {
+  font-size: 29px;
+}
+#sh-admin .dark h2 {
+  color: white;
+}
+#sh-admin dialog {
+  margin: auto;
+}
+#sh-admin dialog footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#sh-admin .pill {
+  --c: var(--info);
+}
+#sh-admin .pill.good {
+  --c: var(--ok);
+}
+#sh-admin .pill.warn {
+  --c: var(--bad);
+}
+@media (max-width: 740px) {
+  #sh-admin .top {
+    position: static;
+  }
+  #sh-admin .pair {
+    grid-template-columns: 1fr;
+  }
+  #sh-admin .demo {
+    display: none;
+  }
+}
+
+#sh-admin .page .flex select {
+  width: auto;
+}
+#sh-admin .page .tools select {
+  flex: 0 1 190px;
+}
+#sh-admin button.line > span {
+  line-height: 1.4;
+}
+@container (max-width:575px) {
+  #sh-admin button.line {
+    grid-template-columns: minmax(0, 1fr) auto 24px;
+  }
+  #sh-admin button.line > svg {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  #sh-admin .page .tools select {
+    flex-basis: 100%;
+  }
+}

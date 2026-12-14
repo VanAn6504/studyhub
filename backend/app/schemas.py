@@ -38,7 +38,7 @@ class UserOutput(BaseModel):
     id: UUID
     email: str
     display_name: str
-    role: Literal["teacher", "student"]
+    role: Literal["teacher", "student", "admin"]
 
 
 class AuthOutput(BaseModel):

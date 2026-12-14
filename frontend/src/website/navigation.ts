@@ -36,7 +36,7 @@ export function safeReturn(value: string | null, fallback = '/dashboard') {
     const url = new URL(value, location.origin)
     if (
       url.origin !== location.origin ||
-      !/^\/(?:$|courses(?:\/[^/]+)?$|dashboard$|my-courses$|profile$|enrollments$|settings\/security$|learn\/[^/]+$|workspace$|teaching(?:\/.*)?$|help$|about$|privacy$)/.test(
+      !/^\/(?:$|courses(?:\/[^/]+)?$|admin(?:\/\w+)?$|dashboard$|my-courses$|profile$|enrollments$|settings\/security$|learn\/[^/]+$|workspace$|teaching(?:\/.*)?$|help$|about$|privacy$)/.test(
         url.pathname,
       )
     )

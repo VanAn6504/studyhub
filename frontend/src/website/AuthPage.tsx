@@ -49,7 +49,7 @@ export default function AuthPage({
           body: { email, password },
         })
         setPassword('')
-        onLogin(value, safeReturn(next, value.user.role === 'teacher' ? '/teaching' : '/dashboard'))
+        onLogin(value, safeReturn(next, value.user.role === 'admin' ? '/admin' : value.user.role === 'teacher' ? '/teaching' : '/dashboard'))
       }
     } catch (failure) {
       setError(

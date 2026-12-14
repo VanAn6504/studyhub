@@ -122,7 +122,7 @@ export type Profile = {
   display_name: string
   bio: string
   email: string
-  role: 'student' | 'teacher'
+  role: 'student' | 'teacher' | 'admin'
 }
 export const levels: Record<Metadata['level'], string> = {
   unspecified: 'Chưa phân loại',

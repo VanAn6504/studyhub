@@ -116,7 +116,7 @@ class ProfileOutput(BaseModel):
     display_name: str
     bio: str
     email: str
-    role: Literal['student', 'teacher']
+    role: Literal['student', 'teacher', 'admin']
 
 
 class PasswordInput(Input):

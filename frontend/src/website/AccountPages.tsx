@@ -64,7 +64,7 @@ export function ProfilePage({
               </span>
               <div>
                 <strong>{resource.data.email}</strong>
-                <p>{resource.data.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}</p>
+                <p>{resource.data.role === 'admin' ? 'Quản trị viên' : resource.data.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}</p>
               </div>
             </div>
             {error && <Notice>{error}</Notice>}
@@ -99,7 +99,7 @@ export function ProfilePage({
                   Vai trò
                   <input
                     readOnly
-                    value={resource.data.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}
+                    value={resource.data.role === 'admin' ? 'Quản trị viên' : resource.data.role === 'teacher' ? 'Giảng viên' : 'Sinh viên'}
                   />
                 </label>
                 <div className="site-actions">

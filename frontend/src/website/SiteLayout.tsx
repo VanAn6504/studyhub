@@ -39,7 +39,7 @@ export default function SiteLayout({
         ? location.pathname + location.search
         : null
   const suffix = intended ? '?next=' + encodeURIComponent(safeReturn(intended)) : ''
-  const links = session
+  const links = session?.user.role === 'admin' ? [['/admin','Quản trị','shield']] : session
     ? teacher
       ? [
           ['/teaching', 'Tổng quan giảng dạy', 'home'],
@@ -79,7 +79,7 @@ export default function SiteLayout({
         Chuyển đến nội dung
       </a>
       {!auth && <header className={`site-header studio-topbar ${session ? 'signed-header' : ''}`}>
-        <Link to={session ? (teacher ? '/teaching' : '/dashboard') : '/'} className="site-brand"><Brand /></Link>
+        <Link to={session ? (session.user.role === 'admin' ? '/admin' : teacher ? '/teaching' : '/dashboard') : '/'} className="site-brand"><Brand /></Link>
         {session && navigation('studio-global-navigation')}
         {session && <AccountFooter key={path} session={session} onLogout={onLogout} />}
         <button

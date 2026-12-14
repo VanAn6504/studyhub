@@ -76,6 +76,10 @@ def require_csrf(request: Request, context: AuthContext) -> None:
 
 def get_auth(request: Request, db: Session = Depends(get_db)) -> AuthContext:
     context = resolve_auth(request, db)
+    if context.user.role == 'admin' and not request.url.path.startswith(
+        ('/api/v1/admin/', '/api/v1/auth/', '/api/v1/me/profile', '/api/v1/me/password')
+    ):
+        raise ApiError(403, 'ROLE_FORBIDDEN', 'Tài khoản quản trị không có quyền học hoặc giảng dạy.')
     if request.method in UNSAFE_METHODS:
         require_csrf(request, context)
     return context

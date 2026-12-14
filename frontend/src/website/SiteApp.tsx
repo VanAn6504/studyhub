@@ -7,6 +7,7 @@ import '../learning.css'
 import '../workspace.css'
 import '../workspace/learningShell.css'
 import { deferred } from '../ui/deferred'
+const AdminPage = deferred(() => import('./AdminPage'))
 const CourseDashboard = deferred(() => import('../CourseDashboard'))
 import { isWorkspaceUrl, readWorkspaceRoute, routeHash } from '../workspaceNavigation'
 import SiteLayout from './SiteLayout'
@@ -79,7 +80,7 @@ export default function SiteApp() {
     return () => window.removeEventListener('studyhub:expired', expired)
   }, [expired])
   useEffect(() => {
-    if (!loading && url.hash.startsWith('#view='))
+    if (!loading && session?.user.role !== 'admin' && url.hash.startsWith('#view='))
       void navigate(routeHash({ ...readWorkspaceRoute(), actor: session?.user.role }), {
         replace: true,
         force: true,
@@ -93,7 +94,8 @@ export default function SiteApp() {
   const teacherPath = path.startsWith('/teaching'),
     studentPath =
       ['/dashboard', '/my-courses', '/enrollments'].includes(path) || path.startsWith('/learn/')
-  const protectedPage =
+  const adminPath = path === '/admin' || path.startsWith('/admin/')
+  const protectedPage = adminPath ||
     workspace || teacherPath || studentPath || path === '/profile' || path === '/settings/security'
   useEffect(() => {
     if (loading || error) return
@@ -106,7 +108,7 @@ export default function SiteApp() {
       void navigate(
         safeReturn(
           params.get('next'),
-          session.user.role === 'teacher' ? '/teaching' : '/dashboard',
+          session.user.role === 'admin' ? '/admin' : session.user.role === 'teacher' ? '/teaching' : '/dashboard',
         ),
         { replace: true, force: true },
       )
@@ -154,8 +156,9 @@ export default function SiteApp() {
   }
   const wrongRole =
     session &&
-    ((teacherPath && session.user.role !== 'teacher') ||
+    ((adminPath && session.user.role !== 'admin') || (workspace && session.user.role === 'admin') || (teacherPath && session.user.role !== 'teacher') ||
       (studentPath && session.user.role !== 'student'))
+  if (!loading && !error && adminPath && session?.user.role === 'admin') return <AdminPage key={path} path={path} session={session} logout={() => void logout()} error={actionError} />
   let content
   if (loading) content = <State loading />
   else if (error) content = <State error={error} retry={() => setRetry((v) => v + 1)} />
@@ -163,10 +166,10 @@ export default function SiteApp() {
     content = (
       <Empty title="Bạn không có quyền mở trang này">
         <p>
-          Trang dành cho {teacherPath ? 'giảng viên' : 'sinh viên'}. Tài khoản của bạn vẫn sử dụng
+          Trang dành cho {adminPath ? 'quản trị viên' : teacherPath ? 'giảng viên' : 'sinh viên'}. Tài khoản của bạn vẫn sử dụng
           được những chức năng thuộc vai trò hiện tại.
         </p>
-        <Link to={session!.user.role === 'teacher' ? '/teaching' : '/dashboard'}>Về tổng quan</Link>
+        <Link to={session!.user.role === 'admin' ? '/admin' : session!.user.role === 'teacher' ? '/teaching' : '/dashboard'}>Về tổng quan</Link>
       </Empty>
     )
   else if (protectedPage && !session) content = <State loading />

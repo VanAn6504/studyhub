@@ -1,4 +1,4 @@
-export type User = { id: string; email: string; display_name: string; role: 'student' | 'teacher' }
+export type User = { id: string; email: string; display_name: string; role: 'student' | 'teacher' | 'admin' }
 export type Session = { user: User; csrf_token: string }
 export type Course = { id: string; code: string; title: string }
 export type CourseRun = {
