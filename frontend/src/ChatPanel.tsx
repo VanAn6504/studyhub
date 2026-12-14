@@ -213,7 +213,12 @@ export default function ChatPanel({
       <div className="chat-toolbar">
       <div className="chat-intro">
         <div className="chat-heading"><span className="chat-avatar"><Icon name="chat" size={21} /></span><div><span className="chat-eyebrow">STUDYHUB TUTOR</span><h3 id="chat-title">Trợ giảng AI</h3></div></div>
-        {(topicTitle || reading) && <p className="muted chat-context" title={reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}>{reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}</p>}
+        {(topicTitle || reading) && (
+          <p className="muted chat-context" title={reading ? `${readingTitle || 'PDF đang đọc'} · trang ${reading.pdf_page}` : topicTitle}>
+            <span>{reading ? readingTitle || 'PDF đang đọc' : topicTitle}</span>
+            {reading && <span> · trang {reading.pdf_page}</span>}
+          </p>
+        )}
       </div>
       <details ref={optionsMenu} className="chat-options" onKeyDown={(e) => {
         if (e.key === 'Escape' && optionsMenu.current?.open) {

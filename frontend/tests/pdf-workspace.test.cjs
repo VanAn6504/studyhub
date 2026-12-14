@@ -574,9 +574,11 @@ test('prediction history compares only the same model and preserves current asse
     ],
   })
   try {
-    await fixture.page.getByRole('heading', {name:'Mỗi chủ đề là một bước tiến.',exact:true}).waitFor()
+    const outside = fixture.page.getByText('Không hỗ trợ giai đoạn này.', {exact:true})
+    await outside.waitFor()
     await fixture.page.getByText('Lịch sử dự báo', {exact:true}).click()
     await fixture.page.getByText('Điểm cảnh báo 20/100', {exact:false}).waitFor()
+    assert.ok(await outside.isVisible(), 'Opening history keeps the current assessment visible')
     assert.equal(await fixture.page.getByText('Điểm cảnh báo 90/100', {exact:false}).count(), 0)
   } finally { await fixture.context.close() }
 })
@@ -1355,6 +1357,10 @@ test('tutor desktop focus, compact citations, internal scroll and PDF context re
       `Composer fits at ${width}×${height}`)
     assert.ok(conversation.height >= panel.height * .55,
       `Conversation has most of the panel at ${width}×${height}`)
+    const context = p.locator('.chat-context')
+    assert.match(await context.innerText(), /trang 2/)
+    assert.ok(await context.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight < 36),
+      `PDF context stays on one line at ${width}×${height}`)
     const send = await p.locator('.chat-send').boundingBox()
     assert.equal(send.width, send.height, 'Send control is circular')
     await screenshot(p, `tutor-desktop-${width}.png`)
@@ -1376,6 +1382,7 @@ test('tutor clears composer while waiting and retries from history without losin
   await openPdf(p,p.getByRole('button',{name:'Đọc tài liệu',exact:true}),2)
   await p.getByRole('button',{name:'Chatbox AI',exact:true}).click()
   const input=p.getByLabel('Câu hỏi cho trợ giảng · tối đa 2000 ký tự',{exact:true})
+  await p.locator('.chat-history .chat-turn').first().waitFor()
   await input.fill('Giải thích bài này')
   await input.press('Enter')
   await p.getByText('Trợ giảng đang tìm nguồn và trả lời…',{exact:true}).waitFor()

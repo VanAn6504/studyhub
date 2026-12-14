@@ -204,6 +204,44 @@ body .learning-studio .workspace-chat-container .chat-context {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+@media (min-width: 1025px) {
+  .learning-studio .is-reading .workspace-chat-container .chat-panel {
+    padding: 0;
+    gap: 0;
+  }
+  .learning-studio .is-reading .workspace-chat-container .chat-toolbar {
+    padding: 10px 14px 8px;
+  }
+  .learning-studio .is-reading .chat-heading {
+    padding-right: 94px;
+  }
+  .learning-studio .is-reading .workspace-chat-container .chat-options,
+  .learning-studio .is-reading .chat-widget-close {
+    top: 8px;
+  }
+  .learning-studio .is-reading .chat-toolbar .chat-context {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
+    padding-top: 4px;
+    white-space: nowrap;
+  }
+  .learning-studio .is-reading .chat-context > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learning-studio .is-reading .chat-context > span:last-child:not(:only-child) {
+    flex: none;
+  }
+  .learning-studio .is-reading .workspace-chat-container .chat-composer {
+    padding: 8px 12px;
+  }
+  .learning-studio .is-reading .chat-composer fieldset {
+    padding: 5px;
+  }
+}
 .study-prompts {
   padding: 10px 16px;
   border-bottom: 1px solid #dbe5f0;
